@@ -1,0 +1,233 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use App\Notifications\OrderReviewed;
+use App\Services\PaymentReviewAuthorization;
+use App\Services\SettlementIdentity;
+use Carbon\CarbonImmutable;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
+
+class PaperFormaController extends Controller
+{
+    private function access(int $id): ?\stdClass
+    {
+        return DB::table('premium_access')->where('user_id', $id)->first();
+    }
+
+    private function active(User $user, ?\stdClass $access): bool
+    {
+        $now = now('UTC')->toDateTimeString();
+
+        return ! $user->suspended && $access && $access->starts_at <= $now && $now < $access->expires_at;
+    }
+
+    public function account(Request $r): View
+    {
+        $user = $r->user();
+
+        $access = $this->access($user->id);
+
+        return view('paperforma.account', [
+            'access' => $access,
+            'active' => $this->active($user, $access),
+            'orders' => DB::table('payment_orders')->where('user_id', $user->id)->latest()->paginate(20),
+        ]);
+    }
+
+    public function create(Request $r): RedirectResponse
+    {
+        $terms = config('paperforma.terms');
+        abort_unless(config('paperforma.checkout_enabled') === true && is_string($terms) && trim($terms) !== '', 503);
+        abort_if(app()->isProduction() && (config('paperforma.business_approved') !== true || blank(config('paperforma.fee_policy')) || in_array(config('paperforma.policy_version'), [null, '', 'review'], true)), 503);
+        $methods = config('paperforma.methods');
+        $data = $r->validate(['method' => ['required', Rule::in(array_keys($methods))], 'request_key' => 'required|uuid']);
+        $id = DB::transaction(function () use ($r, $data, $methods, $terms) {
+            $user = DB::table('users')->where('id', $r->user()->id)->lockForUpdate()->first();
+            abort_if($user->suspended, 403);
+            $old = DB::table('payment_orders')->where(['user_id' => $user->id, 'request_key' => $data['request_key']])->first();
+            if ($old) {
+                abort_unless($old->method === $data['method'], 409);
+
+                return $old->id;
+            }
+            $snapshot = $methods[$data['method']] + ['plan' => 'paperforma-premium-370', 'version' => 2, 'days' => 370, 'policy_version' => config('paperforma.policy_version'), 'fee_policy' => config('paperforma.fee_policy'), 'issued_at_utc' => now('UTC')->toIso8601String(), 'amount_scale' => 2, 'terms' => $terms];
+            $id = (string) Str::uuid();
+            DB::table('payment_orders')->insert($data + ['id' => $id, 'user_id' => $user->id, 'snapshot' => json_encode($snapshot, JSON_THROW_ON_ERROR),
+                'status' => 'CREATED', 'created_at' => now(), 'updated_at' => now(), 'instruction_expires_at' => now()->addDay()]);
+            $this->event($id, $user->id, null, 'CREATED');
+
+            return $id;
+        }, 3);
+
+        return redirect()->route('pf.order', $id);
+    }
+
+    private function event(string $id, int $actor, ?string $previous, string $status, ?string $reason = null): void
+    {
+        DB::table('payment_events')->insert(['order_id' => $id, 'actor_id' => $actor, 'previous' => $previous,
+            'status' => $status, 'reason' => $reason, 'created_at' => now()]);
+    }
+
+    private function owned(Request $r, string $id): Builder
+    {
+        return DB::table('payment_orders')->where(['id' => $id, 'user_id' => $r->user()->id]);
+    }
+
+    public function show(Request $r, string $id): View
+    {
+        return view('paperforma.order', ['order' => $this->owned($r, $id)->firstOrFail()]);
+    }
+
+    public function claim(Request $r, string $id): RedirectResponse
+    {
+        $claim = $r->validate(['transfer_date' => 'required|date_format:Y-m-d', 'sender' => 'required|string|max:100', 'reference' => 'nullable|string|max:128']);
+        DB::transaction(function () use ($r, $id, $claim) {
+            $o = $this->owned($r, $id)->lockForUpdate()->firstOrFail();
+            if ($o->status === 'PENDING_REVIEW' && json_decode($o->claim, true) == $claim) {
+                return;
+            }
+            abort_unless(in_array($o->status, ['CREATED', 'NEEDS_CLARIFICATION'], true), 409);
+            DB::table('payment_orders')->where('id', $id)->update(['claim' => json_encode($claim), 'status' => 'PENDING_REVIEW', 'updated_at' => now()]);
+            $this->event($id, $r->user()->id, $o->status, 'PENDING_REVIEW');
+        }, 3);
+
+        return redirect()->route('pf.order', $id);
+    }
+
+    public function verifyAdmin(Request $r): RedirectResponse
+    {
+        $code = $r->validate(['code' => 'required|digits:6'])['code'];
+        DB::transaction(function () use ($r, $code) {
+            $actor = User::query()->whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
+            $authorization = app(PaymentReviewAuthorization::class);
+            $authorization->assertActor($r, $actor);
+            $authorization->assertPassword($r);
+            $provider = app(TwoFactorAuthenticationProvider::class);
+            abort_unless($provider->verify(decrypt($actor->two_factor_secret), $code), 403);
+            $authorization->recordFactor($r, $actor);
+        }, 3);
+
+        return redirect()->route('pf.admin');
+    }
+
+    public function users(Request $r): View
+    {
+        $filter = $r->validate(['email' => 'nullable|email|max:254', 'role' => 'nullable|in:user,admin,owner', 'status' => 'nullable|in:active,suspended', 'tier' => 'nullable|in:premium,free']);
+        $email = $filter['email'] ?? null;
+        $users = DB::table('users')->leftJoin('premium_access', 'users.id', '=', 'premium_access.user_id')
+            ->select('users.id', 'users.email', 'users.suspended', 'users.role', 'users.account_status', 'premium_access.expires_at')
+            ->when(($filter['tier'] ?? null) === 'premium', fn ($q) => $q->where('users.suspended', false)->where('starts_at', '<=', now('UTC'))->where('expires_at', '>', now('UTC')))
+            ->when(($filter['tier'] ?? null) === 'free', fn ($q) => $q->where(fn ($w) => $w->whereNull('expires_at')->orWhere('starts_at', '>', now('UTC'))->orWhere('expires_at', '<=', now('UTC'))->orWhere('users.suspended', true)))
+            ->addSelect(['session_count' => DB::table('sessions')->selectRaw('count(*)')->whereColumn('sessions.user_id', 'users.id'),
+                'order_count' => DB::table('payment_orders')->selectRaw('count(*)')->whereColumn('payment_orders.user_id', 'users.id')])
+            ->when($filter['role'] ?? null, fn ($q, $role) => $q->where('role', $role))
+            ->when($filter['status'] ?? null, fn ($q, $status) => $q->where('account_status', $status))
+            ->when($email, fn ($q) => $q->where('users.email', $email))->orderBy('users.id')->paginate(20);
+
+        return view('paperforma.users', compact('users'));
+    }
+
+    public function admin(Request $r): View
+    {
+        return view('paperforma.admin', [
+            'orders' => DB::table('payment_orders')->where('status', 'PENDING_REVIEW')->oldest()->paginate(20),
+            'events' => DB::table('payment_events')->latest('id')->limit(50)->get(),
+            'settlementAccounts' => app(SettlementIdentity::class)->accounts(),
+        ]);
+    }
+
+    public function review(Request $r, string $id): RedirectResponse
+    {
+        abort_unless(config('paperforma.review_enabled') === true, 503,
+            'Pemeriksaan pembayaran sedang dijeda. Klaim dan riwayat tetap tersedia.');
+        $settlements = app(SettlementIdentity::class);
+        $data = $r->validate(['status' => ['required', Rule::in(['APPROVED', 'NEEDS_CLARIFICATION', 'REJECTED'])],
+            'reason' => 'required|string|max:500', 'statement_ref' => 'nullable|required_if:status,APPROVED|string|max:128',
+            'settlement_account' => ['nullable', 'required_if:status,APPROVED', 'string', Rule::in(array_keys($settlements->accounts()))],
+        ]);
+        $actorId = (int) $r->user()->id;
+        $ownerId = (int) DB::table('payment_orders')->where('id', $id)->firstOrFail()->user_id;
+        abort_if($ownerId === $actorId, 403);
+        $reference = $data['status'] === 'APPROVED' ? $settlements->reference($data['statement_ref']) : null;
+
+        DB::transaction(function () use ($r, $id, $data, $ownerId, $actorId, $settlements, $reference) {
+            // All approval transactions take user locks in the same numeric order.
+            // This is the authorization linearization point: a revocation committed
+            // before the actor lock is observed; later revocations wait for this review.
+            $users = [];
+            $userIds = [$actorId, $ownerId];
+            sort($userIds, SORT_NUMERIC);
+            foreach ($userIds as $userId) {
+                $users[$userId] = User::query()->whereKey($userId)->lockForUpdate()->firstOrFail();
+            }
+            app(PaymentReviewAuthorization::class)->assertReview($r, $users[$actorId]);
+            abort_unless(config('paperforma.review_enabled') === true, 503);
+
+            $query = DB::table('payment_orders')->where('id', $id);
+            $owner = $users[$ownerId];
+            $o = (clone $query)->lockForUpdate()->firstOrFail();
+            abort_unless((int) $o->user_id === $ownerId, 409);
+            $snapshot = json_decode($o->snapshot, true, 512, JSON_THROW_ON_ERROR);
+            $account = null;
+            $referenceHash = null;
+            if ($data['status'] === 'APPROVED') {
+                $account = $settlements->accountForSnapshot($snapshot);
+                abort_unless($account === $data['settlement_account'], 409,
+                    'Rekening yang menerima dana tidak sesuai instruksi pesanan. Minta klarifikasi.');
+                $referenceHash = $settlements->referenceHash($reference);
+            }
+            if ($o->status === 'APPROVED' && $data['status'] === 'APPROVED') {
+                abort_unless(DB::table('access_grants')->where([
+                    'order_id' => $id, 'settlement_account' => $account, 'statement_ref_hash' => $referenceHash,
+                ])->exists(), 409);
+
+                return;
+            }
+            abort_unless($o->status === 'PENDING_REVIEW', 409);
+            if ($data['status'] === 'APPROVED') {
+                abort_if($owner->suspended, 409);
+                $now = CarbonImmutable::now('UTC')->startOfSecond();
+                $projection = DB::table('premium_access')->where('user_id', $ownerId);
+                $access = (clone $projection)->lockForUpdate()->first();
+                $renew = $access && $access->expires_at > $now->toDateTimeString();
+                $base = $renew ? CarbonImmutable::parse($access->expires_at, 'UTC') : $now;
+                $end = $base->addDays($settlements->premiumDays($snapshot));
+                try {
+                    DB::table('access_grants')->insert(['order_id' => $id, 'method' => $o->method, 'statement_ref' => $reference,
+                        'settlement_account' => $account, 'statement_ref_hash' => $referenceHash,
+                        'approved_at' => $now, 'period_start' => $base, 'period_end' => $end]);
+                } catch (UniqueConstraintViolationException $duplicate) {
+                    abort(409, 'Referensi mutasi atau pesanan ini sudah digunakan.');
+                }
+                $period = ['starts_at' => $renew ? $access->starts_at : $now, 'expires_at' => $end];
+                if ($access) {
+                    $projection->update($period);
+                } else {
+                    DB::table('premium_access')->insert(['user_id' => $ownerId] + $period);
+                }
+            }
+            $query->update(['status' => $data['status'], 'review_note' => $data['reason'], 'updated_at' => now()]);
+            $this->event($id, $actorId, $o->status, $data['status'], $data['reason']);
+            $queue = config('queue.connections.database');
+            abort_unless($queue['driver'] === 'database' &&
+                ($queue['connection'] ?? config('database.default')) === config('database.default'), 503);
+            $notification = (new OrderReviewed($id, $data['status']))
+                ->onConnection('database')->beforeCommit();
+            $owner->notify($notification);
+        }, 3);
+
+        return redirect()->route('pf.admin')->with('payment_reviewed', $reference === null
+            ? 'Keputusan pemeriksaan tersimpan.'
+            : 'Approval tersimpan. Referensi mutasi: '.$reference);
+    }
+}

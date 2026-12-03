@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 2,
+  "projectId": "proj-d74285c3-c2bf-4fa8-b6aa-ee135460c2ff",
+  "name": "",
+  "createdAt": "2026-11-29T17:34:51.484Z",
+  "updatedAt": "2026-11-29T17:34:51.822Z",
+  "revision": 2,
+  "inputs": [],
+  "source": "# Fixture migrasi RC13\n\n```js\n\nx\n\n```\n\nPENUTUP_ARSIP",
+  "assets": [],
+  "settings": {
+    "template": "BUS-01",
+    "paper": "A4",
+    "orientation": "portrait",
+    "margins": {
+      "top": 18,
+      "right": 18,
+      "bottom": 18,
+      "left": 18
+    },
+    "followTemplateDefaults": true,
+    "bodyFont": "inter",
+    "baseSizePt": 10.5,
+    "lineHeight": 1.5,
+    "cover": true,
+    "toc": true,
+    "tocDepth": 2,
+    "chapterBreak": false,
+    "pageNumbers": true,
+    "pageNumberStart": 1,
+    "header": "{title}",
+    "footer": "",
+    "inkSaver": false,
+    "contentLang": "id",
+    "title": "",
+    "allowExternalImages": true
+  },
+  "history": [
+    {
+      "revision": 1,
+      "at": "2026-11-29T17:34:51.804Z",
+      "label": "edit",
+      "source": "# Fixture migrasi RC13\n\n```js\n\nx\n\n```\n\nPENUTUP_ARSIP",
+      "stateJson": "{\"name\":\"\",\"settings\":{\"template\":\"BUS-01\",\"paper\":\"A4\",\"orientation\":\"portrait\",\"margins\":{\"top\":18,\"right\":18,\"bottom\":18,\"left\":18},\"followTemplateDefaults\":true,\"bodyFont\":\"inter\",\"baseSizePt\":10.5,\"lineHeight\":1.5,\"cover\":true,\"toc\":true,\"tocDepth\":2,\"chapterBreak\":false,\"pageNumbers\":true,\"pageNumberStart\":1,\"header\":\"{title}\",\"footer\":\"\",\"inkSaver\":false,\"contentLang\":\"id\",\"title\":\"\",\"allowExternalImages\":false},\"assetIds\":[],\"assetRefs\":[]}"
+    },
+    {
+      "revision": 2,
+      "at": "2026-11-29T17:34:51.822Z",
+      "label": "external-images",
+      "source": "# Fixture migrasi RC13\n\n```js\n\nx\n\n```\n\nPENUTUP_ARSIP",
+      "stateJson": "{\"name\":\"\",\"settings\":{\"template\":\"BUS-01\",\"paper\":\"A4\",\"orientation\":\"portrait\",\"margins\":{\"top\":18,\"right\":18,\"bottom\":18,\"left\":18},\"followTemplateDefaults\":true,\"bodyFont\":\"inter\",\"baseSizePt\":10.5,\"lineHeight\":1.5,\"cover\":true,\"toc\":true,\"tocDepth\":2,\"chapterBreak\":false,\"pageNumbers\":true,\"pageNumberStart\":1,\"header\":\"{title}\",\"footer\":\"\",\"inkSaver\":false,\"contentLang\":\"id\",\"title\":\"\",\"allowExternalImages\":true},\"assetIds\":[],\"assetRefs\":[]}"
+    }
+  ],
+  "_saveToken": "3bc12e084a157f5b7777a49e0d777f8f05400738a7955ec375bc69ca49418e88"
+}

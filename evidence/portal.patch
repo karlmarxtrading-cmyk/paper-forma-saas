@@ -1,0 +1,3382 @@
+--- a/.env.paperforma.example
++++ b/.env.paperforma.example
+@@ -9,3 +9,8 @@
+ SESSION_SAME_SITE=lax
+ PAPERFORMA_CHECKOUT_ENABLED=false
+ PAPERFORMA_PAYMENT_TERMS=
++
++PAPERFORMA_STUDIO_STAGING=false
++PAPERFORMA_STUDIO_PRODUCTION_APPROVED=false
++PAPERFORMA_STUDIO_ORIGIN=
++QUEUE_CONNECTION=database
+--- a/.github/workflows/paperforma.yml
++++ b/.github/workflows/paperforma.yml
+@@ -46,7 +46,6 @@
+           mkdir -p evidence/ci
+           exec > >(tee evidence/ci/build.log) 2>&1
+           cp .env.example .env
+-          if test -f rename_livewire_files.php; then php rename_livewire_files.php; fi
+           if ! test -f composer.lock; then composer update --no-install --no-scripts --no-interaction; fi
+           composer validate --no-check-publish
+           composer install --prefer-dist --no-interaction
+--- a/KEPUTUSAN_PRODUK.md
++++ b/KEPUTUSAN_PRODUK.md
+@@ -0,0 +1,57 @@
++# Keputusan produk, observasi operasional, dan homepage
++
++## POL-01 - apa arti Premium 370 hari untuk aplikasi yang dapat dipakai offline?
++
++**Belum diputuskan untuk produksi.** Persetujuan dua edit worker terbatas pada staging. Jangan mengubah keputusan tersebut melalui label READY atau kalimat prompt yang seolah-olah sudah memberi izin produksi.
++
++| Pilihan | Perilaku yang perlu dijelaskan | Dampak terhadap core/kemudahan |
++|---|---|---|
++| A. Akses jaringan, unduhan/pembaruan dan layanan premium 370 hari; salinan offline sah dapat berlanjut | Setelah expiry/logout, server menolak launch resmi dan aset baru; cache yang telah terpasang dapat tetap dipakai | Paling dekat dengan kemampuan offline RC15 saat ini dan perubahan staging minimum; perlu persetujuan serta copy harga/FAQ yang jujur |
++| B. Akses berlangganan yang memerlukan otorisasi online | Penggunaan layanan resmi dibatasi pemeriksaan online; perilaku offline mesti ditetapkan ulang | Bertentangan dengan pelestarian offline penuh; memerlukan desain dan pengecualian core yang eksplisit, serta pengukuran dampak |
++| C. Izin offline berjangka/grace period | Aplikasi menyimpan izin lokal yang harus diperbarui pada waktu tertentu | Perubahan core lebih luas; revokasi tidak langsung selama offline dan perlindungan dari manipulasi client tidak absolut; bukan perbaikan cepat dua baris |
++
++Pilihan A paling kecil dampaknya pada kemampuan mesin yang dibekukan, **tetapi audit tidak mengesahkannya atas nama pemilik**. Pilihan B/C juga tidak boleh dilaksanakan dengan menghapus fitur secara diam-diam. Konten aplikasi yang sudah diunduh tidak dapat dijanjikan lenyap dari semua salinan pengguna; anti-inspect bukan penegak lisensi yang absolut.
++
++Apa pun pilihannya, logout/expiry tidak boleh menghapus naskah/proyek lokal. Jelaskan bahwa proyek terikat pada profil browser/origin, sehingga orang lain yang menggunakan profil browser yang sama bisa mengakses data lokal yang masih ada. Pembatas akun portal tidak otomatis memberikan enkripsi atau isolasi perakun di IndexedDB core yang dibekukan. Kebutuhan isolasi perakun tambahan memerlukan keputusan terpisah.
++
++## POL-02 - ketentuan yang harus ada sebelum menerima uang pelanggan
++
++Harga dan rekening pada source cocok dengan instruksi pemilik yang ada dalam konteks: Rp200.000 melalui dua pilihan BCA, atau NZD 20 melalui ANZ. Snapshot menyimpan nominal integer dan scale; jangan mengubah rekening, penerima, currency, nol awal, maupun harga saat memperbaiki UI. Tampilan akhir dan rekening tujuan tetap diverifikasi pada runtime sebelum checkout dibuka.
++
++Hal yang perlu disahkan pemilik dan dipublikasikan secara konsisten: identitas layanan, apa yang termasuk 370 hari, kapan masa aktif dimulai, perpanjangan yang mempertahankan sisa hari, waktu pemeriksaan transfer, jam dukungan, prosedur koreksi transfer, refund, privasi, penyimpanan lokal, serta batas browser/dokumen yang terbukti. Tulis draft konkret dengan bagian keputusan ditandai; jangan mengarang kebijakan refund atau jaminan SLA.
++
++Ini daftar kebutuhan produk berdasarkan matriks SA-23, bukan pernyataan bahwa audit sudah menetapkan kepatuhan hukum negara tertentu. `PAPERFORMA_PAYMENT_TERMS` yang sekadar berisi string tidak membuktikan ketentuan bisnis sudah selesai.
++
++## OBS-01 - pengguna aktif di studio dapat kehilangan akses jaringan karena sesi tetap
++
++Lokasi: StudioAccess.php:51,62,66-68 dan config/session.php:35. Token aset berlaku selama session.lifetime dan request aset tidak memperbarui last_activity portal. Dengan default 120 menit, bekerja hanya di studio tidak memperpanjang aktivitas portal. Cache dapat menyembunyikan keadaan ini sampai repair/update atau aset yang belum ada diperlukan.
++
++Tentukan pengalaman yang dikehendaki: pemberitahuan dan relaunch/auth ulang yang menjaga proyek adalah opsi sederhana. Tidak perlu heartbeat pada setiap ketikan. Uji sesi yang habis di tengah pekerjaan, relaunch, repair, dan tab lama. Ini bukan alasan otomatis memperpanjang sesi tanpa batas.
++
++## OBS-02 - pembersihan tiket/kredensial kedaluwarsa
++
++Lokasi: StudioAccess.php:33-37,61 dan routes/console.php:6-8. Tiket yang terpakai dihapus saat pertukaran, tetapi tiket yang ditinggalkan dan sesi studio yang habis tidak mempunyai pruning terjadwal. Tambahkan command/schedule bounded dengan retention yang jelas. Buktikan data aktif tidak terhapus dan query tidak mengunci tabel lama pada volume uji wajar. Pruning ini pekerjaan server; tidak perlu menyentuh cache atau naskah browser.
++
++## UX-01 - gunakan contoh hasil yang terasa seperti produk jadi
++
++public/examples/rc15.pdf valid tiga halaman. Isinya memang mencakup tabel, rumus dan code seperti klaim homepage, sehingga tidak ada temuan pemalsuan isi. Namun judul Clipboard semantics dan marker CLIP-CODE/END-SEMANTICS merupakan fixture regresi, bukan contoh pelanggan yang rapi.
++
++Setelah ekspor SaaS teruji, buat contoh laporan atau materi belajar berbahasa Indonesia memakai renderer yang sama: judul, heading, daftar isi, tabel sederhana, rumus, diagram yang relevan, gambar berlisensi, dan satu code block. Simpan fixture lama untuk pengujian. Jangan mengubah font, resolusi atau renderer hanya demi demo.
++
++## Rekomendasi homepage yang sesuai produk ini
++
++Gunakan satu halaman ringan yang langsung menjawab manfaat, harga, cara aktivasi, dan privasi. Portal boleh mempunyai desain sendiri; jangan muat aset promosi atau runtime portal dalam bundle studio.
++
++1. **Bagian pembuka.** Judul: "Ubah Markdown dan tulisan AI menjadi PDF atau HTML yang rapi." Subjudul: "Susun, pratinjau, dan ekspor di perangkat Anda. Akun dan pembayaran dikelola melalui portal PaperForma." Tombol utama menyesuaikan status: Daftar/Masuk untuk tamu, Upgrade untuk akun belum aktif, Buka Studio untuk pelanggan aktif. Jangan menjanjikan semua teks AI otomatis sempurna tanpa memeriksa formatnya.
++2. **Bukti hasil.** Pratinjau PDF nyata dan tautan unduh contoh. Nyatakan jika contoh berasal dari baseline; setelah ada hasil SaaS yang teruji, gunakan contoh itu. Hindari testimonial atau jumlah pengguna rekaan.
++3. **Alur tiga langkah.** Masuk akun; aktifkan Premium dengan transfer dan review; buka studio untuk menempelkan/mengimpor dokumen dan mengekspor. Tunjukkan bahwa tombol sudah membayar mengajukan review, bukan aktivasi instan.
++4. **Harga jelas.** 370 hari; Rp200.000 atau NZD 20 sesuai metode. Jelaskan awal masa aktif dan perpanjangan. Tampilkan rekening lengkap pada instruksi order yang dipilih; tidak perlu memenuhi hero dengan semua angka rekening.
++5. **Kemampuan dan batas yang jujur.** Markdown/HTML, tabel, rumus, diagram, gambar, font, PDF/HTML dan proyek sesuai hasil uji. Hindari klaim kapasitas maksimum atau browser yang belum dibuktikan.
++6. **Privasi dan offline.** Naskah diproses lokal; data akun/order berada di server. Jelaskan autosave di browser, ekspor .pfproj sebagai cadangan, efek pindah perangkat/origin, serta kebijakan offline yang benar-benar disetujui.
++7. **Bantuan dan akun.** FAQ singkat, dukungan WhatsApp sesuai kontak pemilik, status order, profil dan keamanan. Gunakan form berlabel, fokus terlihat, pesan error yang bisa ditindaklanjuti, dan navigasi mobile yang tidak ganda.
++
++Prioritas tampilan adalah memperbaiki REL-004/005/006 dan BE-08 terlebih dahulu. Animasi berat, chatbot promosi, analytics agresif, dan redesign mesin editor tidak diperlukan untuk mencapai tujuan ini.
++
++## Draf teks layanan untuk persetujuan pemilik
++PaperForma memberi akses Premium selama 370 hari sejak pembayaran disetujui admin. Jika akses masih aktif, 370 hari ditambahkan pada akhir periode yang tersisa. Pelanggan melakukan transfer manual dan mengirim klaim pembayaran lewat akun. Admin memeriksa mutasi sebelum aktivasi. Tidak ada debit otomatis.
++Operator layanan: [identitas usaha]. Pemeriksaan transfer: [waktu layanan dan jangka pemeriksaan]. Jika nominal atau referensi berbeda, hubungi dukungan dengan nomor order. Prosedur pengembalian dana: [kriteria, kontak, dan waktu penyelesaian]. Portal menyimpan identitas akun, order, informasi klaim dan riwayat pemeriksaan. Lama simpan dan prosedur permintaan data: [keputusan pemilik]. Pengolahan naskah dan proyek berlangsung di browser. Ketentuan penggunaan offline setelah akhir Premium: [pilihan POL-01].
+--- a/OPERASI.md
++++ b/OPERASI.md
+@@ -1,23 +1,16 @@
+-# Menjalankan kandidat portal
+-Checkpoint pengembangan. Staging terisolasi dahulu. Siapkan PHP 8.3 atau versi kompatibel dengan composer.json, Composer 2, Node/npm serta MySQL. Jalankan dari root proyek. Belum ada lockfile. Pada mesin pengembangan resolusikan dependensi satu kali dan simpan pasangan manifest/lock sebelum melakukan build staging.
+-1. Salin .env.example menjadi .env dan gabungkan pengaturan .env.paperforma.example; gunakan DB pengujian terpisah, URL staging HTTPS serta mail sandbox. Untuk localhost HTTP gunakan cookie secure hanya saat HTTPS tersedia.
+-2. Jalankan composer update --no-scripts, kemudian php rename_livewire_files.php sekali pada checkout baru. Jalankan composer install, php artisan key:generate, npm install, npm run build. Simpan composer.lock dan package-lock.json serta perubahan inisialisasi starter setelah meninjau diff. Jangan jalankan update terhadap source RC15.
+-3. Jalankan php artisan migrate, php artisan route:list dan php artisan test. Gunakan MySQL untuk uji dua approval paralel. php artisan serve dapat dipakai untuk smoke test pengembangan. Periksa email register dan reset pada mail sandbox.
++# Operasi kandidat audit
++Dari direktori artisan jalankan python3 tools/verify_core.py untuk memeriksa distribusi staging secara read-only. Untuk baseline saja jalankan python3 tools/extract_baseline.py ARSIP_RC15 DIREKTORI_BARU_DI_LUAR_PROYEK. Probe staging menggunakan tools/staging_update.py; probe-worker.mjs dan probe_offline.py adalah fixture baseline historis dan membutuhkan distribusi asli.
++Starter telah difinalisasi di source. Pada checkout kualifikasi yang dapat mengakses registry, gunakan composer update --no-install --no-scripts dan npm install --package-lock-only, simpan kedua lockfile dan validasi dengan composer validate, composer install, composer check-platform-reqs, composer audit, npm ci, npm audit dan npm run build. Ulangi instalasi no-dev pada checkout kosong dari lock yang sama. Tahap ini belum terverifikasi. Jangan jalankan tes saat build rilis.
++Gunakan MySQL 8.4 paperforma_test terisolasi dengan kredensial khusus, APP_ENV=testing, DB_CONNECTION=mysql, mail sandbox, schema kosong dan konfigurasi tidak tercache. Jalankan php artisan migrate, php artisan route:list, php artisan test dan php tools/mysql-race.php pada runtime yang memiliki akses database uji. Validasi host dan database efektif sebelum eksekusi.
+ 4. Untuk staging di Laravel Cloud hubungkan release terkunci ke environment tersendiri, arahkan web root ke public, pasang managed MySQL, APP_KEY stabil, APP_URL HTTPS, SMTP, sesi/cache DB. Build dengan composer install --no-dev --optimize-autoloader, npm ci, npm run build. Jalankan php artisan migrate --force pada deploy dan periksa /up. Jangan mengarahkan document root atau alias ke private/dist.
+ 5. Pembayaran simulasi memerlukan PAPERFORMA_CHECKOUT_ENABLED=true dan PAPERFORMA_PAYMENT_TERMS berisi ketentuan simulasi. Checkout staging harus dibatasi pada penguji. Pertahankan checkout publik tertutup selama HOLD.
+ 6. Admin terverifikasi mendaftarkan autentikator melalui /settings/security. Operator DB berwenang memberi payment_admin hanya untuk akun yang sudah diverifikasi identitasnya. Masuk kembali, buka /admin/payments, konfirmasikan password dan kode. Cocokkan bank, rekening, nama, waktu, mata uang, nominal dan referensi mutasi sebelum memilih APPROVED. Catat alasan. Untuk ketidakcocokan pilih klarifikasi atau tolak. Periksa 50 tindakan terakhir dan periode pada akun. Referensi mutasi unik per metode dalam konfigurasi saat ini.
+ 7. Rollback: tutup checkout dan hentikan review, ambil backup MySQL, catat order/grant terakhir dan kunci versi aplikasi. Redeploy commit terakhir yang kompatibel dengan skema. Hindari migration rollback yang menghapus data billing. Untuk pemulihan DB, restore ke DB terpisah dan cocokkan settlement setelah waktu backup dengan mutasi bank sebelum mengalihkan koneksi. Uji restore dan rollback di staging.
+-8. Pengujian ulang core: python3 tools/verify_core.py PATH_ZIP evidence/CORE_FROZEN_MANIFEST.json private. Jalankan node tools/probe-worker.mjs. Uji browser dengan python3 tools/probe_offline.py pada host Playwright + Chromium. Data pelanggan tidak diperlukan.
+-
+-Referensi resmi: https://laravel.com/cloud/docs/environments dan https://laravel.com/cloud/docs/deployments
+-Notifikasi review memakai queue Laravel setelah commit. Pada staging gunakan QUEUE_CONNECTION=database dan worker php artisan queue:work, pantau failed_jobs; retry job email secara terpisah dari approval.
+-
+-## CI backend
+-Workflow .github/workflows/paperforma.yml tersedia untuk branch ci/rc15-backend atau workflow_dispatch pada repo privat tujuan. Jalankan pada root proyek. Runner Linux menggunakan PHP 8.4, Composer 2, Node 24 dan service MySQL 8.4 dengan DB khusus paperforma_test. Runner menyiapkan nama file Livewire sebelum resolusi dependensi, memasang ulang dari lock pada vendor kosong, membangun frontend, menjalankan migration, PHPUnit dan dua proses approval yang menggunakan controller asli. Unduh artifact paperforma-backend-evidence bahkan saat gagal. Jangan menganggap artifact yang hanya berisi log parsial sebagai build sukses. Untuk adopsi lock, jalankan inisialisasi rename_livewire_files.php sekali pada source, simpan seluruh perubahan nama dan composer.json yang bersesuaian, lalu gunakan lock hasil runner tersebut serta ulangi build bersih. CI ini tidak melakukan deployment.
+-
+ Adapter fixture menggunakan APP_ENV=testing, SESSION_DRIVER=database, APP_URL HTTPS portal, PAPERFORMA_STUDIO_ORIGIN HTTPS origin studio berbeda dan PAPERFORMA_STUDIO_FIXTURE=true. Tidak dimaksudkan untuk diaktifkan di produksi. Pasang migrasi studio_credentials. Seluruh request studio termasuk aset root harus melewati front controller; jangan mount private/dist sebagai web root. Pertahankan URL path, MIME dan CSP khusus frame. Logout menghapus sesi Laravel yang ditautkan; akses jaringan diverifikasi ulang lewat session dan premium_access. Belum teruji di Laravel Cloud, termasuk pemetaan dua hostname, header proxy dan hostname cookie. Rollback fixture dengan mematikan flag, cabut akses origin percobaan dan redeploy release yang kompatibel. Jangan hapus proyek pengguna. Belum ada perubahan worker yang perlu dibatalkan.
+ 
+ ## Pilot worker khusus staging
+-Gunakan origin studio baru pada situs yang sama dengan portal (dua subdomain HTTPS). APP_ENV=staging, PAPERFORMA_STUDIO_STAGING=true, APP_URL dan PAPERFORMA_STUDIO_ORIGIN harus berupa dua origin HTTPS yang berbeda. Gunakan SESSION_DRIVER=database dan cookie portal host-only. Tombol akun memakai POST /launch dengan CSRF. GET /launch masih menampilkan HOLD. APP_ENV=production tetap menutup adapter. Origin yang pernah memasang worker lama gagal pada uji penukaran sesi; gunakan pilot pada origin baru dan pertahankan akses proyek pada origin lama. Perpindahan .pfproj masih harus diuji.
++Gunakan origin studio baru pada situs yang sama dengan portal (dua subdomain HTTPS). APP_ENV=staging, PAPERFORMA_STUDIO_STAGING=true, APP_URL dan PAPERFORMA_STUDIO_ORIGIN harus berupa dua origin HTTPS yang berbeda. Gunakan SESSION_DRIVER=database dan cookie portal host-only. Tombol akun memakai POST /launch dengan CSRF. GET /launch masih menampilkan HOLD. APP_ENV=production menutup adapter secara default. Origin yang pernah memasang worker lama gagal pada uji penukaran sesi; gunakan pilot pada origin baru dan pertahankan akses proyek pada origin lama. Perpindahan .pfproj masih harus diuji.
+ Kualifikasi backend memerlukan checkout dengan dev dependencies, PHP kompatibel ^8.3, Composer, Node 24, MySQL 8.4 dan koneksi khusus ke database kosong paperforma_test. Resolusi lock dilakukan sebelum build rilis. Eksekusi migration dan tes pada runtime dengan koneksi database terisolasi; build image tidak membutuhkan koneksi database. Untuk staging gunakan mail sandbox dan APP_DEBUG=false. Setelah ada lock yang teruji, build deployment dengan composer install --no-dev --optimize-autoloader, npm ci dan npm run build. Deploy dengan php artisan migrate --force pada database environment yang sudah diverifikasi. Jangan jalankan suite destruktif di environment pelanggan. Aktifkan worker antrean untuk notifikasi.
+ Rollback pilot dengan mematikan PAPERFORMA_STUDIO_STAGING, memuat ulang konfigurasi dan mengembalikan kode yang kompatibel dengan skema. Cache browser terpasang dapat tetap melayani halaman. Uji restore database ke target terpisah sebelum cutover.
++
++Queue keputusan memakai koneksi database yang sama dengan transaksi. Aktifkan queue worker database dan scheduler. Order yang sudah disetujui tidak diulang untuk mengirim ulang email. Gunakan tabel sesi default pada koneksi utama. Dua hostname HTTPS harus same-site. Flag PAPERFORMA_STUDIO_PRODUCTION_APPROVED default false; aktivasi memerlukan keputusan offline dan persetujuan rilis. Jangan buka checkout sebelum persetujuan ketentuan.
+--- a/README.md
++++ b/README.md
+@@ -1,31 +1,2 @@
+-# Laravel + Livewire Starter Kit
+-
+-## Introduction
+-
+-Our Laravel + [Livewire](https://livewire.laravel.com) starter kit provides a robust, modern starting point for building Laravel applications with a Livewire frontend.
+-
+-Livewire is a powerful way of building dynamic, reactive, frontend UIs using just PHP. It's a great fit for teams that primarily use Blade templates and are looking for a simpler alternative to JavaScript-driven SPA frameworks like React and Vue.
+-
+-This Livewire starter kit utilizes Livewire 4, TypeScript, Tailwind, and the [Flux UI](https://fluxui.dev) component library.
+-
+-If you are looking for the alternate configurations of this starter kit, they can be found in the following branches:
+-
+-- [workos](https://github.com/laravel/livewire-starter-kit/tree/workos) - if WorkOS is selected for authentication
+-
+-## Official Documentation
+-
+-Documentation for all Laravel starter kits can be found on the [Laravel website](https://laravel.com/docs/starter-kits).
+-
+-## Contributing
+-
+-Thank you for considering contributing to our starter kit! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+-
+-All contributions to the Starter Kits from now on should be made through [Maestro](https://github.com/laravel/maestro).
+-
+-## Code of Conduct
+-
+-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+-
+-## License
+-
+-The Laravel + Livewire starter kit is open-sourced software licensed under the MIT license.
++# PaperForma SaaS RC15
++Kandidat pengujian. Mulai dari OPERASI.md. Bukti di evidence/ mencantumkan lingkup eksekusi. Panduan Windows dan hasil fixture dari kandidat induk disimpan sebagai riwayat.
+--- a/README_LOCAL_WINDOWS.md
++++ b/README_LOCAL_WINDOWS.md
+@@ -1,3 +1,5 @@
++> Arsip prosedur Windows. Panduan aktif ada di OPERASI.md.
++
+ # PaperForma RC15 — pengujian backend lokal pada Windows
+ Mulai dari ekstraksi ZIP baru, misalnya C:\PF\rc15. Folder ini harus memuat artisan, composer.json, private\dist dan tools\windows. Gunakan PowerShell biasa setelah instalasi perangkat selesai. Jalankan di folder ini. Pilih path pendek untuk dependency Windows. Paket berasal dari checkpoint ADAPTER_CI; tahap ini independen dari Git dan GitHub.
+ 
+--- a/app/Console/Commands/InstallFeaturesCommand.php
++++ b/app/Console/Commands/InstallFeaturesCommand.php
+@@ -1,118 +0,0 @@
+-<?php
+-
+-namespace App\Console\Commands;
+-
+-use Illuminate\Console\Command;
+-use Laravel\Chisel\Chisel;
+-use Laravel\Chisel\Question;
+-use Laravel\Chisel\Script;
+-
+-use function Laravel\Prompts\multiselect;
+-use function Laravel\Prompts\spin;
+-
+-class InstallFeaturesCommand extends Command
+-{
+-    /**
+-     * The name and signature of the console command.
+-     *
+-     * @var string
+-     */
+-    protected $signature = 'install:features
+-        {--answers= : JSON string of answers to skip interactive prompts}';
+-
+-    /**
+-     * The console command description.
+-     *
+-     * @var string
+-     */
+-    protected $description = 'Choose which starter kit features to keep';
+-
+-    public function handle(): int
+-    {
+-        if ($this->shouldDeferInstallerHooks()) {
+-            return self::SUCCESS;
+-        }
+-
+-        if (! file_exists(base_path('chisel.php'))) {
+-            return self::SUCCESS;
+-        }
+-
+-        /** @var Script $script */
+-        $script = require base_path('chisel.php');
+-
+-        $answersOption = $this->option('answers');
+-
+-        $providedAnswers = is_string($answersOption)
+-            ? json_decode($answersOption, true, 512, JSON_THROW_ON_ERROR)
+-            : [];
+-
+-        $answers = $script
+-            ->collectAnswers()
+-            ->onQuestion(fn (Question $question) => multiselect(
+-                label: $question->label,
+-                options: $question->options,
+-                default: $question->default ?? [],
+-                required: $question->required,
+-                hint: $question->hint,
+-            ))
+-            ->interactive($this->input->isInteractive())
+-            ->withAnswers($providedAnswers);
+-
+-        $skipNode = $this->shouldSkipNode();
+-
+-        if (! $skipNode) {
+-            $this->installNodeDependencies();
+-        }
+-
+-        $script->chisel($answers);
+-
+-        if (! $skipNode) {
+-            $this->buildAssets();
+-        }
+-
+-        return self::SUCCESS;
+-    }
+-
+-    protected function shouldDeferInstallerHooks(): bool
+-    {
+-        if ($this->option('answers') !== null) {
+-            return false;
+-        }
+-
+-        return $this->installerFlag('LARAVEL_INSTALLER_DEFER_HOOKS');
+-    }
+-
+-    protected function shouldSkipNode(): bool
+-    {
+-        return $this->installerFlag('LARAVEL_INSTALLER_NO_NODE');
+-    }
+-
+-    protected function installerFlag(string $name): bool
+-    {
+-        return filter_var(
+-            $_ENV[$name] ?? $_SERVER[$name] ?? getenv($name),
+-            FILTER_VALIDATE_BOOL,
+-        );
+-    }
+-
+-    protected function installNodeDependencies(): void
+-    {
+-        $npm = Chisel::in(base_path())->npm();
+-        $packageManager = $npm->packageManager();
+-
+-        spin(
+-            fn () => $npm->install(),
+-            "Installing dependencies with {$packageManager->value}...",
+-        );
+-    }
+-
+-    protected function buildAssets(): void
+-    {
+-        $npm = Chisel::in(base_path())->npm();
+-
+-        spin(
+-            fn () => $npm->run('build'),
+-            'Building assets...',
+-        );
+-    }
+-}
+--- a/app/Http/Controllers/PaperFormaController.php
++++ b/app/Http/Controllers/PaperFormaController.php
+@@ -148,9 +148,12 @@
+             }
+             $query->update(['status'=>$data['status'],'review_note'=>$data['reason'],'updated_at'=>now()]);
+             $this->event($id,$r->user()->id,$o->status,$data['status'],$data['reason']);
+-            DB::afterCommit(function () use ($ownerId,$id,$data) {
+-                \App\Models\User::findOrFail($ownerId)->notify(new \App\Notifications\OrderReviewed($id,$data['status']));
+-            });
++            $queue = config('queue.connections.database');
++            abort_unless($queue['driver'] === 'database' &&
++                ($queue['connection'] ?? config('database.default')) === config('database.default'), 503);
++            $notification = (new \App\Notifications\OrderReviewed($id,$data['status']))
++                ->onConnection('database')->beforeCommit();
++            \App\Models\User::findOrFail($ownerId)->notify($notification);
+         },3);
+         return redirect()->route('pf.admin');
+     }
+--- a/app/Http/Middleware/StudioOrigin.php
++++ b/app/Http/Middleware/StudioOrigin.php
+@@ -28,7 +28,9 @@
+                 $response = $this->asset($request->getPathInfo());
+             }
+         } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $error) {
+-            $response = response('', $error->getStatusCode());
++            $response = $error->getStatusCode() === 403 && $request->header('Sec-Fetch-Mode') === 'navigate'
++                ? response()->view('paperforma.relaunch', [], 403)
++                : response('', $error->getStatusCode());
+         }
+         $response->headers->set('Cache-Control','private, no-store');
+         $response->headers->set('Referrer-Policy','no-referrer');
+--- a/app/Http/Middleware/ValidateSecurityStamp.php
++++ b/app/Http/Middleware/ValidateSecurityStamp.php
+@@ -0,0 +1,21 @@
++<?php
++namespace App\Http\Middleware;
++
++use Closure;
++use Illuminate\Http\Request;
++use Illuminate\Support\Facades\Auth;
++
++class ValidateSecurityStamp
++{
++    public function handle(Request $request, Closure $next)
++    {
++        $user = $request->user();
++        if ($user && $user->security_stamp !== $request->session()->get('security_stamp')) {
++            Auth::guard('web')->logoutCurrentDevice();
++            $request->session()->invalidate();
++            $request->session()->regenerateToken();
++            return redirect()->route('login');
++        }
++        return $next($request);
++    }
++}
+--- a/app/Models/User.php
++++ b/app/Models/User.php
+@@ -40,6 +40,17 @@
+      *
+      * @return array<string, string>
+      */
++    protected static function booted(): void
++    {
++        static::updating(function (self $user) {
++            if ($user->isDirty(['password', 'email', 'two_factor_confirmed_at'])
++                || ($user->two_factor_confirmed_at && $user->isDirty(['two_factor_secret', 'two_factor_recovery_codes']))) {
++                $user->security_stamp = (string) Str::uuid();
++                $user->setRememberToken(Str::random(60));
++            }
++        });
++    }
++
+     protected function casts(): array
+     {
+         return [
+--- a/app/Providers/AppServiceProvider.php
++++ b/app/Providers/AppServiceProvider.php
+@@ -24,6 +24,12 @@
+     public function boot(): void
+     {
+         $this->configureDefaults();
++        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, function ($event) {
++            if ($event->guard === 'web' && request()->hasSession()) {
++                request()->session()->put('security_stamp', $event->user->security_stamp);
++                request()->session()->forget('payment_admin_verified');
++            }
++        });
+     }
+ 
+     /**
+--- a/app/Services/StudioAccess.php
++++ b/app/Services/StudioAccess.php
+@@ -9,10 +9,13 @@
+     public function enabled(): bool
+     {
+         $enabled = (app()->environment('testing') && config('studio.fixture_enabled'))
+-            || (app()->environment('staging') && config('studio.staging_enabled'));
++            || (app()->environment('staging') && config('studio.staging_enabled'))
++            || (app()->isProduction() && config('studio.production_approved'));
+         return $enabled
+             && preg_match('~^https://[a-z0-9.-]+$~D', rtrim((string) config('app.url'), '/'))
+             && config('session.driver') === 'database'
++            && config('session.table') === 'sessions'
++            && (config('session.connection') ?? config('database.default')) === config('database.default')
+             && preg_match('~^https://[a-z0-9.-]+$~D',(string)config('studio.origin'))
+             && config('studio.origin') !== rtrim(config('app.url'),'/');
+     }
+@@ -24,14 +27,14 @@
+         abort_unless($user && $user->hasVerifiedEmail() && !$user->suspended,403);
+         abort_unless(DB::table('premium_access')->where('user_id',$user->id)
+             ->where('starts_at','<=',now('UTC'))->where('expires_at','>',now('UTC'))->exists(),403);
+-        return $this->store('ticket',$user->id,$request->session()->getId(),30);
++        return $this->store('ticket',$user->id,$request->session()->getId(),30,$request->session()->get('security_stamp'));
+     }
+ 
+-    private function store(string $kind,int $user,string $session,int $seconds): string
++    private function store(string $kind,int $user,string $session,int $seconds, ?string $stamp): string
+     {
+         $token = bin2hex(random_bytes(32));
+         DB::table('studio_credentials')->insert([
+-            'digest'=>hash('sha256',$token),'kind'=>$kind,'user_id'=>$user,
++            'security_stamp'=>$stamp,'digest'=>hash('sha256',$token),'kind'=>$kind,'user_id'=>$user,
+             'portal_session'=>$session,'audience'=>config('studio.origin'),
+             'valid_until'=>now('UTC')->addSeconds($seconds),
+         ]);
+@@ -46,6 +49,10 @@
+                 $join->on('s.id','=','c.portal_session')->on('s.user_id','=','c.user_id');
+             })->join('users as u','u.id','=','c.user_id')
+             ->join('premium_access as p','p.user_id','=','c.user_id')
++            ->where(function ($query) {
++                $query->whereColumn('c.security_stamp','u.security_stamp')
++                    ->orWhere(fn ($old) => $old->whereNull('c.security_stamp')->whereNull('u.security_stamp'));
++            })
+             ->where('c.digest',hash('sha256',$token))->where('c.kind',$kind)
+             ->where('c.audience',config('studio.origin'))->where('c.valid_until','>',now('UTC'))
+             ->where('s.last_activity','>',now()->timestamp-60*config('session.lifetime'))
+@@ -59,7 +66,7 @@
+             $credential = $this->credential('ticket',$token)->lockForUpdate()->first();
+             abort_unless($credential,403);
+             DB::table('studio_credentials')->where('digest',$credential->digest)->delete();
+-            return $this->store('session',$credential->user_id,$credential->portal_session,60*config('session.lifetime'));
++            return $this->store('session',$credential->user_id,$credential->portal_session,60*config('session.lifetime'),$credential->security_stamp);
+         },3);
+     }
+ 
+--- a/bootstrap/app.php
++++ b/bootstrap/app.php
+@@ -12,6 +12,7 @@
+         health: '/up',
+     )
+     ->withMiddleware(function (Middleware $middleware): void {
++        $middleware->web(append: [\App\Http\Middleware\ValidateSecurityStamp::class]);
+         $middleware->append(\App\Http\Middleware\StudioOrigin::class);
+     })
+     ->withExceptions(function (Exceptions $exceptions): void {
+--- a/chisel-paths.php
++++ b/chisel-paths.php
+@@ -1,23 +0,0 @@
+-<?php
+-
+-return [
+-    'welcome' => 'resources/views/welcome.blade.php',
+-    'login' => 'resources/views/pages/auth/login.blade.php',
+-    'register' => 'resources/views/pages/auth/register.blade.php',
+-    'confirm_password' => 'resources/views/pages/auth/confirm-password.blade.php',
+-    'verify_email' => 'resources/views/pages/auth/verify-email.blade.php',
+-    'two_factor_challenge' => 'resources/views/pages/auth/two-factor-challenge.blade.php',
+-
+-    'profile_files' => [
+-        'resources/views/pages/settings/profile.blade.php',
+-    ],
+-
+-    'security_files' => [
+-        'resources/views/pages/settings/security.blade.php',
+-    ],
+-
+-    'two_factor_files' => [
+-        'resources/views/pages/settings/two-factor-setup-modal.blade.php',
+-        'resources/views/pages/settings/two-factor/recovery-codes.blade.php',
+-    ],
+-];
+--- a/chisel.php
++++ b/chisel.php
+@@ -1,278 +0,0 @@
+-<?php
+-
+-require getenv('LARAVEL_INSTALLER_AUTOLOADER') ?: __DIR__.'/vendor/autoload.php';
+-
+-use Laravel\Chisel\Chisel;
+-use Laravel\Chisel\Question;
+-use Laravel\Prompts\Support\Logger;
+-use Symfony\Component\Process\Process;
+-
+-use function Laravel\Prompts\task;
+-
+-function chiselRun(array $command, string $label): void
+-{
+-    $process = task(
+-        label: $label,
+-        keepSummary: true,
+-        callback: function (Logger $logger) use ($command) {
+-            $process = new Process($command, __DIR__);
+-            $process->run(function ($type, $line) use ($logger) {
+-                $logger->line($line);
+-            });
+-
+-            if ($process->isSuccessful()) {
+-                $logger->success(implode(' ', $command));
+-
+-                return $process;
+-            }
+-
+-            $logger->error(implode(' ', $command));
+-            $logger->error('Error output: '.trim($process->getErrorOutput()));
+-            $logger->error('Chisel: Your project may be in a partially-modified state — review the output above before continuing.');
+-
+-            return $process;
+-        },
+-    );
+-
+-    if (! $process->isSuccessful()) {
+-        exit($process->getExitCode());
+-    }
+-}
+-
+-function chiselSkipsNode(): bool
+-{
+-    return filter_var(
+-        $_ENV['LARAVEL_INSTALLER_NO_NODE']
+-            ?? $_SERVER['LARAVEL_INSTALLER_NO_NODE']
+-            ?? getenv('LARAVEL_INSTALLER_NO_NODE'),
+-        FILTER_VALIDATE_BOOL,
+-    );
+-}
+-
+-function chiselRemoveNpmPackages(Chisel $c, string ...$packages): void
+-{
+-    if (! chiselSkipsNode()) {
+-        $c->npm()->remove(...$packages);
+-
+-        return;
+-    }
+-
+-    foreach ($packages as $package) {
+-        $c->file('package.json')->removeLinesContaining('"'.$package.'":');
+-    }
+-}
+-
+-/**
+- * Variant-specific filenames are supplied by the sibling chisel-paths.php.
+- * The Single-File Component variant ships the default paths file; the
+- * Multi-File Component variant overlays its own copy during build.
+- *
+- * @var array{
+- *     welcome: string,
+- *     login: string,
+- *     register: string,
+- *     confirm_password: string,
+- *     verify_email: string,
+- *     two_factor_challenge: string,
+- *     profile_files: list<string>,
+- *     security_files: list<string>,
+- *     two_factor_files: list<string>,
+- * } $paths
+- */
+-$paths = require __DIR__.'/chisel-paths.php';
+-
+-return Chisel::script(__DIR__)
+-    ->questions([
+-        Question::multiselect(
+-            name: 'auth_features',
+-            label: 'Which authentication features would you like to enable?',
+-            options: [
+-                'email-verification' => 'Email verification',
+-                'registration' => 'Registration',
+-                '2fa' => 'Two-factor authentication',
+-                'passkeys' => 'Passkeys',
+-                'password-confirmation' => 'Password confirmation',
+-            ],
+-            default: ['email-verification', 'registration', '2fa', 'passkeys', 'password-confirmation'],
+-            hint: 'Use space to select, enter to confirm.',
+-        ),
+-    ])
+-    ->selected(
+-        'auth_features',
+-        'registration',
+-        then: function (Chisel $c) use ($paths) {
+-            $c->files(
+-                'config/fortify.php',
+-                'app/Providers/FortifyServiceProvider.php',
+-                $paths['login'],
+-                $paths['welcome'],
+-            )->removeSectionMarkers('registration');
+-        },
+-        else: function (Chisel $c) use ($paths) {
+-            $c->file('config/fortify.php')->removeSection('registration');
+-
+-            $c->files(
+-                'app/Providers/FortifyServiceProvider.php',
+-                $paths['login'],
+-                $paths['welcome'],
+-            )->removeSection('registration');
+-
+-            $c->files(
+-                'app/Actions/Fortify/CreateNewUser.php',
+-                'app/Http/Responses/RegisterResponse.php',
+-                $paths['register'],
+-                'tests/Feature/Auth/RegistrationTest.php',
+-            )->delete();
+-        },
+-    )
+-    ->selected(
+-        'auth_features',
+-        'email-verification',
+-        then: function (Chisel $c) use ($paths) {
+-            $c->files(
+-                'config/fortify.php',
+-                'app/Providers/FortifyServiceProvider.php',
+-                ...$paths['profile_files'],
+-            )->removeSectionMarkers('email-verification');
+-        },
+-        else: function (Chisel $c) use ($paths) {
+-            $c->php('app/Models/User.php')
+-                ->removeImport('Illuminate\Contracts\Auth\MustVerifyEmail')
+-                ->removeInterface('MustVerifyEmail');
+-
+-            $c->files(
+-                'config/fortify.php',
+-                'app/Providers/FortifyServiceProvider.php',
+-                ...$paths['profile_files'],
+-            )->removeSection('email-verification');
+-
+-            $c->files(
+-                'app/Http/Responses/VerifyEmailResponse.php',
+-                $paths['verify_email'],
+-                'tests/Feature/Auth/EmailVerificationTest.php',
+-            )->delete();
+-        },
+-    )
+-    ->selected(
+-        'auth_features',
+-        '2fa',
+-        then: function (Chisel $c) use ($paths) {
+-            $c->files(
+-                'app/Models/User.php',
+-                'database/factories/UserFactory.php',
+-                'config/fortify.php',
+-                'app/Providers/FortifyServiceProvider.php',
+-                'routes/settings.php',
+-                'tests/Feature/Settings/SecurityTest.php',
+-                'tests/Feature/Auth/AuthenticationTest.php',
+-                ...$paths['security_files'],
+-            )->removeSectionMarkers('2fa');
+-        },
+-        else: function (Chisel $c) use ($paths) {
+-            $c->php('app/Models/User.php')
+-                ->removeImport('Laravel\Fortify\TwoFactorAuthenticatable')
+-                ->removeTrait('TwoFactorAuthenticatable');
+-
+-            $c->files(
+-                'app/Models/User.php',
+-                'database/factories/UserFactory.php',
+-                'config/fortify.php',
+-                'app/Providers/FortifyServiceProvider.php',
+-                'routes/settings.php',
+-                'tests/Feature/Settings/SecurityTest.php',
+-                'tests/Feature/Auth/AuthenticationTest.php',
+-                ...$paths['security_files'],
+-            )->removeSection('2fa');
+-
+-            $c->files(...[
+-                $paths['two_factor_challenge'],
+-                ...$paths['two_factor_files'],
+-                'database/migrations/2025_08_14_170933_add_two_factor_columns_to_users_table.php',
+-                'tests/Feature/Auth/TwoFactorChallengeTest.php',
+-            ])->delete();
+-        },
+-    )
+-    ->selected(
+-        'auth_features',
+-        'passkeys',
+-        then: function (Chisel $c) use ($paths) {
+-            $c->files(
+-                'config/fortify.php',
+-                'app/Providers/FortifyServiceProvider.php',
+-                'routes/settings.php',
+-                'tests/Feature/Auth/AuthenticationTest.php',
+-                'tests/Feature/Settings/SecurityTest.php',
+-                'vite.config.js',
+-                $paths['login'],
+-                $paths['confirm_password'],
+-                ...$paths['security_files'],
+-            )->removeSectionMarkers('passkeys');
+-        },
+-        else: function (Chisel $c) use ($paths) {
+-            $c->php('app/Models/User.php')
+-                ->removeImport('Laravel\Fortify\PasskeyAuthenticatable')
+-                ->removeImport('Laravel\Fortify\Contracts\PasskeyUser')
+-                ->removeTrait('PasskeyAuthenticatable')
+-                ->removeInterface('PasskeyUser');
+-
+-            $c->files(
+-                'config/fortify.php',
+-                'app/Providers/FortifyServiceProvider.php',
+-                'routes/settings.php',
+-                'tests/Feature/Auth/AuthenticationTest.php',
+-                'tests/Feature/Settings/SecurityTest.php',
+-                'vite.config.js',
+-                $paths['login'],
+-                $paths['confirm_password'],
+-                ...$paths['security_files'],
+-            )->removeSection('passkeys');
+-
+-            chiselRemoveNpmPackages($c, '@laravel/passkeys');
+-
+-            $c->files(
+-                'resources/views/components/passkey-verify.blade.php',
+-                'resources/views/components/passkey-registration.blade.php',
+-                'resources/js/passkeys.js',
+-                'app/Http/Responses/PasskeyLoginResponse.php',
+-                'database/migrations/2024_01_01_000000_create_passkeys_table.php',
+-            )->delete();
+-        },
+-    )
+-    ->selected(
+-        'auth_features',
+-        'password-confirmation',
+-        then: function (Chisel $c) {
+-            $c->files(
+-                'app/Providers/FortifyServiceProvider.php',
+-                'routes/settings.php',
+-                'tests/Feature/Settings/SecurityTest.php',
+-            )->removeSectionMarkers('password-confirmation');
+-        },
+-        else: function (Chisel $c) use ($paths) {
+-            $c->file('config/fortify.php')
+-                ->replace("'confirmPassword' => true,", "'confirmPassword' => false,");
+-
+-            $c->files(
+-                'app/Providers/FortifyServiceProvider.php',
+-                'routes/settings.php',
+-                'tests/Feature/Settings/SecurityTest.php',
+-            )->removeSection('password-confirmation');
+-
+-            $c->files(
+-                $paths['confirm_password'],
+-                'tests/Feature/Auth/PasswordConfirmationTest.php',
+-            )->delete();
+-        },
+-    )
+-    ->apply(function (Chisel $c): void {
+-        chiselRun(['composer', 'lint'], 'Composer Lint');
+-
+-        $c->file('composer.json')
+-            ->removeLinesContaining('"@php artisan install:features --ansi"');
+-
+-        $c->files(
+-            'app/Console/Commands/InstallFeaturesCommand.php',
+-            'chisel.php',
+-            'chisel-paths.php',
+-        )->delete();
+-    });
+--- a/composer.json
++++ b/composer.json
+@@ -1,8 +1,8 @@
+ {
+     "$schema": "https://getcomposer.org/schema.json",
+-    "name": "laravel/livewire-starter-kit",
++    "name": "paperforma/portal",
+     "type": "project",
+-    "description": "The official Laravel starter kit for Livewire.",
++    "description": "PaperForma SaaS portal",
+     "keywords": [
+         "laravel",
+         "framework"
+@@ -10,7 +10,6 @@
+     "license": "MIT",
+     "require": {
+         "php": "^8.3",
+-        "laravel/chisel": "^0.1.0",
+         "laravel/fortify": "^1.37.2",
+         "laravel/framework": "^13.17",
+         "laravel/tinker": "^3.0",
+@@ -77,31 +76,13 @@
+             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+             "@php artisan package:discover --ansi"
+         ],
+-        "post-update-cmd": [
+-            "@php artisan install:features --ansi",
+-            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+-        ],
+-        "post-root-package-install": [
+-            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+-        ],
+-        "post-create-project-cmd": [
+-            "@php rename_livewire_files.php",
+-            "@php artisan key:generate --ansi",
+-            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
+-            "@php artisan migrate --graceful --ansi"
+-        ],
+         "pre-package-uninstall": [
+             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
+         ]
+     },
+     "extra": {
+         "laravel": {
+-            "dont-discover": [],
+-            "installer": {
+-                "post-create-project": [
+-                    "@php artisan install:features --ansi"
+-                ]
+-            }
++            "dont-discover": []
+         }
+     },
+     "config": {
+--- a/config/studio.php
++++ b/config/studio.php
+@@ -1,5 +1,6 @@
+ <?php
+ return [
++    'production_approved' => env('PAPERFORMA_STUDIO_PRODUCTION_APPROVED', false),
+     'origin' => env('PAPERFORMA_STUDIO_ORIGIN'),
+     'staging_enabled' => env('PAPERFORMA_STUDIO_STAGING', false),
+     // Reserved for isolated automated tests pending the owner's offline decision.
+--- a/database/migrations/2026_12_01_000003_add_security_stamp.php
++++ b/database/migrations/2026_12_01_000003_add_security_stamp.php
+@@ -0,0 +1,21 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration {
++    public function up(): void
++    {
++        foreach (['users', 'studio_credentials'] as $table) {
++            Schema::table($table, fn (Blueprint $schema) => $schema->uuid('security_stamp')->nullable());
++        }
++    }
++
++    public function down(): void
++    {
++        foreach (['studio_credentials', 'users'] as $table) {
++            Schema::table($table, fn (Blueprint $schema) => $schema->dropColumn('security_stamp'));
++        }
++    }
++};
+--- a/public/portal.css
++++ b/public/portal.css
+@@ -1 +1,3 @@
+ *{box-sizing:border-box}body{margin:0;background:#fafaf7;color:#193434;font:1rem/1.6 system-ui,sans-serif}header,main,footer{max-width:68rem;margin:auto;padding:1.25rem clamp(1rem,5vw,4rem)}header,nav{display:flex;align-items:center;justify-content:space-between;gap:1rem}header>a{font: bold 1.6rem Georgia;color:#183a35;text-decoration:none}main{min-height:55vh}h1,h2{font-family:Georgia,serif;line-height:1.1}h1{font-size:clamp(2.4rem,6vw,4.5rem);max-width:17ch}h2{font-size:2rem}a{color:#145b4f}article,aside{padding:1.5rem;background:white;border:1px solid #cbd7cd;border-radius:.5rem;margin:1rem 0}button,.cta{border:0;padding:.65rem 1rem;background:#155c4e;color:white;border-radius:.3rem;cursor:pointer;text-decoration:none;font:inherit}input,select,textarea{padding:.5rem;font:inherit;max-width:100%}label{display:grid;gap:.3rem;margin:.6rem 0}footer{border-top:1px solid #cad6ca}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #985711;outline-offset:3px}p{max-width:65ch}
++
++header, header nav {flex-wrap:wrap;gap:.75rem}
+--- a/public/studio-exchange.js
++++ b/public/studio-exchange.js
+@@ -0,0 +1 @@
++document.getElementById('studio-exchange').requestSubmit();
+--- a/rename_livewire_files.php
++++ b/rename_livewire_files.php
+@@ -1,76 +0,0 @@
+-<?php
+-
+-/**
+- * This script adds the Livewire ⚡ emoji prefix to blade files.
+- * Run after composer create-project to add emojis to filenames.
+- */
+-$basePath = __DIR__.DIRECTORY_SEPARATOR.'resources'.DIRECTORY_SEPARATOR.'views';
+-
+-$files = [];
+-
+-$iterator = new RecursiveIteratorIterator(
+-    new RecursiveDirectoryIterator($basePath, RecursiveDirectoryIterator::SKIP_DOTS),
+-);
+-
+-foreach ($iterator as $file) {
+-    if (
+-        $file->isFile()
+-        && str_ends_with($file->getFilename(), '.blade.php')
+-        && str_contains(file_get_contents($file->getPathname()), 'use Livewire\\Component;')
+-    ) {
+-        $files[] = $file->getPathname();
+-    }
+-}
+-
+-$searches = [];
+-$replacements = [];
+-
+-foreach ($files as $file) {
+-    $directory = dirname($file);
+-    $filename = basename($file);
+-    $newFilename = '⚡'.$filename;
+-    $newPath = $directory.DIRECTORY_SEPARATOR.$newFilename;
+-
+-    if (file_exists($file) && ! file_exists($newPath)) {
+-        rename($file, $newPath);
+-        $dirRelative = ltrim(str_replace(__DIR__.DIRECTORY_SEPARATOR, '', $directory), DIRECTORY_SEPARATOR);
+-        echo "Renamed: {$dirRelative}".DIRECTORY_SEPARATOR."{{$filename} => {$newFilename}}".PHP_EOL;
+-
+-        $searches[] = $dirRelative.DIRECTORY_SEPARATOR.$filename;
+-        $replacements[] = $dirRelative.DIRECTORY_SEPARATOR.$newFilename;
+-    }
+-}
+-
+-if (PHP_OS_FAMILY === 'Windows') {
+-    $toForwardSlashes = fn (string $path): string => str_replace('\\', '/', $path);
+-
+-    $searches = array_map($toForwardSlashes, $searches);
+-    $replacements = array_map($toForwardSlashes, $replacements);
+-}
+-
+-$chiselPathsFile = __DIR__.DIRECTORY_SEPARATOR.'chisel-paths.php';
+-
+-if ($searches !== [] && file_exists($chiselPathsFile)) {
+-    file_put_contents(
+-        $chiselPathsFile,
+-        str_replace($searches, $replacements, file_get_contents($chiselPathsFile)),
+-    );
+-}
+-
+-$composerJson = json_decode(
+-    file_get_contents(__DIR__.DIRECTORY_SEPARATOR.'composer.json'),
+-    true,
+-);
+-$composerJson['scripts']['post-create-project-cmd'] = array_values(
+-    array_filter(
+-        $composerJson['scripts']['post-create-project-cmd'],
+-        fn ($script) => $script !== '@php '.basename(__FILE__),
+-    ),
+-);
+-
+-file_put_contents(
+-    __DIR__.DIRECTORY_SEPARATOR.'composer.json',
+-    json_encode($composerJson, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE).PHP_EOL,
+-);
+-
+-unlink(__FILE__);
+--- a/resources/views/components/desktop-user-menu.blade.php
++++ b/resources/views/components/desktop-user-menu.blade.php
+@@ -1,4 +1,4 @@
+-<flux:dropdown position="bottom" align="start">
++<flux:dropdown {{ $attributes }} position="bottom" align="start">
+     <flux:sidebar.profile
+         :name="auth()->user()->name"
+         :initials="auth()->user()->initials()"
+--- a/resources/views/pages/settings/appearance.blade.php
++++ b/resources/views/pages/settings/appearance.blade.php
+@@ -1,22 +0,0 @@
+-<?php
+-
+-use Livewire\Component;
+-use Livewire\Attributes\Title;
+-
+-new #[Title('Appearance settings')] class extends Component {
+-    //
+-}; ?>
+-
+-<section class="w-full">
+-    @include('partials.settings-heading')
+-
+-    <flux:heading level="2" class="sr-only">{{ __('Appearance settings') }}</flux:heading>
+-
+-    <x-pages::settings.layout :heading="__('Appearance')" :subheading="__('Update the appearance settings for your account')">
+-        <flux:radio.group x-data variant="segmented" x-model="$flux.appearance">
+-            <flux:radio value="light" icon="sun">{{ __('Light') }}</flux:radio>
+-            <flux:radio value="dark" icon="moon">{{ __('Dark') }}</flux:radio>
+-            <flux:radio value="system" icon="computer-desktop">{{ __('System') }}</flux:radio>
+-        </flux:radio.group>
+-    </x-pages::settings.layout>
+-</section>
+--- a/resources/views/pages/settings/delete-user-form.blade.php
++++ b/resources/views/pages/settings/delete-user-form.blade.php
+@@ -1,20 +0,0 @@
+-<?php
+-
+-use Livewire\Component;
+-
+-new class extends Component {}; ?>
+-
+-<section class="mt-10 space-y-6">
+-    <div class="relative mb-5">
+-        <flux:heading>{{ __('Delete account') }}</flux:heading>
+-        <flux:subheading>{{ __('Delete your account and all of its resources') }}</flux:subheading>
+-    </div>
+-
+-    <flux:modal.trigger name="confirm-user-deletion">
+-        <flux:button variant="danger" data-test="delete-user-button">
+-            {{ __('Delete account') }}
+-        </flux:button>
+-    </flux:modal.trigger>
+-
+-    <livewire:pages::settings.delete-user-modal />
+-</section>
+--- a/resources/views/pages/settings/delete-user-modal.blade.php
++++ b/resources/views/pages/settings/delete-user-modal.blade.php
+@@ -1,50 +0,0 @@
+-<?php
+-
+-use App\Concerns\PasswordValidationRules;
+-use App\Livewire\Actions\Logout;
+-use Illuminate\Support\Facades\Auth;
+-use Livewire\Component;
+-
+-new class extends Component {
+-    use PasswordValidationRules;
+-
+-    public string $password = '';
+-
+-    /**
+-     * Delete the currently authenticated user.
+-     */
+-    public function deleteUser(Logout $logout): void
+-    {
+-        $this->validate([
+-            'password' => $this->currentPasswordRules(),
+-        ]);
+-
+-        tap(Auth::user(), $logout(...))->delete();
+-
+-        $this->redirect('/', navigate: true);
+-    }
+-}; ?>
+-
+-<flux:modal name="confirm-user-deletion" :show="$errors->isNotEmpty()" focusable class="max-w-lg">
+-    <form method="POST" wire:submit="deleteUser" class="space-y-6">
+-        <div>
+-            <flux:heading size="lg">{{ __('Are you sure you want to delete your account?') }}</flux:heading>
+-
+-            <flux:subheading>
+-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
+-            </flux:subheading>
+-        </div>
+-
+-        <flux:input wire:model="password" :label="__('Password')" type="password" viewable />
+-
+-        <div class="flex justify-end space-x-2 rtl:space-x-reverse">
+-            <flux:modal.close>
+-                <flux:button variant="filled">{{ __('Cancel') }}</flux:button>
+-            </flux:modal.close>
+-
+-            <flux:button variant="danger" type="submit" data-test="confirm-delete-user-button">
+-                {{ __('Delete account') }}
+-            </flux:button>
+-        </div>
+-    </form>
+-</flux:modal>
+--- a/resources/views/pages/settings/profile.blade.php
++++ b/resources/views/pages/settings/profile.blade.php
+@@ -1,139 +0,0 @@
+-<?php
+-
+-use App\Concerns\ProfileValidationRules;
+-/* @chisel-email-verification */
+-use Illuminate\Contracts\Auth\MustVerifyEmail;
+-/* @end-chisel-email-verification */
+-use Flux\Flux;
+-use Illuminate\Support\Facades\Auth;
+-use Illuminate\Support\Facades\Session;
+-use Illuminate\Support\Str;
+-use Livewire\Attributes\Computed;
+-use Livewire\Attributes\Title;
+-use Livewire\Component;
+-
+-new #[Title('Profile settings')] class extends Component {
+-    use ProfileValidationRules;
+-
+-    public string $name = '';
+-    public string $email = '';
+-
+-    /**
+-     * Mount the component.
+-     */
+-    public function mount(): void
+-    {
+-        $this->name = Auth::user()->name;
+-        $this->email = Auth::user()->email;
+-    }
+-
+-    /**
+-     * Update the profile information for the currently authenticated user.
+-     */
+-    public function updateProfileInformation(): void
+-    {
+-        $user = Auth::user();
+-
+-        if (config('fortify.lowercase_usernames')) {
+-            $this->email = Str::lower($this->email);
+-        }
+-
+-        $validated = $this->validate($this->profileRules($user->id));
+-
+-        $user->fill($validated);
+-
+-        if ($user->isDirty('email')) {
+-            $user->email_verified_at = null;
+-        }
+-
+-        $user->save();
+-
+-        Flux::toast(variant: 'success', text: __('Profile updated.'));
+-    }
+-
+-    /* @chisel-email-verification */
+-    /**
+-     * Send an email verification notification to the current user.
+-     */
+-    public function resendVerificationNotification(): void
+-    {
+-        $user = Auth::user();
+-
+-        if ($user->hasVerifiedEmail()) {
+-            $this->redirectIntended(default: route('dashboard', absolute: false));
+-
+-            return;
+-        }
+-
+-        $user->sendEmailVerificationNotification();
+-
+-        Session::flash('status', 'verification-link-sent');
+-    }
+-
+-    #[Computed]
+-    public function hasUnverifiedEmail(): bool
+-    {
+-        return Auth::user() instanceof MustVerifyEmail && ! Auth::user()->hasVerifiedEmail();
+-    }
+-
+-    #[Computed]
+-    public function showDeleteUser(): bool
+-    {
+-        return ! Auth::user() instanceof MustVerifyEmail
+-            || (Auth::user() instanceof MustVerifyEmail && Auth::user()->hasVerifiedEmail());
+-    }
+-    /* @end-chisel-email-verification */
+-}; ?>
+-
+-<section class="w-full">
+-    @include('partials.settings-heading')
+-
+-    <flux:heading level="2" class="sr-only">{{ __('Profile settings') }}</flux:heading>
+-
+-    <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Update your name and email address')">
+-        <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
+-            <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus autocomplete="name" />
+-
+-            <div>
+-                <flux:input wire:model="email" :label="__('Email')" type="email" required autocomplete="email" />
+-
+-                {{-- @chisel-email-verification --}}
+-                @if ($this->hasUnverifiedEmail)
+-                    <div>
+-                        <flux:text class="mt-4">
+-                            {{ __('Your email address is unverified.') }}
+-
+-                            <flux:link class="text-sm cursor-pointer" wire:click.prevent="resendVerificationNotification">
+-                                {{ __('Click here to re-send the verification email.') }}
+-                            </flux:link>
+-                        </flux:text>
+-
+-                        @if (session('status') === 'verification-link-sent')
+-                            <flux:text class="mt-2 font-medium !dark:text-green-400 !text-green-600">
+-                                {{ __('A new verification link has been sent to your email address.') }}
+-                            </flux:text>
+-                        @endif
+-                    </div>
+-                @endif
+-                {{-- @end-chisel-email-verification --}}
+-            </div>
+-
+-            <div class="flex items-center gap-4">
+-                <div class="flex items-center justify-end">
+-                    <flux:button variant="primary" type="submit" class="w-full" data-test="update-profile-button">
+-                        {{ __('Save') }}
+-                    </flux:button>
+-                </div>
+-
+-            </div>
+-        </form>
+-
+-        {{-- @chisel-email-verification --}}
+-        @if ($this->showDeleteUser)
+-        {{-- @end-chisel-email-verification --}}
+-            <livewire:pages::settings.delete-user-form />
+-        {{-- @chisel-email-verification --}}
+-        @endif
+-        {{-- @end-chisel-email-verification --}}
+-    </x-pages::settings.layout>
+-</section>
+--- a/resources/views/pages/settings/security.blade.php
++++ b/resources/views/pages/settings/security.blade.php
+@@ -1,363 +0,0 @@
+-<?php
+-
+-use App\Concerns\PasswordValidationRules;
+-use Flux\Flux;
+-use Illuminate\Support\Facades\Auth;
+-use Illuminate\Validation\ValidationException;
+-use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
+-use Laravel\Fortify\Features;
+-use Laravel\Fortify\Fortify;
+-use Livewire\Attributes\Title;
+-use Livewire\Component;
+-/* @chisel-passkeys */
+-use Laravel\Passkeys\Actions\DeletePasskey;
+-use Livewire\Attributes\Locked;
+-/* @end-chisel-passkeys */
+-/* @chisel-2fa */
+-use Livewire\Attributes\On;
+-/* @end-chisel-2fa */
+-
+-new #[Title('Security settings')] class extends Component {
+-    use PasswordValidationRules;
+-
+-    public string $current_password = '';
+-    public string $password = '';
+-    public string $password_confirmation = '';
+-
+-    /* @chisel-2fa */
+-    public bool $canManageTwoFactor;
+-
+-    public bool $twoFactorEnabled;
+-
+-    public bool $requiresConfirmation;
+-    /* @end-chisel-2fa */
+-
+-    /* @chisel-passkeys */
+-    #[Locked]
+-    public bool $canManagePasskeys;
+-
+-    #[Locked]
+-    public array $passkeys = [];
+-
+-    public bool $showDeleteModal = false;
+-
+-    #[Locked]
+-    public ?int $deletingPasskeyId = null;
+-
+-    #[Locked]
+-    public string $deletingPasskeyName = '';
+-    /* @end-chisel-passkeys */
+-
+-    /**
+-     * Mount the component.
+-     */
+-    public function mount(DisableTwoFactorAuthentication $disableTwoFactorAuthentication): void
+-    {
+-        /* @chisel-2fa */
+-        $this->canManageTwoFactor = Features::canManageTwoFactorAuthentication();
+-
+-        if ($this->canManageTwoFactor) {
+-            if (Fortify::confirmsTwoFactorAuthentication() && is_null(auth()->user()->two_factor_confirmed_at)) {
+-                $disableTwoFactorAuthentication(auth()->user());
+-            }
+-
+-            $this->twoFactorEnabled = auth()->user()->hasEnabledTwoFactorAuthentication();
+-            $this->requiresConfirmation = Features::optionEnabled(Features::twoFactorAuthentication(), 'confirm');
+-        }
+-        /* @end-chisel-2fa */
+-
+-        /* @chisel-passkeys */
+-        $this->canManagePasskeys = Features::canManagePasskeys();
+-
+-        if ($this->canManagePasskeys) {
+-            $this->loadPasskeys();
+-        }
+-        /* @end-chisel-passkeys */
+-    }
+-
+-    /**
+-     * Update the password for the currently authenticated user.
+-     */
+-    public function updatePassword(): void
+-    {
+-        try {
+-            $validated = $this->validate([
+-                'current_password' => $this->currentPasswordRules(),
+-                'password' => $this->passwordRules(),
+-            ]);
+-        } catch (ValidationException $e) {
+-            $this->reset('current_password', 'password', 'password_confirmation');
+-
+-            throw $e;
+-        }
+-
+-        Auth::user()->update([
+-            'password' => $validated['password'],
+-        ]);
+-
+-        $this->reset('current_password', 'password', 'password_confirmation');
+-
+-        Flux::toast(variant: 'success', text: __('Password updated.'));
+-    }
+-
+-    /* @chisel-passkeys */
+-    /**
+-     * Load the user's passkeys.
+-     */
+-    public function loadPasskeys(): void
+-    {
+-        $this->passkeys = auth()->user()->passkeys()
+-            ->select(['id', 'name', 'credential', 'created_at', 'last_used_at'])
+-            ->latest()
+-            ->get()
+-            ->map(fn ($passkey) => [
+-                'id' => $passkey->id,
+-                'name' => $passkey->name,
+-                'authenticator' => $passkey->authenticator,
+-                'created_at_diff' => $passkey->created_at->diffForHumans(),
+-                'last_used_at_diff' => $passkey->last_used_at?->diffForHumans(),
+-            ])
+-            ->toArray();
+-    }
+-
+-    /**
+-     * Show the delete confirmation modal.
+-     */
+-    public function confirmDelete(int $passkeyId): void
+-    {
+-        $passkey = auth()->user()->passkeys()->findOrFail($passkeyId);
+-
+-        $this->deletingPasskeyId = $passkey->id;
+-        $this->deletingPasskeyName = $passkey->name;
+-        $this->showDeleteModal = true;
+-    }
+-
+-    /**
+-     * Delete the passkey.
+-     */
+-    public function deletePasskey(DeletePasskey $deletePasskey): void
+-    {
+-        if (! $this->deletingPasskeyId) {
+-            return;
+-        }
+-
+-        $passkey = auth()->user()->passkeys()->findOrFail($this->deletingPasskeyId);
+-
+-        $deletePasskey(auth()->user(), $passkey);
+-
+-        $this->closeDeleteModal();
+-        $this->loadPasskeys();
+-    }
+-
+-    /**
+-     * Close the delete confirmation modal.
+-     */
+-    public function closeDeleteModal(): void
+-    {
+-        $this->showDeleteModal = false;
+-        $this->deletingPasskeyId = null;
+-        $this->deletingPasskeyName = '';
+-    }
+-    /* @end-chisel-passkeys */
+-
+-    /* @chisel-2fa */
+-    /**
+-     * Handle the two-factor authentication enabled event.
+-     */
+-    #[On('two-factor-enabled')]
+-    public function onTwoFactorEnabled(): void
+-    {
+-        $this->twoFactorEnabled = true;
+-    }
+-
+-    /**
+-     * Disable two-factor authentication for the user.
+-     */
+-    public function disable(DisableTwoFactorAuthentication $disableTwoFactorAuthentication): void
+-    {
+-        $disableTwoFactorAuthentication(auth()->user());
+-
+-        $this->twoFactorEnabled = false;
+-    }
+-    /* @end-chisel-2fa */
+-}; ?>
+-
+-<section class="w-full">
+-    @include('partials.settings-heading')
+-
+-    <flux:heading level="2" class="sr-only">{{ __('Security settings') }}</flux:heading>
+-
+-    <x-pages::settings.layout :heading="__('Update password')" :subheading="__('Ensure your account is using a long, random password to stay secure')">
+-        <form method="POST" wire:submit="updatePassword" class="mt-6 space-y-6">
+-            <flux:input
+-                wire:model="current_password"
+-                :label="__('Current password')"
+-                type="password"
+-                required
+-                autocomplete="current-password"
+-                viewable
+-            />
+-            <flux:input
+-                wire:model="password"
+-                :label="__('New password')"
+-                type="password"
+-                required
+-                autocomplete="new-password"
+-                passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
+-                viewable
+-            />
+-            <flux:input
+-                wire:model="password_confirmation"
+-                :label="__('Confirm password')"
+-                type="password"
+-                required
+-                autocomplete="new-password"
+-                passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
+-                viewable
+-            />
+-
+-            <div class="flex items-center gap-4">
+-                <flux:button variant="primary" type="submit" data-test="update-password-button">
+-                    {{ __('Save') }}
+-                </flux:button>
+-            </div>
+-        </form>
+-
+-        {{-- @chisel-2fa --}}
+-        @if ($canManageTwoFactor)
+-            <section class="mt-12">
+-                <flux:heading>{{ __('Two-factor authentication') }}</flux:heading>
+-                <flux:subheading>{{ __('Manage your two-factor authentication settings') }}</flux:subheading>
+-
+-                <div class="flex flex-col w-full mx-auto space-y-6 text-sm" wire:cloak>
+-                    @if ($twoFactorEnabled)
+-                        <div class="space-y-4">
+-                            <flux:text>
+-                                {{ __('You will be prompted for a secure, random pin during login, which you can retrieve from the TOTP-supported application on your phone.') }}
+-                            </flux:text>
+-
+-                            <div class="flex justify-start">
+-                                <flux:button
+-                                    variant="danger"
+-                                    wire:click="disable"
+-                                >
+-                                    {{ __('Disable 2FA') }}
+-                                </flux:button>
+-                            </div>
+-
+-                            <livewire:pages::settings.two-factor.recovery-codes :$requiresConfirmation />
+-                        </div>
+-                    @else
+-                        <div class="space-y-4">
+-                            <flux:text variant="subtle">
+-                                {{ __('When you enable two-factor authentication, you will be prompted for a secure pin during login. This pin can be retrieved from a TOTP-supported application on your phone.') }}
+-                            </flux:text>
+-
+-                            <flux:modal.trigger name="two-factor-setup-modal">
+-                                <flux:button
+-                                    variant="primary"
+-                                    wire:click="$dispatch('start-two-factor-setup')"
+-                                >
+-                                    {{ __('Enable 2FA') }}
+-                                </flux:button>
+-                            </flux:modal.trigger>
+-
+-                            <livewire:pages::settings.two-factor-setup-modal :requires-confirmation="$requiresConfirmation" />
+-                        </div>
+-                    @endif
+-                </div>
+-            </section>
+-        @endif
+-        {{-- @end-chisel-2fa --}}
+-
+-        {{-- @chisel-passkeys --}}
+-        @if ($canManagePasskeys)
+-            <section class="mt-12">
+-                <flux:heading>{{ __('Passkeys') }}</flux:heading>
+-                <flux:subheading>{{ __('Manage your passkeys for passwordless sign-in') }}</flux:subheading>
+-
+-                <div class="mt-6 flex flex-col w-full mx-auto space-y-6 text-sm" wire:cloak>
+-                    <div class="border rounded-lg border-zinc-200 dark:border-zinc-700 overflow-hidden">
+-                        @forelse ($passkeys as $passkey)
+-                            <div class="flex items-center justify-between p-4 {{ ! $loop->last ? 'border-b border-zinc-200 dark:border-zinc-700' : '' }}">
+-                                <div class="flex items-center gap-4">
+-                                    <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800">
+-                                        <flux:icon.key class="size-5 text-zinc-500 dark:text-zinc-400" />
+-                                    </div>
+-                                    <div class="space-y-1">
+-                                        <div class="flex items-center gap-2.5">
+-                                            <p class="font-medium tracking-tight">{{ $passkey['name'] }}</p>
+-                                            @if ($passkey['authenticator'])
+-                                                <flux:badge size="sm">{{ $passkey['authenticator'] }}</flux:badge>
+-                                            @endif
+-                                        </div>
+-                                        <p class="text-zinc-500 dark:text-zinc-400 text-xs">
+-                                            {{ __('Added :time', ['time' => $passkey['created_at_diff']]) }}
+-                                            @if ($passkey['last_used_at_diff'])
+-                                                <span class="opacity-50 mx-1">/</span>
+-                                                {{ __('Last used :time', ['time' => $passkey['last_used_at_diff']]) }}
+-                                            @endif
+-                                        </p>
+-                                    </div>
+-                                </div>
+-
+-                                <flux:button
+-                                    variant="ghost"
+-                                    size="sm"
+-                                    icon="trash"
+-                                    icon:variant="outline"
+-                                    wire:click="confirmDelete({{ $passkey['id'] }})"
+-                                    class="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50"
+-                                />
+-                            </div>
+-                        @empty
+-                            <div class="p-8 text-center">
+-                                <div class="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-zinc-100 dark:bg-zinc-800">
+-                                    <flux:icon.key class="size-7 text-zinc-400 dark:text-zinc-500" />
+-                                </div>
+-                                <p class="font-medium">{{ __('No passkeys yet') }}</p>
+-                                <flux:text class="mt-1">{{ __('Add a passkey to sign in without a password') }}</flux:text>
+-                            </div>
+-                        @endforelse
+-                    </div>
+-
+-                    <x-passkey-registration />
+-                </div>
+-            </section>
+-        @endif
+-        {{-- @end-chisel-passkeys --}}
+-    </x-pages::settings.layout>
+-
+-    {{-- @chisel-passkeys --}}
+-    <flux:modal
+-        name="delete-passkey-modal"
+-        class="max-w-md md:min-w-md"
+-        @close="closeDeleteModal"
+-        wire:model="showDeleteModal"
+-    >
+-        <div class="space-y-6">
+-            <div class="space-y-2">
+-                <flux:heading size="lg">{{ __('Remove passkey') }}</flux:heading>
+-                <flux:text>
+-                    {{ __('Are you sure you want to remove the passkey ":name"? You will no longer be able to use it to sign in.', ['name' => $deletingPasskeyName]) }}
+-                </flux:text>
+-            </div>
+-
+-            <div class="flex gap-3 justify-end">
+-                <flux:button
+-                    variant="outline"
+-                    wire:click="closeDeleteModal"
+-                >
+-                    {{ __('Cancel') }}
+-                </flux:button>
+-                <flux:button
+-                    variant="danger"
+-                    wire:click="deletePasskey"
+-                >
+-                    {{ __('Remove passkey') }}
+-                </flux:button>
+-            </div>
+-        </div>
+-    </flux:modal>
+-    {{-- @end-chisel-passkeys --}}
+-</section>
+--- a/resources/views/pages/settings/two-factor-setup-modal.blade.php
++++ b/resources/views/pages/settings/two-factor-setup-modal.blade.php
+@@ -1,316 +0,0 @@
+-<?php
+-
+-use Laravel\Fortify\Actions\ConfirmTwoFactorAuthentication;
+-use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
+-use Livewire\Attributes\Computed;
+-use Livewire\Attributes\Locked;
+-use Livewire\Attributes\On;
+-use Livewire\Attributes\Validate;
+-use Livewire\Component;
+-
+-new class extends Component {
+-    #[Locked]
+-    public bool $requiresConfirmation;
+-
+-    #[Locked]
+-    public string $qrCodeSvg = '';
+-
+-    #[Locked]
+-    public string $manualSetupKey = '';
+-
+-    public bool $showVerificationStep = false;
+-
+-    public bool $setupComplete = false;
+-
+-    #[Validate('required|string|size:6', onUpdate: false)]
+-    public string $code = '';
+-
+-    /**
+-     * Mount the component.
+-     */
+-    public function mount(bool $requiresConfirmation): void
+-    {
+-        $this->requiresConfirmation = $requiresConfirmation;
+-    }
+-
+-    #[On('start-two-factor-setup')]
+-    public function startTwoFactorSetup(): void
+-    {
+-        if (auth()->user()->hasEnabledTwoFactorAuthentication()) {
+-            $this->dispatch('two-factor-enabled');
+-
+-            return;
+-        }
+-
+-        $enableTwoFactorAuthentication = app(EnableTwoFactorAuthentication::class);
+-        $enableTwoFactorAuthentication(auth()->user());
+-
+-        $this->loadSetupData();
+-    }
+-
+-    /**
+-     * Load the two-factor authentication setup data for the user.
+-     */
+-    private function loadSetupData(): void
+-    {
+-        $user = auth()->user()?->fresh();
+-
+-        try {
+-            if (! $user || ! $user->two_factor_secret) {
+-                throw new Exception('Two-factor setup secret is not available.');
+-            }
+-
+-            $this->qrCodeSvg = $user->twoFactorQrCodeSvg();
+-            $this->manualSetupKey = decrypt($user->two_factor_secret);
+-        } catch (Exception) {
+-            $this->addError('setupData', 'Failed to fetch setup data.');
+-
+-            $this->reset('qrCodeSvg', 'manualSetupKey');
+-        }
+-    }
+-
+-    /**
+-     * Show the two-factor verification step if necessary.
+-     */
+-    public function showVerificationIfNecessary(): void
+-    {
+-        if ($this->requiresConfirmation) {
+-            $this->showVerificationStep = true;
+-
+-            $this->resetErrorBag();
+-
+-            return;
+-        }
+-
+-        $this->closeModal();
+-        $this->dispatch('two-factor-enabled');
+-    }
+-
+-    /**
+-     * Confirm two-factor authentication for the user.
+-     */
+-    public function confirmTwoFactor(ConfirmTwoFactorAuthentication $confirmTwoFactorAuthentication): void
+-    {
+-        $this->validate();
+-
+-        $confirmTwoFactorAuthentication(auth()->user(), $this->code);
+-
+-        $this->setupComplete = true;
+-
+-        $this->closeModal();
+-
+-        $this->dispatch('two-factor-enabled');
+-    }
+-
+-    /**
+-     * Reset two-factor verification state.
+-     */
+-    public function resetVerification(): void
+-    {
+-        $this->reset('code', 'showVerificationStep');
+-
+-        $this->resetErrorBag();
+-    }
+-
+-    /**
+-     * Close the two-factor authentication modal.
+-     */
+-    public function closeModal(): void
+-    {
+-        $this->reset(
+-            'code',
+-            'manualSetupKey',
+-            'qrCodeSvg',
+-            'showVerificationStep',
+-            'setupComplete',
+-        );
+-
+-        $this->resetErrorBag();
+-    }
+-
+-    /**
+-     * Get the current modal configuration state.
+-     */
+-    #[Computed]
+-    public function modalConfig(): array
+-    {
+-        if ($this->setupComplete) {
+-            return [
+-                'title' => __('Two-factor authentication enabled'),
+-                'description' => __('Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.'),
+-                'buttonText' => __('Close'),
+-            ];
+-        }
+-
+-        if ($this->showVerificationStep) {
+-            return [
+-                'title' => __('Verify authentication code'),
+-                'description' => __('Enter the 6-digit code from your authenticator app.'),
+-                'buttonText' => __('Continue'),
+-            ];
+-        }
+-
+-        return [
+-            'title' => __('Enable two-factor authentication'),
+-            'description' => __('To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app.'),
+-            'buttonText' => __('Continue'),
+-        ];
+-    }
+-}; ?>
+-
+-<flux:modal
+-    name="two-factor-setup-modal"
+-    class="max-w-md md:min-w-md"
+-    @close="closeModal"
+->
+-        <div class="space-y-6">
+-            <div class="flex flex-col items-center space-y-4">
+-                <div class="p-0.5 w-auto rounded-full border border-stone-100 dark:border-stone-600 bg-white dark:bg-stone-800 shadow-sm">
+-                    <div class="p-2.5 rounded-full border border-stone-200 dark:border-stone-600 overflow-hidden bg-stone-100 dark:bg-stone-200 relative">
+-                        <div class="flex items-stretch absolute inset-0 w-full h-full divide-x [&>div]:flex-1 divide-stone-200 dark:divide-stone-300 justify-around opacity-50">
+-                            @for ($i = 1; $i <= 5; $i++)
+-                                <div></div>
+-                            @endfor
+-                        </div>
+-
+-                        <div class="flex flex-col items-stretch absolute w-full h-full divide-y [&>div]:flex-1 inset-0 divide-stone-200 dark:divide-stone-300 justify-around opacity-50">
+-                            @for ($i = 1; $i <= 5; $i++)
+-                                <div></div>
+-                            @endfor
+-                        </div>
+-
+-                        <flux:icon.qr-code class="relative z-20 dark:text-accent-foreground"/>
+-                    </div>
+-                </div>
+-
+-                <div class="space-y-2 text-center">
+-                    <flux:heading size="lg">{{ $this->modalConfig['title'] }}</flux:heading>
+-                    <flux:text>{{ $this->modalConfig['description'] }}</flux:text>
+-                </div>
+-            </div>
+-
+-            @if ($showVerificationStep)
+-                <div class="space-y-6">
+-                    <div
+-                        class="flex flex-col items-center space-y-3 justify-center"
+-                        x-data
+-                        x-init="$nextTick(() => $el.querySelector('input')?.focus())"
+-                    >
+-                        <flux:otp
+-                            name="code"
+-                            wire:model="code"
+-                            length="6"
+-                            label="OTP Code"
+-                            label:sr-only
+-                            class="mx-auto"
+-                        />
+-                    </div>
+-
+-                    <div class="flex items-center space-x-3">
+-                        <flux:button
+-                            variant="outline"
+-                            class="flex-1"
+-                            wire:click="resetVerification"
+-                        >
+-                            {{ __('Back') }}
+-                        </flux:button>
+-
+-                        <flux:button
+-                            variant="primary"
+-                            class="flex-1"
+-                            wire:click="confirmTwoFactor"
+-                            x-bind:disabled="$wire.code.length < 6"
+-                        >
+-                            {{ __('Confirm') }}
+-                        </flux:button>
+-                    </div>
+-                </div>
+-            @else
+-                @error('setupData')
+-                    <flux:callout variant="danger" icon="x-circle" heading="{{ $message }}"/>
+-                @enderror
+-
+-                <div class="flex justify-center">
+-                    <div class="relative w-64 overflow-hidden border rounded-lg border-stone-200 dark:border-stone-700 aspect-square">
+-                        @empty($qrCodeSvg)
+-                            <div class="absolute inset-0 flex items-center justify-center bg-white dark:bg-stone-700 animate-pulse">
+-                                <flux:icon.loading/>
+-                            </div>
+-                        @else
+-                            <div x-data class="flex items-center justify-center h-full p-4">
+-                                <div
+-                                    class="bg-white p-3 rounded"
+-                                    :style="($flux.appearance === 'dark' || ($flux.appearance === 'system' && $flux.dark)) ? 'filter: invert(1) brightness(1.5)' : ''"
+-                                >
+-                                    {!! $qrCodeSvg !!}
+-                                </div>
+-                            </div>
+-                        @endempty
+-                    </div>
+-                </div>
+-
+-                <div>
+-                    <flux:button
+-                        :disabled="$errors->has('setupData')"
+-                        variant="primary"
+-                        class="w-full"
+-                        wire:click="showVerificationIfNecessary"
+-                    >
+-                        {{ $this->modalConfig['buttonText'] }}
+-                    </flux:button>
+-                </div>
+-
+-                <div class="space-y-4">
+-                    <div class="relative flex items-center justify-center w-full">
+-                        <div class="absolute inset-0 w-full h-px top-1/2 bg-stone-200 dark:bg-stone-600"></div>
+-                        <span class="relative px-2 text-sm bg-white dark:bg-stone-800 text-stone-600 dark:text-stone-400">
+-                            {{ __('or, enter the code manually') }}
+-                        </span>
+-                    </div>
+-
+-                    <div
+-                        class="flex items-center space-x-2"
+-                        x-data="{
+-                            copied: false,
+-                            async copy() {
+-                                try {
+-                                    await navigator.clipboard.writeText('{{ $manualSetupKey }}');
+-                                    this.copied = true;
+-                                    setTimeout(() => this.copied = false, 1500);
+-                                } catch (e) {
+-                                    console.warn('Could not copy to clipboard');
+-                                }
+-                            }
+-                        }"
+-                    >
+-                        <div class="flex items-stretch w-full border rounded-xl dark:border-stone-700">
+-                            @empty($manualSetupKey)
+-                                <div class="flex items-center justify-center w-full p-3 bg-stone-100 dark:bg-stone-700">
+-                                    <flux:icon.loading variant="mini"/>
+-                                </div>
+-                            @else
+-                                <input
+-                                    type="text"
+-                                    readonly
+-                                    value="{{ $manualSetupKey }}"
+-                                    class="w-full p-3 bg-transparent outline-none text-stone-900 dark:text-stone-100"
+-                                />
+-
+-                                <button
+-                                    @click="copy()"
+-                                    class="px-3 transition-colors border-l cursor-pointer border-stone-200 dark:border-stone-600"
+-                                >
+-                                    <flux:icon.document-duplicate x-show="!copied" variant="outline"></flux:icon>
+-                                    <flux:icon.check
+-                                        x-show="copied"
+-                                        variant="solid"
+-                                        class="text-green-500"
+-                                    ></flux:icon>
+-                                </button>
+-                            @endempty
+-                        </div>
+-                    </div>
+-                </div>
+-            @endif
+-        </div>
+-</flux:modal>
+--- a/resources/views/pages/settings/two-factor/recovery-codes.blade.php
++++ b/resources/views/pages/settings/two-factor/recovery-codes.blade.php
+@@ -1,137 +0,0 @@
+-<?php
+-
+-use Laravel\Fortify\Actions\GenerateNewRecoveryCodes;
+-use Livewire\Attributes\Locked;
+-use Livewire\Component;
+-
+-new class extends Component {
+-    #[Locked]
+-    public array $recoveryCodes = [];
+-
+-    /**
+-     * Load the recovery codes so the user can view them.
+-     */
+-    public function viewRecoveryCodes(): void
+-    {
+-        $this->loadRecoveryCodes();
+-    }
+-
+-    /**
+-     * Generate new recovery codes for the user.
+-     */
+-    public function regenerateRecoveryCodes(GenerateNewRecoveryCodes $generateNewRecoveryCodes): void
+-    {
+-        $generateNewRecoveryCodes(auth()->user());
+-
+-        $this->loadRecoveryCodes();
+-    }
+-
+-    /**
+-     * Load the recovery codes for the user.
+-     */
+-    private function loadRecoveryCodes(): void
+-    {
+-        $user = auth()->user();
+-
+-        if ($user->hasEnabledTwoFactorAuthentication() && $user->two_factor_recovery_codes) {
+-            try {
+-                $this->recoveryCodes = json_decode(decrypt($user->two_factor_recovery_codes), true);
+-            } catch (Exception) {
+-                $this->addError('recoveryCodes', 'Failed to load recovery codes');
+-
+-                $this->recoveryCodes = [];
+-            }
+-        }
+-    }
+-}; ?>
+-
+-<div
+-    class="py-6 space-y-6 border shadow-sm rounded-xl border-zinc-200 dark:border-white/10"
+-    wire:cloak
+-    x-data="{ showRecoveryCodes: false }"
+->
+-    <div class="px-6 space-y-2">
+-        <div class="flex items-center gap-2">
+-            <flux:icon.lock-closed variant="outline" class="size-4"/>
+-            <flux:heading size="lg" level="3">{{ __('2FA recovery codes') }}</flux:heading>
+-        </div>
+-        <flux:text variant="subtle">
+-            {{ __('Recovery codes let you regain access if you lose your 2FA device. Store them in a secure password manager.') }}
+-        </flux:text>
+-    </div>
+-
+-    <div class="px-6">
+-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+-            <flux:button
+-                x-show="!showRecoveryCodes"
+-                icon="eye"
+-                icon:variant="outline"
+-                variant="primary"
+-                wire:click="viewRecoveryCodes"
+-                @click="showRecoveryCodes = true;"
+-                aria-expanded="false"
+-                aria-controls="recovery-codes-section"
+-            >
+-                {{ __('View recovery codes') }}
+-            </flux:button>
+-
+-            <flux:button
+-                x-show="showRecoveryCodes"
+-                icon="eye-slash"
+-                icon:variant="outline"
+-                variant="primary"
+-                @click="showRecoveryCodes = false"
+-                aria-expanded="true"
+-                aria-controls="recovery-codes-section"
+-            >
+-                {{ __('Hide recovery codes') }}
+-            </flux:button>
+-
+-            @if (filled($recoveryCodes))
+-                <flux:button
+-                    x-show="showRecoveryCodes"
+-                    icon="arrow-path"
+-                    variant="filled"
+-                    wire:click="regenerateRecoveryCodes"
+-                >
+-                    {{ __('Regenerate codes') }}
+-                </flux:button>
+-            @endif
+-        </div>
+-
+-        <div
+-            x-show="showRecoveryCodes"
+-            x-transition
+-            id="recovery-codes-section"
+-            class="relative overflow-hidden"
+-            x-bind:aria-hidden="!showRecoveryCodes"
+-        >
+-            <div class="mt-3 space-y-3">
+-                @error('recoveryCodes')
+-                    <flux:callout variant="danger" icon="x-circle" heading="{{$message}}"/>
+-                @enderror
+-
+-                @if (filled($recoveryCodes))
+-                    <div
+-                        class="grid gap-1 p-4 font-mono text-sm rounded-lg bg-zinc-100 dark:bg-white/5"
+-                        role="list"
+-                        aria-label="{{ __('Recovery codes') }}"
+-                    >
+-                        @foreach($recoveryCodes as $code)
+-                            <div
+-                                role="listitem"
+-                                class="select-text"
+-                                wire:loading.class="opacity-50 animate-pulse"
+-                            >
+-                                {{ $code }}
+-                            </div>
+-                        @endforeach
+-                    </div>
+-                    <flux:text variant="subtle" class="text-xs">
+-                        {{ __('Each recovery code can be used once to access your account and will be removed after use. If you need more, click Regenerate codes above.') }}
+-                    </flux:text>
+-                @endif
+-            </div>
+-        </div>
+-    </div>
+-</div>
+--- a/resources/views/pages/settings/two-factor/⚡recovery-codes.blade.php
++++ b/resources/views/pages/settings/two-factor/⚡recovery-codes.blade.php
+@@ -0,0 +1,137 @@
++<?php
++
++use Laravel\Fortify\Actions\GenerateNewRecoveryCodes;
++use Livewire\Attributes\Locked;
++use Livewire\Component;
++
++new class extends Component {
++    #[Locked]
++    public array $recoveryCodes = [];
++
++    /**
++     * Load the recovery codes so the user can view them.
++     */
++    public function viewRecoveryCodes(): void
++    {
++        $this->loadRecoveryCodes();
++    }
++
++    /**
++     * Generate new recovery codes for the user.
++     */
++    public function regenerateRecoveryCodes(GenerateNewRecoveryCodes $generateNewRecoveryCodes): void
++    {
++        $generateNewRecoveryCodes(auth()->user());
++
++        $this->loadRecoveryCodes();
++    }
++
++    /**
++     * Load the recovery codes for the user.
++     */
++    private function loadRecoveryCodes(): void
++    {
++        $user = auth()->user();
++
++        if ($user->hasEnabledTwoFactorAuthentication() && $user->two_factor_recovery_codes) {
++            try {
++                $this->recoveryCodes = json_decode(decrypt($user->two_factor_recovery_codes), true);
++            } catch (Exception) {
++                $this->addError('recoveryCodes', 'Failed to load recovery codes');
++
++                $this->recoveryCodes = [];
++            }
++        }
++    }
++}; ?>
++
++<div
++    class="py-6 space-y-6 border shadow-sm rounded-xl border-zinc-200 dark:border-white/10"
++    wire:cloak
++    x-data="{ showRecoveryCodes: false }"
++>
++    <div class="px-6 space-y-2">
++        <div class="flex items-center gap-2">
++            <flux:icon.lock-closed variant="outline" class="size-4"/>
++            <flux:heading size="lg" level="3">{{ __('2FA recovery codes') }}</flux:heading>
++        </div>
++        <flux:text variant="subtle">
++            {{ __('Recovery codes let you regain access if you lose your 2FA device. Store them in a secure password manager.') }}
++        </flux:text>
++    </div>
++
++    <div class="px-6">
++        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
++            <flux:button
++                x-show="!showRecoveryCodes"
++                icon="eye"
++                icon:variant="outline"
++                variant="primary"
++                wire:click="viewRecoveryCodes"
++                @click="showRecoveryCodes = true;"
++                aria-expanded="false"
++                aria-controls="recovery-codes-section"
++            >
++                {{ __('View recovery codes') }}
++            </flux:button>
++
++            <flux:button
++                x-show="showRecoveryCodes"
++                icon="eye-slash"
++                icon:variant="outline"
++                variant="primary"
++                @click="showRecoveryCodes = false"
++                aria-expanded="true"
++                aria-controls="recovery-codes-section"
++            >
++                {{ __('Hide recovery codes') }}
++            </flux:button>
++
++            @if (filled($recoveryCodes))
++                <flux:button
++                    x-show="showRecoveryCodes"
++                    icon="arrow-path"
++                    variant="filled"
++                    wire:click="regenerateRecoveryCodes"
++                >
++                    {{ __('Regenerate codes') }}
++                </flux:button>
++            @endif
++        </div>
++
++        <div
++            x-show="showRecoveryCodes"
++            x-transition
++            id="recovery-codes-section"
++            class="relative overflow-hidden"
++            x-bind:aria-hidden="!showRecoveryCodes"
++        >
++            <div class="mt-3 space-y-3">
++                @error('recoveryCodes')
++                    <flux:callout variant="danger" icon="x-circle" heading="{{$message}}"/>
++                @enderror
++
++                @if (filled($recoveryCodes))
++                    <div
++                        class="grid gap-1 p-4 font-mono text-sm rounded-lg bg-zinc-100 dark:bg-white/5"
++                        role="list"
++                        aria-label="{{ __('Recovery codes') }}"
++                    >
++                        @foreach($recoveryCodes as $code)
++                            <div
++                                role="listitem"
++                                class="select-text"
++                                wire:loading.class="opacity-50 animate-pulse"
++                            >
++                                {{ $code }}
++                            </div>
++                        @endforeach
++                    </div>
++                    <flux:text variant="subtle" class="text-xs">
++                        {{ __('Each recovery code can be used once to access your account and will be removed after use. If you need more, click Regenerate codes above.') }}
++                    </flux:text>
++                @endif
++            </div>
++        </div>
++    </div>
++</div>
+--- a/resources/views/pages/settings/⚡appearance.blade.php
++++ b/resources/views/pages/settings/⚡appearance.blade.php
+@@ -0,0 +1,22 @@
++<?php
++
++use Livewire\Component;
++use Livewire\Attributes\Title;
++
++new #[Title('Appearance settings')] class extends Component {
++    //
++}; ?>
++
++<section class="w-full">
++    @include('partials.settings-heading')
++
++    <flux:heading level="2" class="sr-only">{{ __('Appearance settings') }}</flux:heading>
++
++    <x-pages::settings.layout :heading="__('Appearance')" :subheading="__('Update the appearance settings for your account')">
++        <flux:radio.group x-data variant="segmented" x-model="$flux.appearance">
++            <flux:radio value="light" icon="sun">{{ __('Light') }}</flux:radio>
++            <flux:radio value="dark" icon="moon">{{ __('Dark') }}</flux:radio>
++            <flux:radio value="system" icon="computer-desktop">{{ __('System') }}</flux:radio>
++        </flux:radio.group>
++    </x-pages::settings.layout>
++</section>
+--- a/resources/views/pages/settings/⚡delete-user-form.blade.php
++++ b/resources/views/pages/settings/⚡delete-user-form.blade.php
+@@ -0,0 +1,20 @@
++<?php
++
++use Livewire\Component;
++
++new class extends Component {}; ?>
++
++<section class="mt-10 space-y-6">
++    <div class="relative mb-5">
++        <flux:heading>{{ __('Delete account') }}</flux:heading>
++        <flux:subheading>{{ __('Delete your account and all of its resources') }}</flux:subheading>
++    </div>
++
++    <flux:modal.trigger name="confirm-user-deletion">
++        <flux:button variant="danger" data-test="delete-user-button">
++            {{ __('Delete account') }}
++        </flux:button>
++    </flux:modal.trigger>
++
++    <livewire:pages::settings.delete-user-modal />
++</section>
+--- a/resources/views/pages/settings/⚡delete-user-modal.blade.php
++++ b/resources/views/pages/settings/⚡delete-user-modal.blade.php
+@@ -0,0 +1,61 @@
++<?php
++
++use App\Concerns\PasswordValidationRules;
++use App\Livewire\Actions\Logout;
++use Illuminate\Support\Facades\Auth;
++use Livewire\Component;
++
++new class extends Component {
++    use PasswordValidationRules;
++
++    public string $password = '';
++
++    /**
++     * Delete the currently authenticated user.
++     */
++    public function deleteUser(Logout $logout): void
++    {
++        $this->validate([
++            'password' => $this->currentPasswordRules(),
++        ]);
++
++        \Illuminate\Support\Facades\DB::transaction(function () {
++            $user = \App\Models\User::query()->lockForUpdate()->findOrFail(Auth::id());
++            $db = \Illuminate\Support\Facades\DB::class;
++            if ($db::table('payment_orders')->where('user_id', $user->id)->exists()
++                || $db::table('payment_events')->where('actor_id', $user->id)->exists()
++                || $db::table('premium_access')->where('user_id', $user->id)->exists()) {
++                throw \Illuminate\Validation\ValidationException::withMessages(['password' => 'Hubungi dukungan untuk penutupan akun dengan riwayat pembayaran.']);
++            }
++            $db::table('studio_credentials')->where('user_id', $user->id)->delete();
++            $user->delete();
++        });
++        $logout();
++
++        $this->redirect('/', navigate: true);
++    }
++}; ?>
++
++<flux:modal name="confirm-user-deletion" :show="$errors->isNotEmpty()" focusable class="max-w-lg">
++    <form method="POST" wire:submit="deleteUser" class="space-y-6">
++        <div>
++            <flux:heading size="lg">{{ __('Are you sure you want to delete your account?') }}</flux:heading>
++
++            <flux:subheading>
++                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
++            </flux:subheading>
++        </div>
++
++        <flux:input wire:model="password" :label="__('Password')" type="password" viewable />
++
++        <div class="flex justify-end space-x-2 rtl:space-x-reverse">
++            <flux:modal.close>
++                <flux:button variant="filled">{{ __('Cancel') }}</flux:button>
++            </flux:modal.close>
++
++            <flux:button variant="danger" type="submit" data-test="confirm-delete-user-button">
++                {{ __('Delete account') }}
++            </flux:button>
++        </div>
++    </form>
++</flux:modal>
+--- a/resources/views/pages/settings/⚡profile.blade.php
++++ b/resources/views/pages/settings/⚡profile.blade.php
+@@ -0,0 +1,144 @@
++<?php
++
++use App\Concerns\ProfileValidationRules;
++/* @chisel-email-verification */
++use Illuminate\Contracts\Auth\MustVerifyEmail;
++/* @end-chisel-email-verification */
++use Flux\Flux;
++use Illuminate\Support\Facades\Auth;
++use Illuminate\Support\Facades\Session;
++use Illuminate\Support\Str;
++use Livewire\Attributes\Computed;
++use Livewire\Attributes\Title;
++use Livewire\Component;
++
++new #[Title('Profile settings')] class extends Component {
++    use ProfileValidationRules;
++
++    public string $current_password = '';
++    public string $admin_code = '';
++    public string $name = '';
++    public string $email = '';
++
++    /**
++     * Mount the component.
++     */
++    public function mount(): void
++    {
++        $this->name = Auth::user()->name;
++        $this->email = Auth::user()->email;
++    }
++
++    /**
++     * Update the profile information for the currently authenticated user.
++     */
++    public function updateProfileInformation(): void
++    {
++        $user = Auth::user();
++
++        if (config('fortify.lowercase_usernames')) {
++            $this->email = Str::lower($this->email);
++        }
++
++        $validated = $this->validate($this->profileRules($user->id));
++
++        $user->fill($validated);
++
++        if ($user->isDirty('email')) {
++            $this->validate(['current_password' => ['required', 'current_password:web']]);
++            if ($user->payment_admin) {
++                $this->validate(['admin_code' => ['required', 'digits:6']]);
++                abort_unless($user->two_factor_confirmed_at && $user->two_factor_secret &&
++                    app(\Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider::class)
++                        ->verify(decrypt($user->two_factor_secret), $this->admin_code), 403);
++            }
++            $previousEmail = $user->getOriginal('email');
++            $user->email_verified_at = null;
++        }
++
++        $user->save();
++        $this->reset('current_password', 'admin_code');
++        if (isset($previousEmail)) {
++            \Illuminate\Support\Facades\Mail::raw('Email pemulihan akun PaperForma Anda telah diubah. Hubungi dukungan jika Anda tidak meminta perubahan ini.',
++                fn ($message) => $message->to($previousEmail)->subject('Perubahan email PaperForma'));
++            $user->sendEmailVerificationNotification();
++        }
++
++        Flux::toast(variant: 'success', text: __('Profile updated.'));
++    }
++
++    /* @chisel-email-verification */
++    /**
++     * Send an email verification notification to the current user.
++     */
++    #[Computed]
++    public function hasUnverifiedEmail(): bool
++    {
++        return Auth::user() instanceof MustVerifyEmail && ! Auth::user()->hasVerifiedEmail();
++    }
++
++    #[Computed]
++    public function showDeleteUser(): bool
++    {
++        return ! Auth::user() instanceof MustVerifyEmail
++            || (Auth::user() instanceof MustVerifyEmail && Auth::user()->hasVerifiedEmail());
++    }
++    /* @end-chisel-email-verification */
++}; ?>
++
++<section class="w-full">
++    @include('partials.settings-heading')
++
++    <flux:heading level="2" class="sr-only">{{ __('Profile settings') }}</flux:heading>
++
++    <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Update your name and email address')">
++        <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
++            <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus autocomplete="name" />
++
++            <div>
++                <flux:input wire:model="email" :label="__('Email')" type="email" required autocomplete="email" />
++
++                <flux:input wire:model="current_password" type="password" autocomplete="current-password" label="Password saat mengganti email" />
++                @if(auth()->user()->payment_admin)
++                    <flux:input wire:model="admin_code" autocomplete="one-time-code" label="Kode autentikator saat mengganti email" />
++                @endif
++                {{-- @chisel-email-verification --}}
++                @if ($this->hasUnverifiedEmail)
++                    <div>
++                        <flux:text class="mt-4">
++                            {{ __('Your email address is unverified.') }}
++
++                            <flux:link class="text-sm cursor-pointer" href="{{ route('verification.notice') }}">
++                                {{ __('Click here to re-send the verification email.') }}
++                            </flux:link>
++                        </flux:text>
++
++                        @if (session('status') === 'verification-link-sent')
++                            <flux:text class="mt-2 font-medium !dark:text-green-400 !text-green-600">
++                                {{ __('A new verification link has been sent to your email address.') }}
++                            </flux:text>
++                        @endif
++                    </div>
++                @endif
++                {{-- @end-chisel-email-verification --}}
++            </div>
++
++            <div class="flex items-center gap-4">
++                <div class="flex items-center justify-end">
++                    <flux:button variant="primary" type="submit" class="w-full" data-test="update-profile-button">
++                        {{ __('Save') }}
++                    </flux:button>
++                </div>
++
++            </div>
++        </form>
++
++        {{-- @chisel-email-verification --}}
++        @if ($this->showDeleteUser)
++        {{-- @end-chisel-email-verification --}}
++            <livewire:pages::settings.delete-user-form />
++        {{-- @chisel-email-verification --}}
++        @endif
++        {{-- @end-chisel-email-verification --}}
++    </x-pages::settings.layout>
++</section>
+--- a/resources/views/pages/settings/⚡security.blade.php
++++ b/resources/views/pages/settings/⚡security.blade.php
+@@ -0,0 +1,363 @@
++<?php
++
++use App\Concerns\PasswordValidationRules;
++use Flux\Flux;
++use Illuminate\Support\Facades\Auth;
++use Illuminate\Validation\ValidationException;
++use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
++use Laravel\Fortify\Features;
++use Laravel\Fortify\Fortify;
++use Livewire\Attributes\Title;
++use Livewire\Component;
++/* @chisel-passkeys */
++use Laravel\Passkeys\Actions\DeletePasskey;
++use Livewire\Attributes\Locked;
++/* @end-chisel-passkeys */
++/* @chisel-2fa */
++use Livewire\Attributes\On;
++/* @end-chisel-2fa */
++
++new #[Title('Security settings')] class extends Component {
++    use PasswordValidationRules;
++
++    public string $current_password = '';
++    public string $password = '';
++    public string $password_confirmation = '';
++
++    /* @chisel-2fa */
++    public bool $canManageTwoFactor;
++
++    public bool $twoFactorEnabled;
++
++    public bool $requiresConfirmation;
++    /* @end-chisel-2fa */
++
++    /* @chisel-passkeys */
++    #[Locked]
++    public bool $canManagePasskeys;
++
++    #[Locked]
++    public array $passkeys = [];
++
++    public bool $showDeleteModal = false;
++
++    #[Locked]
++    public ?int $deletingPasskeyId = null;
++
++    #[Locked]
++    public string $deletingPasskeyName = '';
++    /* @end-chisel-passkeys */
++
++    /**
++     * Mount the component.
++     */
++    public function mount(DisableTwoFactorAuthentication $disableTwoFactorAuthentication): void
++    {
++        /* @chisel-2fa */
++        $this->canManageTwoFactor = Features::canManageTwoFactorAuthentication();
++
++        if ($this->canManageTwoFactor) {
++            if (Fortify::confirmsTwoFactorAuthentication() && is_null(auth()->user()->two_factor_confirmed_at)) {
++                $disableTwoFactorAuthentication(auth()->user());
++            }
++
++            $this->twoFactorEnabled = auth()->user()->hasEnabledTwoFactorAuthentication();
++            $this->requiresConfirmation = Features::optionEnabled(Features::twoFactorAuthentication(), 'confirm');
++        }
++        /* @end-chisel-2fa */
++
++        /* @chisel-passkeys */
++        $this->canManagePasskeys = Features::canManagePasskeys();
++
++        if ($this->canManagePasskeys) {
++            $this->loadPasskeys();
++        }
++        /* @end-chisel-passkeys */
++    }
++
++    /**
++     * Update the password for the currently authenticated user.
++     */
++    public function updatePassword(): void
++    {
++        try {
++            $validated = $this->validate([
++                'current_password' => $this->currentPasswordRules(),
++                'password' => $this->passwordRules(),
++            ]);
++        } catch (ValidationException $e) {
++            $this->reset('current_password', 'password', 'password_confirmation');
++
++            throw $e;
++        }
++
++        Auth::user()->update([
++            'password' => $validated['password'],
++        ]);
++
++        $this->reset('current_password', 'password', 'password_confirmation');
++
++        Flux::toast(variant: 'success', text: __('Password updated.'));
++    }
++
++    /* @chisel-passkeys */
++    /**
++     * Load the user's passkeys.
++     */
++    public function loadPasskeys(): void
++    {
++        $this->passkeys = auth()->user()->passkeys()
++            ->select(['id', 'name', 'credential', 'created_at', 'last_used_at'])
++            ->latest()
++            ->get()
++            ->map(fn ($passkey) => [
++                'id' => $passkey->id,
++                'name' => $passkey->name,
++                'authenticator' => $passkey->authenticator,
++                'created_at_diff' => $passkey->created_at->diffForHumans(),
++                'last_used_at_diff' => $passkey->last_used_at?->diffForHumans(),
++            ])
++            ->toArray();
++    }
++
++    /**
++     * Show the delete confirmation modal.
++     */
++    public function confirmDelete(int $passkeyId): void
++    {
++        $passkey = auth()->user()->passkeys()->findOrFail($passkeyId);
++
++        $this->deletingPasskeyId = $passkey->id;
++        $this->deletingPasskeyName = $passkey->name;
++        $this->showDeleteModal = true;
++    }
++
++    /**
++     * Delete the passkey.
++     */
++    public function deletePasskey(DeletePasskey $deletePasskey): void
++    {
++        if (! $this->deletingPasskeyId) {
++            return;
++        }
++
++        $passkey = auth()->user()->passkeys()->findOrFail($this->deletingPasskeyId);
++
++        $deletePasskey(auth()->user(), $passkey);
++
++        $this->closeDeleteModal();
++        $this->loadPasskeys();
++    }
++
++    /**
++     * Close the delete confirmation modal.
++     */
++    public function closeDeleteModal(): void
++    {
++        $this->showDeleteModal = false;
++        $this->deletingPasskeyId = null;
++        $this->deletingPasskeyName = '';
++    }
++    /* @end-chisel-passkeys */
++
++    /* @chisel-2fa */
++    /**
++     * Handle the two-factor authentication enabled event.
++     */
++    #[On('two-factor-enabled')]
++    public function onTwoFactorEnabled(): void
++    {
++        $this->twoFactorEnabled = true;
++    }
++
++    /**
++     * Disable two-factor authentication for the user.
++     */
++    public function disable(DisableTwoFactorAuthentication $disableTwoFactorAuthentication): void
++    {
++        $disableTwoFactorAuthentication(auth()->user());
++
++        $this->twoFactorEnabled = false;
++    }
++    /* @end-chisel-2fa */
++}; ?>
++
++<section class="w-full">
++    @include('partials.settings-heading')
++
++    <flux:heading level="2" class="sr-only">{{ __('Security settings') }}</flux:heading>
++
++    <x-pages::settings.layout :heading="__('Update password')" :subheading="__('Ensure your account is using a long, random password to stay secure')">
++        <form method="POST" wire:submit="updatePassword" class="mt-6 space-y-6">
++            <flux:input
++                wire:model="current_password"
++                :label="__('Current password')"
++                type="password"
++                required
++                autocomplete="current-password"
++                viewable
++            />
++            <flux:input
++                wire:model="password"
++                :label="__('New password')"
++                type="password"
++                required
++                autocomplete="new-password"
++                passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
++                viewable
++            />
++            <flux:input
++                wire:model="password_confirmation"
++                :label="__('Confirm password')"
++                type="password"
++                required
++                autocomplete="new-password"
++                passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
++                viewable
++            />
++
++            <div class="flex items-center gap-4">
++                <flux:button variant="primary" type="submit" data-test="update-password-button">
++                    {{ __('Save') }}
++                </flux:button>
++            </div>
++        </form>
++
++        {{-- @chisel-2fa --}}
++        @if ($canManageTwoFactor)
++            <section class="mt-12">
++                <flux:heading>{{ __('Two-factor authentication') }}</flux:heading>
++                <flux:subheading>{{ __('Manage your two-factor authentication settings') }}</flux:subheading>
++
++                <div class="flex flex-col w-full mx-auto space-y-6 text-sm" wire:cloak>
++                    @if ($twoFactorEnabled)
++                        <div class="space-y-4">
++                            <flux:text>
++                                {{ __('You will be prompted for a secure, random pin during login, which you can retrieve from the TOTP-supported application on your phone.') }}
++                            </flux:text>
++
++                            <div class="flex justify-start">
++                                <flux:button
++                                    variant="danger"
++                                    wire:click="disable"
++                                >
++                                    {{ __('Disable 2FA') }}
++                                </flux:button>
++                            </div>
++
++                            <livewire:pages::settings.two-factor.recovery-codes :$requiresConfirmation />
++                        </div>
++                    @else
++                        <div class="space-y-4">
++                            <flux:text variant="subtle">
++                                {{ __('When you enable two-factor authentication, you will be prompted for a secure pin during login. This pin can be retrieved from a TOTP-supported application on your phone.') }}
++                            </flux:text>
++
++                            <flux:modal.trigger name="two-factor-setup-modal">
++                                <flux:button
++                                    variant="primary"
++                                    wire:click="$dispatch('start-two-factor-setup')"
++                                >
++                                    {{ __('Enable 2FA') }}
++                                </flux:button>
++                            </flux:modal.trigger>
++
++                            <livewire:pages::settings.two-factor-setup-modal :requires-confirmation="$requiresConfirmation" />
++                        </div>
++                    @endif
++                </div>
++            </section>
++        @endif
++        {{-- @end-chisel-2fa --}}
++
++        {{-- @chisel-passkeys --}}
++        @if ($canManagePasskeys)
++            <section class="mt-12">
++                <flux:heading>{{ __('Passkeys') }}</flux:heading>
++                <flux:subheading>{{ __('Manage your passkeys for passwordless sign-in') }}</flux:subheading>
++
++                <div class="mt-6 flex flex-col w-full mx-auto space-y-6 text-sm" wire:cloak>
++                    <div class="border rounded-lg border-zinc-200 dark:border-zinc-700 overflow-hidden">
++                        @forelse ($passkeys as $passkey)
++                            <div class="flex items-center justify-between p-4 {{ ! $loop->last ? 'border-b border-zinc-200 dark:border-zinc-700' : '' }}">
++                                <div class="flex items-center gap-4">
++                                    <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800">
++                                        <flux:icon.key class="size-5 text-zinc-500 dark:text-zinc-400" />
++                                    </div>
++                                    <div class="space-y-1">
++                                        <div class="flex items-center gap-2.5">
++                                            <p class="font-medium tracking-tight">{{ $passkey['name'] }}</p>
++                                            @if ($passkey['authenticator'])
++                                                <flux:badge size="sm">{{ $passkey['authenticator'] }}</flux:badge>
++                                            @endif
++                                        </div>
++                                        <p class="text-zinc-500 dark:text-zinc-400 text-xs">
++                                            {{ __('Added :time', ['time' => $passkey['created_at_diff']]) }}
++                                            @if ($passkey['last_used_at_diff'])
++                                                <span class="opacity-50 mx-1">/</span>
++                                                {{ __('Last used :time', ['time' => $passkey['last_used_at_diff']]) }}
++                                            @endif
++                                        </p>
++                                    </div>
++                                </div>
++
++                                <flux:button
++                                    variant="ghost"
++                                    size="sm"
++                                    icon="trash"
++                                    icon:variant="outline"
++                                    wire:click="confirmDelete({{ $passkey['id'] }})"
++                                    class="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50"
++                                />
++                            </div>
++                        @empty
++                            <div class="p-8 text-center">
++                                <div class="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-zinc-100 dark:bg-zinc-800">
++                                    <flux:icon.key class="size-7 text-zinc-400 dark:text-zinc-500" />
++                                </div>
++                                <p class="font-medium">{{ __('No passkeys yet') }}</p>
++                                <flux:text class="mt-1">{{ __('Add a passkey to sign in without a password') }}</flux:text>
++                            </div>
++                        @endforelse
++                    </div>
++
++                    <x-passkey-registration />
++                </div>
++            </section>
++        @endif
++        {{-- @end-chisel-passkeys --}}
++    </x-pages::settings.layout>
++
++    {{-- @chisel-passkeys --}}
++    <flux:modal
++        name="delete-passkey-modal"
++        class="max-w-md md:min-w-md"
++        @close="closeDeleteModal"
++        wire:model="showDeleteModal"
++    >
++        <div class="space-y-6">
++            <div class="space-y-2">
++                <flux:heading size="lg">{{ __('Remove passkey') }}</flux:heading>
++                <flux:text>
++                    {{ __('Are you sure you want to remove the passkey ":name"? You will no longer be able to use it to sign in.', ['name' => $deletingPasskeyName]) }}
++                </flux:text>
++            </div>
++
++            <div class="flex gap-3 justify-end">
++                <flux:button
++                    variant="outline"
++                    wire:click="closeDeleteModal"
++                >
++                    {{ __('Cancel') }}
++                </flux:button>
++                <flux:button
++                    variant="danger"
++                    wire:click="deletePasskey"
++                >
++                    {{ __('Remove passkey') }}
++                </flux:button>
++            </div>
++        </div>
++    </flux:modal>
++    {{-- @end-chisel-passkeys --}}
++</section>
+--- a/resources/views/pages/settings/⚡two-factor-setup-modal.blade.php
++++ b/resources/views/pages/settings/⚡two-factor-setup-modal.blade.php
+@@ -0,0 +1,316 @@
++<?php
++
++use Laravel\Fortify\Actions\ConfirmTwoFactorAuthentication;
++use Laravel\Fortify\Actions\EnableTwoFactorAuthentication;
++use Livewire\Attributes\Computed;
++use Livewire\Attributes\Locked;
++use Livewire\Attributes\On;
++use Livewire\Attributes\Validate;
++use Livewire\Component;
++
++new class extends Component {
++    #[Locked]
++    public bool $requiresConfirmation;
++
++    #[Locked]
++    public string $qrCodeSvg = '';
++
++    #[Locked]
++    public string $manualSetupKey = '';
++
++    public bool $showVerificationStep = false;
++
++    public bool $setupComplete = false;
++
++    #[Validate('required|string|size:6', onUpdate: false)]
++    public string $code = '';
++
++    /**
++     * Mount the component.
++     */
++    public function mount(bool $requiresConfirmation): void
++    {
++        $this->requiresConfirmation = $requiresConfirmation;
++    }
++
++    #[On('start-two-factor-setup')]
++    public function startTwoFactorSetup(): void
++    {
++        if (auth()->user()->hasEnabledTwoFactorAuthentication()) {
++            $this->dispatch('two-factor-enabled');
++
++            return;
++        }
++
++        $enableTwoFactorAuthentication = app(EnableTwoFactorAuthentication::class);
++        $enableTwoFactorAuthentication(auth()->user());
++
++        $this->loadSetupData();
++    }
++
++    /**
++     * Load the two-factor authentication setup data for the user.
++     */
++    private function loadSetupData(): void
++    {
++        $user = auth()->user()?->fresh();
++
++        try {
++            if (! $user || ! $user->two_factor_secret) {
++                throw new Exception('Two-factor setup secret is not available.');
++            }
++
++            $this->qrCodeSvg = $user->twoFactorQrCodeSvg();
++            $this->manualSetupKey = decrypt($user->two_factor_secret);
++        } catch (Exception) {
++            $this->addError('setupData', 'Failed to fetch setup data.');
++
++            $this->reset('qrCodeSvg', 'manualSetupKey');
++        }
++    }
++
++    /**
++     * Show the two-factor verification step if necessary.
++     */
++    public function showVerificationIfNecessary(): void
++    {
++        if ($this->requiresConfirmation) {
++            $this->showVerificationStep = true;
++
++            $this->resetErrorBag();
++
++            return;
++        }
++
++        $this->closeModal();
++        $this->dispatch('two-factor-enabled');
++    }
++
++    /**
++     * Confirm two-factor authentication for the user.
++     */
++    public function confirmTwoFactor(ConfirmTwoFactorAuthentication $confirmTwoFactorAuthentication): void
++    {
++        $this->validate();
++
++        $confirmTwoFactorAuthentication(auth()->user(), $this->code);
++
++        $this->setupComplete = true;
++
++        $this->closeModal();
++
++        $this->dispatch('two-factor-enabled');
++    }
++
++    /**
++     * Reset two-factor verification state.
++     */
++    public function resetVerification(): void
++    {
++        $this->reset('code', 'showVerificationStep');
++
++        $this->resetErrorBag();
++    }
++
++    /**
++     * Close the two-factor authentication modal.
++     */
++    public function closeModal(): void
++    {
++        $this->reset(
++            'code',
++            'manualSetupKey',
++            'qrCodeSvg',
++            'showVerificationStep',
++            'setupComplete',
++        );
++
++        $this->resetErrorBag();
++    }
++
++    /**
++     * Get the current modal configuration state.
++     */
++    #[Computed]
++    public function modalConfig(): array
++    {
++        if ($this->setupComplete) {
++            return [
++                'title' => __('Two-factor authentication enabled'),
++                'description' => __('Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.'),
++                'buttonText' => __('Close'),
++            ];
++        }
++
++        if ($this->showVerificationStep) {
++            return [
++                'title' => __('Verify authentication code'),
++                'description' => __('Enter the 6-digit code from your authenticator app.'),
++                'buttonText' => __('Continue'),
++            ];
++        }
++
++        return [
++            'title' => __('Enable two-factor authentication'),
++            'description' => __('To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app.'),
++            'buttonText' => __('Continue'),
++        ];
++    }
++}; ?>
++
++<flux:modal
++    name="two-factor-setup-modal"
++    class="max-w-md md:min-w-md"
++    @close="closeModal"
++>
++        <div class="space-y-6">
++            <div class="flex flex-col items-center space-y-4">
++                <div class="p-0.5 w-auto rounded-full border border-stone-100 dark:border-stone-600 bg-white dark:bg-stone-800 shadow-sm">
++                    <div class="p-2.5 rounded-full border border-stone-200 dark:border-stone-600 overflow-hidden bg-stone-100 dark:bg-stone-200 relative">
++                        <div class="flex items-stretch absolute inset-0 w-full h-full divide-x [&>div]:flex-1 divide-stone-200 dark:divide-stone-300 justify-around opacity-50">
++                            @for ($i = 1; $i <= 5; $i++)
++                                <div></div>
++                            @endfor
++                        </div>
++
++                        <div class="flex flex-col items-stretch absolute w-full h-full divide-y [&>div]:flex-1 inset-0 divide-stone-200 dark:divide-stone-300 justify-around opacity-50">
++                            @for ($i = 1; $i <= 5; $i++)
++                                <div></div>
++                            @endfor
++                        </div>
++
++                        <flux:icon.qr-code class="relative z-20 dark:text-accent-foreground"/>
++                    </div>
++                </div>
++
++                <div class="space-y-2 text-center">
++                    <flux:heading size="lg">{{ $this->modalConfig['title'] }}</flux:heading>
++                    <flux:text>{{ $this->modalConfig['description'] }}</flux:text>
++                </div>
++            </div>
++
++            @if ($showVerificationStep)
++                <div class="space-y-6">
++                    <div
++                        class="flex flex-col items-center space-y-3 justify-center"
++                        x-data
++                        x-init="$nextTick(() => $el.querySelector('input')?.focus())"
++                    >
++                        <flux:otp
++                            name="code"
++                            wire:model="code"
++                            length="6"
++                            label="OTP Code"
++                            label:sr-only
++                            class="mx-auto"
++                        />
++                    </div>
++
++                    <div class="flex items-center space-x-3">
++                        <flux:button
++                            variant="outline"
++                            class="flex-1"
++                            wire:click="resetVerification"
++                        >
++                            {{ __('Back') }}
++                        </flux:button>
++
++                        <flux:button
++                            variant="primary"
++                            class="flex-1"
++                            wire:click="confirmTwoFactor"
++                            x-bind:disabled="$wire.code.length < 6"
++                        >
++                            {{ __('Confirm') }}
++                        </flux:button>
++                    </div>
++                </div>
++            @else
++                @error('setupData')
++                    <flux:callout variant="danger" icon="x-circle" heading="{{ $message }}"/>
++                @enderror
++
++                <div class="flex justify-center">
++                    <div class="relative w-64 overflow-hidden border rounded-lg border-stone-200 dark:border-stone-700 aspect-square">
++                        @empty($qrCodeSvg)
++                            <div class="absolute inset-0 flex items-center justify-center bg-white dark:bg-stone-700 animate-pulse">
++                                <flux:icon.loading/>
++                            </div>
++                        @else
++                            <div x-data class="flex items-center justify-center h-full p-4">
++                                <div
++                                    class="bg-white p-3 rounded"
++                                    :style="($flux.appearance === 'dark' || ($flux.appearance === 'system' && $flux.dark)) ? 'filter: invert(1) brightness(1.5)' : ''"
++                                >
++                                    {!! $qrCodeSvg !!}
++                                </div>
++                            </div>
++                        @endempty
++                    </div>
++                </div>
++
++                <div>
++                    <flux:button
++                        :disabled="$errors->has('setupData')"
++                        variant="primary"
++                        class="w-full"
++                        wire:click="showVerificationIfNecessary"
++                    >
++                        {{ $this->modalConfig['buttonText'] }}
++                    </flux:button>
++                </div>
++
++                <div class="space-y-4">
++                    <div class="relative flex items-center justify-center w-full">
++                        <div class="absolute inset-0 w-full h-px top-1/2 bg-stone-200 dark:bg-stone-600"></div>
++                        <span class="relative px-2 text-sm bg-white dark:bg-stone-800 text-stone-600 dark:text-stone-400">
++                            {{ __('or, enter the code manually') }}
++                        </span>
++                    </div>
++
++                    <div
++                        class="flex items-center space-x-2"
++                        x-data="{
++                            copied: false,
++                            async copy() {
++                                try {
++                                    await navigator.clipboard.writeText('{{ $manualSetupKey }}');
++                                    this.copied = true;
++                                    setTimeout(() => this.copied = false, 1500);
++                                } catch (e) {
++                                    console.warn('Could not copy to clipboard');
++                                }
++                            }
++                        }"
++                    >
++                        <div class="flex items-stretch w-full border rounded-xl dark:border-stone-700">
++                            @empty($manualSetupKey)
++                                <div class="flex items-center justify-center w-full p-3 bg-stone-100 dark:bg-stone-700">
++                                    <flux:icon.loading variant="mini"/>
++                                </div>
++                            @else
++                                <input
++                                    type="text"
++                                    readonly
++                                    value="{{ $manualSetupKey }}"
++                                    class="w-full p-3 bg-transparent outline-none text-stone-900 dark:text-stone-100"
++                                />
++
++                                <button
++                                    @click="copy()"
++                                    class="px-3 transition-colors border-l cursor-pointer border-stone-200 dark:border-stone-600"
++                                >
++                                    <flux:icon.document-duplicate x-show="!copied" variant="outline"></flux:icon>
++                                    <flux:icon.check
++                                        x-show="copied"
++                                        variant="solid"
++                                        class="text-green-500"
++                                    ></flux:icon>
++                                </button>
++                            @endempty
++                        </div>
++                    </div>
++                </div>
++            @endif
++        </div>
++</flux:modal>
+--- a/resources/views/paperforma/account.blade.php
++++ b/resources/views/paperforma/account.blade.php
+@@ -5,5 +5,5 @@
+ <p>{{ auth()->user()->suspended ? 'Akun dibatasi' : ($active ? 'Premium aktif' : 'Premium tidak aktif') }}
+ @if($access) · Akhir periode {{ \Carbon\Carbon::parse($access->expires_at,'UTC')->timezone('Asia/Jakarta')->format('d/m/Y H:i:s') }} WIB @endif</p>
+ @if($active)@if(app(\App\Services\StudioAccess::class)->enabled())<form method="post" action="/launch">@csrf<button>Buka Studio</button></form>@else<a href="/launch">Buka Studio</a>@endif@endif <a href="/upgrade">{{ $active ? 'Perpanjang' : 'Pilih Premium' }}</a>
+-<h2>Riwayat pembayaran</h2>@forelse($orders as $o)<p><a href="/orders/{{ $o->id }}">{{ $o->id }}</a> · {{ $o->status }}</p>@empty<p>Belum ada pesanan.</p>@endforelse {{ $orders->links() }}
++<h2>Riwayat pembayaran</h2>@forelse($orders as $o)<p><a href="/orders/{{ $o->id }}">{{ $o->id }}</a> · {{ $o->status }}</p>@empty<p>Belum ada pesanan.</p>@endforelse {{ $orders->links('paperforma.pagination') }}
+ @endsection
+--- a/resources/views/paperforma/admin.blade.php
++++ b/resources/views/paperforma/admin.blade.php
+@@ -5,6 +5,6 @@
+ @php($s=json_decode($o->snapshot,true))
+ <article><h2>{{ $s['label'] }}</h2><p>{{ $o->id }} · {{ $s['bank'] }} {{ $s['account'] }} · {{ $s['recipient'] }}</p>
+ @foreach(json_decode($o->claim,true) as $field=>$value)<p>{{ $field }} · {{ $value }}</p>@endforeach
+-<form method="post" action="/admin/payments/{{ $o->id }}">@csrf<label>Keputusan<select name="status"><option>NEEDS_CLARIFICATION</option><option>REJECTED</option><option>APPROVED</option></select></label><label>Referensi mutasi rekening penerima (wajib untuk approval)<input name="statement_ref" maxlength="128"></label><label>Alasan untuk pelanggan<textarea required name="reason" maxlength="500"></textarea></label><button>Simpan hasil pemeriksaan</button></form></article>@empty<p>Antrean kosong.</p>@endforelse {{ $orders->links() }}
++<form method="post" action="/admin/payments/{{ $o->id }}">@csrf<label>Keputusan<select name="status"><option>NEEDS_CLARIFICATION</option><option>REJECTED</option><option>APPROVED</option></select></label><label>Referensi mutasi rekening penerima (wajib untuk approval)<input name="statement_ref" maxlength="128"></label><label>Alasan untuk pelanggan<textarea required name="reason" maxlength="500"></textarea></label><button>Simpan hasil pemeriksaan</button></form></article>@empty<p>Antrean kosong.</p>@endforelse {{ $orders->links('paperforma.pagination') }}
+ <a href="/admin/users">Cari pelanggan</a><h2>50 tindakan terbaru</h2>@foreach($events as $e)<p>{{ $e->created_at }} UTC · Admin/pengguna {{ $e->actor_id }} · {{ $e->order_id }} · {{ $e->previous }} → {{ $e->status }} · {{ $e->reason }}</p>@endforeach
+ @endsection
+--- a/resources/views/paperforma/exchange.blade.php
++++ b/resources/views/paperforma/exchange.blade.php
+@@ -1 +1 @@
+-<!doctype html><html lang="id"><meta charset="utf-8"><title>Buka Studio PaperForma</title><form method="post" action="{{ config('studio.origin') }}/_access/exchange"><input type="hidden" name="ticket" value="{{ $ticket }}"><button>Lanjut ke studio</button></form></html>
++<!doctype html><html lang="id"><meta charset="utf-8"><title>Buka Studio PaperForma</title><form id="studio-exchange" method="post" action="{{ config('studio.origin') }}/_access/exchange"><input type="hidden" name="ticket" value="{{ $ticket }}"><button>Lanjut ke studio</button></form><script src="/studio-exchange.js" defer></script></html>
+--- a/resources/views/paperforma/layout.blade.php
++++ b/resources/views/paperforma/layout.blade.php
+@@ -1,4 +1,4 @@
+ <!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@yield('title') · PaperForma</title>
+-<link rel="stylesheet" href="/portal.css"><header><a href="/">PaperForma</a><nav><a href="/support">Bantuan</a>@auth <a href="/account">Akun</a><form method="post" action="/logout">@csrf<button>Keluar</button></form>@else <a href="/login">Masuk</a>@endauth</nav></header><main>
++<link rel="stylesheet" href="/portal.css"><header><a href="/">PaperForma</a><nav><a href="/support">Bantuan</a>@auth <a href="/account">Akun</a><a href="{{ route('profile.edit') }}">Profil</a><a href="{{ route('security.edit') }}">Keamanan</a>@if(auth()->user()->payment_admin && !auth()->user()->suspended)<a href="{{ route('pf.admin') }}">Pembayaran</a>@endif<form method="post" action="/logout">@csrf<button>Keluar</button></form>@else <a href="/login">Masuk</a>@endauth</nav></header><main>
+ @if ($errors->any())<aside role="alert">{{ $errors->first() }}</aside>@endif
+ @yield('content')</main><footer><p>Bantuan pembayaran</p><a href="https://wa.me/628978197222">Mursofi · +62 897-8197-222</a> · <a href="https://wa.me/64223079076">Malvin · +64 22 307 9076</a></footer></html>
+--- a/resources/views/paperforma/pagination.blade.php
++++ b/resources/views/paperforma/pagination.blade.php
+@@ -0,0 +1,7 @@
++@if($paginator->hasPages())
++<nav aria-label="Halaman hasil">
++@if($paginator->previousPageUrl())<a rel="prev" href="{{ $paginator->previousPageUrl() }}">Sebelumnya</a>@endif
++<span>Halaman {{ $paginator->currentPage() }} dari {{ $paginator->lastPage() }}</span>
++@if($paginator->nextPageUrl())<a rel="next" href="{{ $paginator->nextPageUrl() }}">Berikutnya</a>@endif
++</nav>
++@endif
+--- a/resources/views/paperforma/relaunch.blade.php
++++ b/resources/views/paperforma/relaunch.blade.php
+@@ -0,0 +1 @@
++<!doctype html><html lang="id"><meta charset="utf-8"><title>Akses studio</title><h1>Buka kembali studio dari akun Anda</h1><p>Sesi atau tiket ini tidak dapat digunakan. Masuk dan periksa status Premium untuk mendapatkan tiket baru.</p><a href="{{ rtrim(config('app.url'), '/') }}/account">Kembali ke akun</a></html>
+--- a/resources/views/paperforma/users.blade.php
++++ b/resources/views/paperforma/users.blade.php
+@@ -1,3 +1,3 @@
+ @extends('paperforma.layout')
+ @section('title','Pelanggan')
+-@section('content')<h1>Pelanggan</h1><form><label>Cari email<input name="email" type="email"></label><button>Cari</button></form>@foreach($users as $u)<p>{{ $u->email }} · {{ $u->suspended ? 'Dibatasi' : 'Terdaftar' }} · {{ $u->expires_at ? 'Akhir Premium '.$u->expires_at.' UTC' : 'Belum Premium' }}</p>@endforeach {{ $users->withQueryString()->links() }}@endsection
++@section('content')<h1>Pelanggan</h1><form><label>Cari email<input name="email" type="email" value="{{ request('email') }}"></label><button>Cari</button></form>@foreach($users as $u)<p>{{ $u->email }} · {{ $u->suspended ? 'Dibatasi' : 'Terdaftar' }} · {{ $u->expires_at ? 'Akhir Premium '.$u->expires_at.' UTC' : 'Belum Premium' }}</p>@endforeach {{ $users->withQueryString()->links('paperforma.pagination') }}@endsection
+--- a/routes/console.php
++++ b/routes/console.php
+@@ -6,3 +6,9 @@
+ Artisan::command('inspire', function () {
+     $this->comment(Inspiring::quote());
+ })->purpose('Display an inspiring quote');
++
++\Illuminate\Support\Facades\Schedule::call(function () {
++    $expired = \Illuminate\Support\Facades\DB::table('studio_credentials')
++        ->where('valid_until', '<=', now('UTC'))->orderBy('valid_until')->limit(500)->pluck('digest');
++    \Illuminate\Support\Facades\DB::table('studio_credentials')->whereIn('digest', $expired)->delete();
++})->hourly()->name('prune-studio-credentials')->withoutOverlapping();
+--- a/tests/Feature/Auth/AuthenticationTest.php
++++ b/tests/Feature/Auth/AuthenticationTest.php
+@@ -43,7 +43,7 @@
+             'password' => 'wrong-password',
+         ]);
+ 
+-        $response->assertSessionHasErrorsIn('email');
++        $response->assertSessionHasErrors('email');
+ 
+         $this->assertGuest();
+     }
+--- a/tests/Feature/Settings/ProfileUpdateTest.php
++++ b/tests/Feature/Settings/ProfileUpdateTest.php
+@@ -25,6 +25,7 @@
+         $this->actingAs($user);
+ 
+         $response = Livewire::test('pages::settings.profile')
++            ->set('current_password', 'password')
+             ->set('name', 'Test User')
+             ->set('email', 'test@example.com')
+             ->call('updateProfileInformation');
+@@ -45,6 +46,7 @@
+         $this->actingAs($user);
+ 
+         Livewire::test('pages::settings.profile')
++            ->set('current_password', 'password')
+             ->set('name', 'Test User')
+             ->set('email', 'Test@Example.com')
+             ->call('updateProfileInformation')
+@@ -69,6 +71,7 @@
+         $this->actingAs(User::factory()->create());
+ 
+         Livewire::test('pages::settings.profile')
++            ->set('current_password', 'password')
+             ->set('name', 'Test User')
+             ->set('email', 'Taken@Example.com')
+             ->call('updateProfileInformation')
+@@ -82,6 +85,7 @@
+         $this->actingAs($user);
+ 
+         $response = Livewire::test('pages::settings.profile')
++            ->set('current_password', 'password')
+             ->set('name', 'Test User')
+             ->set('email', $user->email)
+             ->call('updateProfileInformation');
+--- a/tools/document_smoke.py
++++ b/tools/document_smoke.py
+@@ -0,0 +1,83 @@
++"""Exercise real RC15 UI on two independent loopback origins using synthetic content."""
++import functools, json, os, threading, time
++from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
++from pathlib import Path
++from playwright.sync_api import sync_playwright
++
++root = Path(__file__).resolve().parents[1]
++dist=Path(os.environ.get('PF_DIST',root/'private/dist')).resolve()
++out = Path(os.environ.get('PF_RESULTS',root/'evidence/document-smoke')).resolve()
++out.mkdir(exist_ok=True)
++source = '# Fixture PaperForma\n\nPF-SENTINEL-2471\n\n| A | B |\n|---|---|\n| 2 | 4 |\n'
++requests = []
++class Handler(SimpleHTTPRequestHandler):
++    def log_message(self, *args):
++        pass
++
++    def do_GET(self):
++        requests.append(self.path)
++        super().do_GET()
++
++servers = [ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(dist))) for _ in range(2)]
++for server in servers:
++    threading.Thread(target=server.serve_forever,daemon=True).start()
++with sync_playwright() as p:
++    browser = p.chromium.launch(executable_path=os.environ['CHROMIUM_PATH'])
++    ctx = browser.new_context(viewport={'width':1440,'height':900})
++    network=[]
++    ctx.on('request',lambda r:network.append((r.url,r.post_data or '')))
++    times=[]
++    for i,server in enumerate(servers):
++        page=ctx.new_page()
++        start=time.perf_counter()
++        page.goto(f'http://127.0.0.1:{server.server_port}/')
++        page.locator('[data-action=open-workspace]').first.click()
++        editor=page.locator('#editor')
++        editor.wait_for()
++        times.append(round((time.perf_counter()-start)*1000))
++        if i==0:
++            editor.fill(source)
++            page.locator('#src-menu-btn').click()
++            with page.expect_download() as event:
++                page.locator('#src-menu [data-action=save-bundle]').click()
++            event.value.save_as(out/'fixture.pfproj')
++        else:
++            page.locator('#file-open').set_input_files(out/'fixture.pfproj')
++            page.wait_for_function("s=>document.querySelector('#editor').value===s",arg=source)
++            page.locator('[data-action=publish]').click()
++            page.locator('[value=html-standalone]').check()
++            with page.expect_download() as event:
++                page.locator('#pub-go').click()
++            event.value.save_as(out/'fixture.html')
++            if not page.locator('#dlg-publish').is_visible(): page.locator('[data-action=publish]').click()
++            page.locator('[value=print]').check()
++            page.locator('#pub-go').click()
++            layout=page.frame_locator('iframe[src*="print.html"]').last
++            layout.locator('.pagedjs_page').first.wait_for(state='attached')
++            layout.get_by_text('PF-SENTINEL-2471',exact=True).last.wait_for(state='attached')
++            frame=next(f for f in reversed(page.frames) if '/print.html' in f.url)
++            frame.evaluate('document.fonts.ready')
++            # Chromium PDF API targets a top-level page. Preserve the rendered
++            # print frame DOM and resolved stylesheet rules for this proof.
++            html=frame.evaluate("""()=>{const doc=document.documentElement.cloneNode(true);
++              doc.querySelectorAll('script,link,style').forEach(n=>n.remove());const style=document.createElement('style');
++              style.textContent=Array.from(document.styleSheets,s=>Array.from(s.cssRules,r=>r.cssText).join(' ')).join(' ');
++              doc.querySelector('head').append(style);return '<!doctype html>'+doc.outerHTML}""")
++            proof=ctx.new_page()
++            proof.goto(frame.url)
++            proof.set_content(html)
++            proof.evaluate('document.fonts.ready')
++            proof.pdf(path=str(out/'fixture.pdf'),prefer_css_page_size=True,print_background=True)
++            proof.close()
++            import subprocess
++            extracted=subprocess.check_output(['pdftotext',str(out/'fixture.pdf'),'-'],text=True)
++            assert 'PF-SENTINEL-2471' in extracted
++            page.goto((out/'fixture.html').as_uri())
++            assert 'PF-SENTINEL-2471' in page.locator('body').inner_text()
++            assert page.locator('table').count() >= 1
++        page.close()
++    assert all('PF-SENTINEL-2471' not in url+body for url,body in network if url.startswith(('http://','https://')))
++    print(json.dumps(dict(browser=browser.version,cold_editor_ms=times,project_roundtrip='exact editor text across origins',html='reopened text and table',scope='static distribution; two cold contexts by origin; one sample per origin; no Laravel')))
++    browser.close()
++for server in servers:
++    server.shutdown()
+--- a/tools/extract_baseline.py
++++ b/tools/extract_baseline.py
+@@ -0,0 +1,33 @@
++"""Extract only authenticated baseline distribution bytes into a new directory."""
++import argparse
++import json
++import zipfile
++from hashlib import file_digest, sha256
++from pathlib import Path
++
++parser = argparse.ArgumentParser(description=__doc__)
++parser.add_argument('archive', type=Path)
++parser.add_argument('destination', type=Path)
++args = parser.parse_args()
++root = Path(__file__).resolve().parents[1]
++destination = args.destination.resolve()
++if destination.is_relative_to(root) or destination.exists():
++    parser.error('Choose a new directory outside the candidate.')
++manifest = json.loads((root/'evidence/CORE_FROZEN_MANIFEST.json').read_text())
++with args.archive.open('rb') as stream:
++    if file_digest(stream,'sha256').hexdigest() != manifest['archive_sha256']:
++        parser.error('Unexpected baseline archive digest.')
++    stream.seek(0)
++    with zipfile.ZipFile(stream) as archive:
++        destination.mkdir()
++        for row in manifest['files']:
++            name = row['path']
++            if not name.startswith('dist/'):
++                continue
++            data = archive.read(name)
++            if sha256(data).hexdigest() != row['sha256']:
++                raise SystemExit(f'Invalid baseline member: {name}')
++            path = destination / name
++            path.parent.mkdir(parents=True, exist_ok=True)
++            with path.open('xb') as output:
++                output.write(data)
+--- a/tools/test_verify_core.py
++++ b/tools/test_verify_core.py
+@@ -0,0 +1,23 @@
++"""Exercise verification against the shipped bytes without modifying them."""
++from hashlib import sha256
++import json, subprocess, sys, tempfile
++from pathlib import Path
++
++root = Path(__file__).resolve().parents[1]
++def snapshot():
++    return {str(p.relative_to(root/'private')):sha256(p.read_bytes()).hexdigest()
++            for p in (root/'private/dist').rglob('*') if p.is_file()}
++
++before = snapshot()
++command = [sys.executable, str(root/'tools/verify_core.py')]
++subprocess.run(command,check=True)
++assert before == snapshot()
++with tempfile.TemporaryDirectory() as directory:
++    invalid = Path(directory)/'manifest.json'
++    wrong = dict(before)
++    wrong['dist/sw.js'] = '0'*64
++    invalid.write_text(json.dumps(wrong))
++    result = subprocess.run(command+['--manifest',str(invalid)],capture_output=True,text=True)
++    assert result.returncode and 'dist/sw.js' in result.stderr
++assert before == snapshot()
++print('Success and intentional digest mismatch preserved all',len(before),'file hashes.')
+--- a/tools/verify_core.py
++++ b/tools/verify_core.py
+@@ -1,23 +1,23 @@
+-"""Verify the complete original archive and copy its distribution outside public/."""
++"""Read-only verification of the installed staging distribution."""
++import argparse
++import json
++from hashlib import file_digest
+ from pathlib import Path
+-from hashlib import sha256, file_digest
+-import json, sys, zipfile
+ 
+-archive, manifest, target = map(Path, sys.argv[1:])
+-source = json.loads(manifest.read_text())
+-with archive.open('rb') as stream:
+-    assert file_digest(stream, 'sha256').hexdigest() == source['archive_sha256']
+-expected = {row['path']: row['sha256'] for row in source['files']}
+-with zipfile.ZipFile(archive) as z:
+-    names = [i.filename for i in z.infolist() if not i.is_dir()]
+-    assert len(names) == len(expected) and set(names) == set(expected)
+-    for name in names:
+-        data = z.read(name)
+-        assert sha256(data).hexdigest() == expected[name], name
+-        if name.startswith('dist/'):
+-            destination = target / name
+-            destination.parent.mkdir(parents=True, exist_ok=True)
+-            destination.write_bytes(data)
+-    copies = {p.relative_to(target).as_posix():file_digest(p.open('rb'),'sha256').hexdigest() for p in (target/'dist').rglob('*') if p.is_file()}
+-    assert copies == {k:v for k,v in expected.items() if k.startswith('dist/')}
+-    print(json.dumps(dict(archive_sha256=source['archive_sha256'],members=len(names),dist_files=len(copies),dist_bytes=sum((target/p).stat().st_size for p in copies))))
++root = Path(__file__).resolve().parents[1]
++parser = argparse.ArgumentParser(description=__doc__)
++parser.add_argument('--private', type=Path, default=root / 'private')
++parser.add_argument('--manifest', type=Path, default=root / 'evidence/STAGING_DIST.json')
++args = parser.parse_args()
++expected = json.loads(args.manifest.read_text())
++actual = {}
++for path in (args.private / 'dist').rglob('*'):
++    if path.is_symlink():
++        raise SystemExit(f'Unexpected symlink: {path}')
++    if path.is_file():
++        with path.open('rb') as stream:
++            actual[path.relative_to(args.private).as_posix()] = file_digest(stream, 'sha256').hexdigest()
++errors = sorted(key for key in actual.keys() | expected.keys() if actual.get(key) != expected.get(key))
++if errors:
++    raise SystemExit('Distribution mismatch: ' + ', '.join(errors))
++print(f'{len(actual)} staging files verified.')

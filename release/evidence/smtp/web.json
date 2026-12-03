@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "status": "PASS",
+  "scope": "Real Fortify web requests, CSRF, db sessions, SMTP socket and a private synthetic mailbox on loopback. Production mail provider was not contacted.",
+  "checks": {
+    "rejectedSmtpRegistrationOneUnverifiedAccountAndUsableDestination": true,
+    "freeDashboardAfterMailFailure": true,
+    "receivedVerificationMailAndVerifiedRealSignedUrl": true,
+    "receivedResetMailConsumedTokenOldPasswordRejectedAndNewPasswordReachesStudioLink": true,
+    "resetEmailFailureRecoveredThroughRealEncryptedQueueAndSmtpWorker": true,
+    "consumedResetTokenCannotChangePasswordAgain": true,
+    "ownerCreatedByInteractiveStagingCommandWithHiddenPasswordsAndIdempotentRerun": true,
+    "ownerCommandSentNoMailBeforeExplicitResendAndAdminRequiredActualVerification": true
+  },
+  "smtp": {
+    "temporaryRejections": 2,
+    "received": 4
+  },
+  "http": [
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/register"
+    },
+    {
+      "method": "POST",
+      "finalStatus": 200,
+      "finalPath": "/dashboard"
+    },
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/email/verify"
+    },
+    {
+      "method": "POST",
+      "finalStatus": 200,
+      "finalPath": "/email/verify"
+    },
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/dashboard"
+    },
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/account"
+    },
+    {
+      "method": "POST",
+      "finalStatus": 200,
+      "finalPath": "/"
+    },
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/forgot-password"
+    },
+    {
+      "method": "POST",
+      "finalStatus": 200,
+      "finalPath": "/forgot-password"
+    },
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/[signed or tokenized route]"
+    },
+    {
+      "method": "POST",
+      "finalStatus": 200,
+      "finalPath": "/login"
+    },
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/login"
+    },
+    {
+      "method": "POST",
+      "finalStatus": 200,
+      "finalPath": "/login"
+    },
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/login"
+    },
+    {
+      "method": "POST",
+      "finalStatus": 200,
+      "finalPath": "/dashboard"
+    },
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/account"
+    },
+    {
+      "method": "POST",
+      "finalStatus": 200,
+      "finalPath": "/"
+    },
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/forgot-password"
+    },
+    {
+      "method": "POST",
+      "finalStatus": 200,
+      "finalPath": "/forgot-password"
+    },
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/[signed or tokenized route]"
+    },
+    {
+      "method": "POST",
+      "finalStatus": 200,
+      "finalPath": "/login"
+    },
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/[signed or tokenized route]"
+    },
+    {
+      "method": "POST",
+      "finalStatus": 200,
+      "finalPath": "/[signed or tokenized route]"
+    },
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/login"
+    },
+    {
+      "method": "POST",
+      "finalStatus": 200,
+      "finalPath": "/dashboard"
+    },
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/account"
+    },
+    {
+      "method": "POST",
+      "finalStatus": 200,
+      "finalPath": "/"
+    },
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/login"
+    },
+    {
+      "method": "POST",
+      "finalStatus": 200,
+      "finalPath": "/dashboard"
+    },
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/email/verify"
+    },
+    {
+      "method": "POST",
+      "finalStatus": 200,
+      "finalPath": "/email/verify"
+    },
+    {
+      "method": "GET",
+      "finalStatus": 200,
+      "finalPath": "/dashboard"
+    }
+  ]
+}

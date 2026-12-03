@@ -1,0 +1,31 @@
+{
+  "sourceArchive": "PAPERFORMA_SAAS_LARAVEL_RC17_REVIEW_HOLD.zip",
+  "sourceArchiveSha256": "cc4f7e625fada5099c1e5a1f819d1e3c54111479da9c73e8d0eb1399ca23881b",
+  "briefSha256": "dbc6343312b128205f9426d439501adc17bbbe657973a113136949ca04534fd8",
+  "contractSha256": "77377535fb41a47a1a4572b8b71b109f5422f186419939a241f8a03798805930",
+  "inputCommit": "df0b66ca16e67a821f30e972753d047b3c54f454",
+  "localSourceCommit": "a11cd6aea71f3ac35330ddf8b7adb7856887e93a",
+  "localSourceGitTree": "b28d7b789bd54b954e6ed0cbd549fe3851963900",
+  "commitScope": "Files in release/SOURCE_FILES.sha256. No remote push or deployment. Delivery evidence and outer manifest are appended after the source commit.",
+  "githubCheckoutCommit": null,
+  "sourceManifestSha256": "86e5e64c71a32f23801bfe311bf46d8bf25cfcb92d2e04cb9dbf1a27dfb1c29a",
+  "files": 1360,
+  "changes": 536,
+  "core": {
+    "app": "paperforma",
+    "version": "3.0.0-rc.17",
+    "profile": "production",
+    "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+    "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+    "node": "v24.22.3",
+    "engines": {
+      "node": "24.22.3",
+      "npm": ">=11.6.0 <12"
+    }
+  },
+  "lockfiles": {
+    "composer.lock": "2423de128800af0bcdae32febe3bcaf3951a8e065ff85659dec6db9c6296a070",
+    "package-lock.json": "3de31fae45c6143311e3597b759bd4f25d4fad2520d009c1ce8dc252d34ac003",
+    "studio-source/package-lock.json": "3ff87dd74abcf7f74902ec329fd3a05961f106177214f6e1bb2eeb1bc142952a"
+  }
+}

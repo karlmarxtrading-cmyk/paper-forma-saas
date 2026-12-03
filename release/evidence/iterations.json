@@ -1,0 +1,690 @@
+{
+  "php": [
+    {
+      "file": "base.xml",
+      "tests": 326,
+      "failures": 81,
+      "cases": [
+        {
+          "name": "Tests.Feature.Auth.AccountMailJourneyTest.test_unverified_account_survives_mail_failure_and_can_request_a_new_link",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.Auth.AccountMailJourneyTest.test_resend_failure_provides_retry_without_a_delivery_confirmation",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.Auth.AccountMailJourneyTest.test_owner_without_a_requested_link_can_open_verification_and_basic_account",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"closed guest\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"open guest\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"guest with closed Studio\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"unverified\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"suspended\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"suspended unverified\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"no access\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"checkout open\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"blank terms\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"active\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"active with closed Studio\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"expired at boundary\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"starts in future\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentAuthorizationTest.test_review_pause_fails_closed_without_blocking_paid_claims with data set #0",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentAuthorizationTest.test_review_pause_fails_closed_without_blocking_paid_claims with data set #1",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentAuthorizationTest.test_review_pause_fails_closed_without_blocking_paid_claims with data set #2",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentAuthorizationTest.test_review_pause_fails_closed_without_blocking_paid_claims with data set #3",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentAuthorizationTest.test_review_pause_fails_closed_without_blocking_paid_claims with data set #4",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_server_snapshot_ignores_forged_fields_and_binds_request_key_to_method with data set \"BCA Malvin\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_server_snapshot_ignores_forged_fields_and_binds_request_key_to_method with data set \"ANZ Malvin\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_server_snapshot_ignores_forged_fields_and_binds_request_key_to_method with data set \"BCA Mursofi\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_anonymous_and_unverified_users_cannot_enter_payment_routes with data set #0",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_anonymous_and_unverified_users_cannot_enter_payment_routes with data set #1",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_every_missing_admin_proof_leaves_all_financial_rows_intact with data set \"suspended\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_entitlement_uses_utc_start_inclusive_expiry_exclusive_despite_client_clock with data set \"future start\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_entitlement_uses_utc_start_inclusive_expiry_exclusive_despite_client_clock with data set \"exact start\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_entitlement_uses_utc_start_inclusive_expiry_exclusive_despite_client_clock with data set \"one second before expiry\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_entitlement_uses_utc_start_inclusive_expiry_exclusive_despite_client_clock with data set \"exact expiry\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_entitlement_uses_utc_start_inclusive_expiry_exclusive_despite_client_clock with data set \"expired\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_renewal_uses_exact_server_utc_370_days_and_ignores_client_period with data set \"active\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_renewal_uses_exact_server_utc_370_days_and_ignores_client_period with data set \"exact expiry\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_renewal_uses_exact_server_utc_370_days_and_ignores_client_period with data set \"expired\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentFlowTest.test_duplicate_statement_rolls_back_second_order",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentFlowTest.test_verified_claim_requires_separate_admin_settlement_and_replay_is_idempotent",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentReconciliationTest.test_reconciliation_totals_are_from_snapshots_and_leave_every_financial_row_unchanged",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentReconciliationTest.test_corrupt_duplicate_identity_audit_and_projection_are_reported_without_repair",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentReconciliationTest.test_missing_grant_and_orphan_projection_are_reported",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentReconciliationTest.test_scan_limit_and_invalid_date_cannot_produce_a_false_pass",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentSettlementTest.test_alias_methods_for_the_same_account_cannot_reuse_one_transfer",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentSettlementTest.test_reference_case_is_preserved_without_inventing_bank_equivalence",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentSettlementTest.test_only_ascii_boundary_whitespace_is_normalized",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentSettlementTest.test_same_reference_on_distinct_receiving_accounts_is_not_conflated",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentSettlementTest.test_replay_is_canonical_and_does_not_enqueue_or_extend_again",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentSettlementTest.test_active_and_expired_renewals_use_immutable_utc_days",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentSettlementTest.test_failure_during_each_approval_write_rolls_back_and_can_retry with data set #0",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentSettlementTest.test_failure_during_each_approval_write_rolls_back_and_can_retry with data set #1",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentSettlementTest.test_failure_during_each_approval_write_rolls_back_and_can_retry with data set #2",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentSettlementTest.test_failure_during_each_approval_write_rolls_back_and_can_retry with data set #3",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PortalBoundaryTest.test_canonical_portal_has_compatible_nonce_headers_and_studio_defaults_closed",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PortalBoundaryTest.test_same_host_on_different_ports_is_not_cookie_isolation",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PortalStagingPreflightTest.test_public_launch_and_worker_migration_leave_private_checkout_closed",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PublicAccountJourneyTest.test_first_registration_then_logout_and_login_reach_the_working_basic_account",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PublicAccountJourneyTest.test_existing_members_can_enter_studio_from_both_account_urls with data set #0",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PublicAccountJourneyTest.test_existing_members_can_enter_studio_from_both_account_urls with data set #1",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PublicAccountJourneyTest.test_existing_members_can_enter_studio_from_both_account_urls with data set #2",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PublicAccountJourneyTest.test_existing_members_can_enter_studio_from_both_account_urls with data set #3",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PublicAccountJourneyTest.test_owned_approved_order_links_to_the_public_editor_and_stays_private",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PublicAccountJourneyTest.test_sign_in_to_an_ineligible_destination_lands_on_a_usable_account with data set #0",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PublicAccountJourneyTest.test_sign_in_to_an_ineligible_destination_lands_on_a_usable_account with data set #1",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PublicAccountJourneyTest.test_sign_in_to_an_ineligible_destination_lands_on_a_usable_account with data set #2",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PublicStudioRevalidationTest.test_an_older_release_is_served_to_a_browser_with_a_newer_file_timestamp with data set #0",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PublicStudioRevalidationTest.test_an_older_release_is_served_to_a_browser_with_a_newer_file_timestamp with data set #1",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PublicStudioRevalidationTest.test_an_older_release_is_served_to_a_browser_with_a_newer_file_timestamp with data set #2",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.StudioAccessTest.test_public_launch_retires_ticket_issuance_in_both_configurations",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.StudioHttpBoundaryTest.test_only_boolean_true_enables_the_test_stage with data set \"missing\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.StudioHttpBoundaryTest.test_only_boolean_true_enables_the_test_stage with data set \"false\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.StudioHttpBoundaryTest.test_only_boolean_true_enables_the_test_stage with data set \"string true\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.StudioHttpBoundaryTest.test_only_boolean_true_enables_the_test_stage with data set \"pending\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.StudioHttpBoundaryTest.test_only_boolean_true_enables_the_test_stage with data set \"integer\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.StudioHttpBoundaryTest.test_only_boolean_true_enables_the_test_stage with data set \"string zero\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.StudioHttpBoundaryTest.test_exchange_sets_a_host_only_strict_cookie_and_replay_is_denied",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.StudioHttpBoundaryTest.test_exchange_rejects_wrong_origin_cross_site_query_get_and_malformed_ticket_without_consuming_the_ticket",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.StudioHttpBoundaryTest.test_all_network_assets_including_public_name_collisions_require_a_credential",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.StudioHttpBoundaryTest.test_authorized_assets_keep_the_frozen_bytes_mime_headers_and_allowlist",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.StudioHttpBoundaryTest.test_paid_studio_rejects_offline_installation_and_keeps_the_document_worker_available",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.StudioHttpBoundaryTest.test_studio_network_access_expires_without_heartbeat_or_sliding_cookie_extension",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.StudioHttpBoundaryTest.test_suspension_and_security_stamp_changes_revoke_network_access_immediately",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.StudioHttpBoundaryTest.test_exchange_rate_limit_does_not_throttle_valid_asset_downloads",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        }
+      ]
+    },
+    {
+      "file": "contract1.xml",
+      "tests": 4,
+      "failures": 2,
+      "cases": [
+        {
+          "name": "Tests.Feature.DynancaContractTest.test_premium_assets_tickets_and_utc_expiry",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.DynancaContractTest.test_settlement_suspension_reactivation_compensation_and_hard_delete_preserve_ledger",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        }
+      ]
+    },
+    {
+      "file": "final1.xml",
+      "tests": 330,
+      "failures": 0,
+      "cases": []
+    },
+    {
+      "file": "mid.xml",
+      "tests": 330,
+      "failures": 30,
+      "cases": [
+        {
+          "name": "Tests.Feature.Auth.CredentialRevocationTest.test_free_account_closure_removes_server_authentication_artifacts",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.Auth.CredentialRevocationTest.test_billing_linked_closure_stays_authenticated_and_preserves_history",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"closed guest\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"open guest\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"guest with closed Studio\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"unverified\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"suspended\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"suspended unverified\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"no access\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"checkout open\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"blank terms\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"active\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"active with closed Studio\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"expired at boundary\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.HomepagePresentationTest.test_homepage_actions_and_metadata with data set \"starts in future\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_anonymous_and_unverified_users_cannot_enter_payment_routes with data set #0",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_anonymous_and_unverified_users_cannot_enter_payment_routes with data set #1",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_every_missing_admin_proof_leaves_all_financial_rows_intact with data set \"suspended\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_entitlement_uses_utc_start_inclusive_expiry_exclusive_despite_client_clock with data set \"future start\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_entitlement_uses_utc_start_inclusive_expiry_exclusive_despite_client_clock with data set \"exact start\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_entitlement_uses_utc_start_inclusive_expiry_exclusive_despite_client_clock with data set \"one second before expiry\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_entitlement_uses_utc_start_inclusive_expiry_exclusive_despite_client_clock with data set \"exact expiry\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PaymentBoundaryTest.test_entitlement_uses_utc_start_inclusive_expiry_exclusive_despite_client_clock with data set \"expired\"",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PortalStagingPreflightTest.test_public_launch_and_worker_migration_leave_private_checkout_closed",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PublicStudioRevalidationTest.test_an_older_release_is_served_to_a_browser_with_a_newer_file_timestamp with data set #0",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PublicStudioRevalidationTest.test_an_older_release_is_served_to_a_browser_with_a_newer_file_timestamp with data set #1",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.PublicStudioRevalidationTest.test_an_older_release_is_served_to_a_browser_with_a_newer_file_timestamp with data set #2",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.Settings.ProfileUpdateTest.test_user_can_delete_their_account",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.Settings.ProfileUpdateTest.test_deletion_budget_survives_session_rotation_and_expires",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        },
+        {
+          "name": "Tests.Feature.Settings.ProfileUpdateTest.test_correct_password_must_be_provided_to_delete_account",
+          "failureClass": "failure PHPUnit\\Framework\\ExpectationFailedException"
+        }
+      ]
+    },
+    {
+      "file": "pre-clean.xml",
+      "tests": 332,
+      "failures": 0,
+      "cases": []
+    }
+  ],
+  "browsers": [
+    {
+      "runId": "8e9d0ca8-c590-45b6-bd3d-57a5d76c44fa",
+      "location": "bound-chrome/staff/journey.json",
+      "portalSha256": "8bb5306b254028dc1a90d93051d2bb3a8106e0ca37fd41a0204a92ff54a0dd6d",
+      "studio": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "browser": "HeadlessChrome/158.0.8127.0",
+      "startedAt": "2026-12-03T14:58:50.369Z",
+      "status": "PASS",
+      "lastStep": "servedRelease",
+      "error": ""
+    },
+    {
+      "runId": "df5f7500-d14a-43d8-babd-26437ab549f4",
+      "location": "bound-firefox/disabled/journey.json",
+      "portalSha256": "8bb5306b254028dc1a90d93051d2bb3a8106e0ca37fd41a0204a92ff54a0dd6d",
+      "studio": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "browser": "firefox/153.8.0",
+      "startedAt": "2026-12-03T15:00:10.587Z",
+      "status": "FAIL",
+      "lastStep": "guestDenied-id",
+      "error": "TimeoutError: Navigation timeout of 16000 ms exceeded"
+    },
+    {
+      "runId": "7aa513a8-5b29-483e-9b9f-b1a6811ec278",
+      "location": "browser1/disabled/journey.json",
+      "portalSha256": "109093444eb78232c41640525ebbcaf21c028a078738a637bcfb55f17f53054f",
+      "studio": "e60648ca8a4fdc5b939b5c444b41774203a46147aab99e22ecab5f115cc5d6b9",
+      "browser": "HeadlessChrome/158.0.8127.0",
+      "startedAt": "2026-12-03T14:08:46.738Z",
+      "status": "FAIL",
+      "lastStep": "restoreLogin",
+      "error": "AssertionError [ERR_ASSERTION]: Unexpected network request while editing"
+    },
+    {
+      "runId": "3a40a0cd-942e-4c39-9cda-e975e6a304b0",
+      "location": "browser2/disabled/journey.json",
+      "portalSha256": "8ce791967f2f2589c239f230974bb329d3774ddd6f479d002ce6dab785ddf3df",
+      "studio": "e60648ca8a4fdc5b939b5c444b41774203a46147aab99e22ecab5f115cc5d6b9",
+      "browser": "HeadlessChrome/158.0.8127.0",
+      "startedAt": "2026-12-03T14:11:44.691Z",
+      "status": "PASS",
+      "lastStep": "servedRelease",
+      "error": ""
+    },
+    {
+      "runId": "dea3f15b-1fba-4782-b4d9-3710c3834347",
+      "location": "cross-origin/disabled/journey.json",
+      "portalSha256": "8bb5306b254028dc1a90d93051d2bb3a8106e0ca37fd41a0204a92ff54a0dd6d",
+      "studio": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "browser": "firefox/153.8.0",
+      "startedAt": "2026-12-03T14:57:17.125Z",
+      "status": "PASS",
+      "lastStep": "servedRelease",
+      "error": ""
+    },
+    {
+      "runId": "55f336ff-6128-4ebe-8cf0-d0a11eeac31f",
+      "location": "final-firefox/disabled/journey.json",
+      "portalSha256": "263ebf494cd52f2beebe016c269664bcb09ad92eeca17ee07f7d0ee9bb8afd6c",
+      "studio": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "browser": "firefox/153.8.0",
+      "startedAt": "2026-12-03T14:50:55.198Z",
+      "status": "PASS",
+      "lastStep": "servedRelease",
+      "error": ""
+    },
+    {
+      "runId": "effec2cc-c230-4020-9a00-c723bb08d43b",
+      "location": "final-staff/staff/journey.json",
+      "portalSha256": "263ebf494cd52f2beebe016c269664bcb09ad92eeca17ee07f7d0ee9bb8afd6c",
+      "studio": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "browser": "HeadlessChrome/158.0.8127.0",
+      "startedAt": "2026-12-03T14:49:49.416Z",
+      "status": "FAIL",
+      "lastStep": "deniedRestoredTabPreservesDraft",
+      "error": "TimeoutError: Navigation timeout of 16000 ms exceeded"
+    },
+    {
+      "runId": "aa4ad6a3-2191-44ca-82ec-99a8a8a2eec6",
+      "location": "firefox/disabled/journey.json",
+      "portalSha256": "5ebb22a516073b803094b2bd25a5c0df14361a810babbc02478743977818f496",
+      "studio": "e60648ca8a4fdc5b939b5c444b41774203a46147aab99e22ecab5f115cc5d6b9",
+      "browser": "firefox/153.8.0",
+      "startedAt": "2026-12-03T14:16:59.193Z",
+      "status": "FAIL",
+      "lastStep": "verifiedLogin",
+      "error": "TimeoutError: Waiting for selector `#editor` failed"
+    },
+    {
+      "runId": "afe30eca-64f4-49f6-870c-22671de9d96e",
+      "location": "firefox3/disabled/journey.json",
+      "portalSha256": "e841062fb72b82cc2226ea3628d9c1ab76794609e3a62398feb3566382051089",
+      "studio": "e60648ca8a4fdc5b939b5c444b41774203a46147aab99e22ecab5f115cc5d6b9",
+      "browser": "firefox/153.8.0",
+      "startedAt": "2026-12-03T14:19:59.545Z",
+      "status": "FAIL",
+      "lastStep": "freshProjectRestore",
+      "error": "ProtocolError: Protocol error (browsingContext.navigate): unknown error Error: NS_BINDING_ABORTED NavigationError@chrome://remote/content/shared/RemoteError.sys.mjs:28:5"
+    },
+    {
+      "runId": "c719a4d2-5497-46d4-a4d8-384b6b0139ce",
+      "location": "firefox4/disabled/journey.json",
+      "portalSha256": "71808665df993301f838b1acc01dd451fe8302d6254dd1b1efae9c7e3dbed994",
+      "studio": "e60648ca8a4fdc5b939b5c444b41774203a46147aab99e22ecab5f115cc5d6b9",
+      "browser": "firefox/153.8.0",
+      "startedAt": "2026-12-03T14:23:09.655Z",
+      "status": "PASS",
+      "lastStep": "servedRelease",
+      "error": ""
+    },
+    {
+      "runId": "d057e82a-c8f9-45a1-97fe-366db756a4ad",
+      "location": "payment-latency/staff/journey.json",
+      "portalSha256": "8bb5306b254028dc1a90d93051d2bb3a8106e0ca37fd41a0204a92ff54a0dd6d",
+      "studio": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "browser": "HeadlessChrome/158.0.8127.0",
+      "startedAt": "2026-12-03T15:10:32.854Z",
+      "status": "PASS",
+      "lastStep": "servedRelease",
+      "error": ""
+    },
+    {
+      "runId": "766fad2b-d9d1-4d65-ac15-d534d538a967",
+      "location": "qualified-firefox/disabled/journey.json",
+      "portalSha256": "8bb5306b254028dc1a90d93051d2bb3a8106e0ca37fd41a0204a92ff54a0dd6d",
+      "studio": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "browser": "firefox/153.8.0",
+      "startedAt": "2026-12-03T15:01:53.716Z",
+      "status": "PASS",
+      "lastStep": "servedRelease",
+      "error": ""
+    },
+    {
+      "runId": "d93f617e-7165-4899-8d6f-6ad51e0710f5",
+      "location": "release-chrome/staff/journey.json",
+      "portalSha256": "8bb5306b254028dc1a90d93051d2bb3a8106e0ca37fd41a0204a92ff54a0dd6d",
+      "studio": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "browser": "HeadlessChrome/158.0.8127.0",
+      "startedAt": "2026-12-03T14:55:02.617Z",
+      "status": "PASS",
+      "lastStep": "servedRelease",
+      "error": ""
+    },
+    {
+      "runId": "251363cb-2bf7-49c0-aa70-5657c05b2cca",
+      "location": "release-firefox/disabled/journey.json",
+      "portalSha256": "8bb5306b254028dc1a90d93051d2bb3a8106e0ca37fd41a0204a92ff54a0dd6d",
+      "studio": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "browser": "firefox/153.8.0",
+      "startedAt": "2026-12-03T14:56:19.823Z",
+      "status": "PASS",
+      "lastStep": "servedRelease",
+      "error": ""
+    },
+    {
+      "runId": "02c9f21b-c993-46ad-915e-668faf27ca33",
+      "location": "staff-latest/staff/journey.json",
+      "portalSha256": "263ebf494cd52f2beebe016c269664bcb09ad92eeca17ee07f7d0ee9bb8afd6c",
+      "studio": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "browser": "HeadlessChrome/158.0.8127.0",
+      "startedAt": "2026-12-03T14:52:18.806Z",
+      "status": "PASS",
+      "lastStep": "servedRelease",
+      "error": ""
+    },
+    {
+      "runId": "154bb9ad-4d00-4097-8986-0d9470b01100",
+      "location": "staff1/staff/journey.json",
+      "portalSha256": "e841062fb72b82cc2226ea3628d9c1ab76794609e3a62398feb3566382051089",
+      "studio": "e60648ca8a4fdc5b939b5c444b41774203a46147aab99e22ecab5f115cc5d6b9",
+      "browser": "HeadlessChrome/158.0.8127.0",
+      "startedAt": "2026-12-03T14:19:24.639Z",
+      "status": "FAIL",
+      "lastStep": "claimRemainsFree",
+      "error": "Error: No element found for selector: [name=code]"
+    },
+    {
+      "runId": "a5bbcdee-e00a-47ea-b1cf-5f26c3bf9939",
+      "location": "staff2/staff/journey.json",
+      "portalSha256": "71808665df993301f838b1acc01dd451fe8302d6254dd1b1efae9c7e3dbed994",
+      "studio": "e60648ca8a4fdc5b939b5c444b41774203a46147aab99e22ecab5f115cc5d6b9",
+      "browser": "HeadlessChrome/158.0.8127.0",
+      "startedAt": "2026-12-03T14:22:38.071Z",
+      "status": "FAIL",
+      "lastStep": "claimRemainsFree",
+      "error": "AssertionError [ERR_ASSERTION]: /user/confirm-password returned 201"
+    },
+    {
+      "runId": "cc072963-6687-4c0a-bf7b-e2ace621629a",
+      "location": "staff3/staff/journey.json",
+      "portalSha256": "71808665df993301f838b1acc01dd451fe8302d6254dd1b1efae9c7e3dbed994",
+      "studio": "e60648ca8a4fdc5b939b5c444b41774203a46147aab99e22ecab5f115cc5d6b9",
+      "browser": "HeadlessChrome/158.0.8127.0",
+      "startedAt": "2026-12-03T14:23:34.316Z",
+      "status": "PASS",
+      "lastStep": "servedRelease",
+      "error": ""
+    }
+  ],
+  "scope": "Local integration attempts, excluding credentials and request bodies. Earlier fingerprints are observations on earlier inputs, not release gates."
+}

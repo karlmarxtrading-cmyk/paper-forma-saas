@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "browser": "HeadlessChrome/158.0.8127.0",
+  "fixture": "two simulated legacy registrations with populated caches",
+  "remainingCaches": [
+    "unrelated"
+  ],
+  "registrations": 0,
+  "savedDraft": "preserved draft"
+}

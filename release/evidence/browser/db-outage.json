@@ -1,0 +1,38 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "bytes": 22747,
+    "cache": "no-store, private"
+  },
+  {
+    "path": "/login",
+    "status": 500,
+    "bytes": 6592,
+    "cache": "no-store, private"
+  },
+  {
+    "path": "/studio/",
+    "status": 500,
+    "bytes": 6592,
+    "cache": "no-store, private"
+  },
+  {
+    "path": "/studio/print.html",
+    "status": 500,
+    "bytes": 6592,
+    "cache": "no-store, private"
+  },
+  {
+    "path": "/workspace/access",
+    "status": 500,
+    "bytes": 6592,
+    "cache": "no-store, private"
+  },
+  {
+    "path": "/workspace/premium",
+    "status": 500,
+    "bytes": 6592,
+    "cache": "no-store, private"
+  }
+]

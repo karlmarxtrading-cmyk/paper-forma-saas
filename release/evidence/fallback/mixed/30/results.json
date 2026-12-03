@@ -1,0 +1,244 @@
+{
+  "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+  "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+  "runId": "40cf38da-d085-4df6-adde-f74b7e401906",
+  "scope": "qualification",
+  "status": "PASS",
+  "origin": "http://127.0.0.1:4934",
+  "started": "2026-12-03T14:34:58.374Z",
+  "releaseId": "87fa7e536bd8edac0750b84377e255a44ba849b50a9ad61af74eb327282bea91",
+  "checks": {
+    "primaryWorkerFailed": true,
+    "fallbackVisible": true,
+    "progressObserved": true,
+    "eventLoopMeasured": true,
+    "responsiveWithinTestedScope": true,
+    "sourceExact": true,
+    "cancelObserved": true,
+    "cancelPreservedSource": true,
+    "recoveryOutputComplete": true,
+    "localOnly": true
+  },
+  "errors": [],
+  "tested": {
+    "sections": 30,
+    "characters": 145218,
+    "bytes": 145238,
+    "sourceSha256": "39b77f62cd1003f04b9a2499568605f589656989a2bca4b03aafaa23f9d51127",
+    "engine": {
+      "path": "/studio/assets/engine.worker-DiEyksMR.js",
+      "bytes": 677993,
+      "sha256": "01b9e8cea81ac0145c4b8520342dab4277d53258ba7fd41ece1282b6438b279b"
+    },
+    "maximumEventLoopGapMs": 1000,
+    "maximumCancelMs": 2000,
+    "scope": "Local primary module Worker load failure. Only the measured fixture and binary are covered.",
+    "actualPdfPages": 52,
+    "paragraphs": 180,
+    "tableRows": 240
+  },
+  "diagnostic": false,
+  "milestones": [
+    {
+      "phase": "production studio open",
+      "elapsedMs": 123
+    },
+    {
+      "phase": "fallback preview and supersession",
+      "elapsedMs": 651
+    },
+    {
+      "phase": "latest source revision preview complete",
+      "elapsedMs": 1752
+    },
+    {
+      "phase": "explicit print cancellation",
+      "elapsedMs": 1811
+    },
+    {
+      "phase": "recovered local exports",
+      "elapsedMs": 2234
+    },
+    {
+      "phase": "physical PDF after real cancellation",
+      "elapsedMs": 2680
+    },
+    {
+      "phase": "independent full physical readback",
+      "elapsedMs": 6616
+    }
+  ],
+  "browser": "HeadlessChrome/158.0.8127.0",
+  "mode": {
+    "visible": true,
+    "text": "Analysis runs on the main thread (Worker unavailable: worker-load-failed: worker error). Results are the same; large documents feel slower."
+  },
+  "preview": {
+    "gapsMs": [
+      41.20000000111759,
+      8.900000000372529,
+      27.399999998509884,
+      44.30000000074506,
+      3.5,
+      24.90000000037253,
+      25,
+      25,
+      32.29999999888241,
+      17.800000000745058,
+      24.90000000037253,
+      26.59999999962747,
+      38.09999999962747,
+      34.5,
+      25.800000000745058,
+      25,
+      26.699999999254942,
+      23.300000000745058,
+      25,
+      25,
+      25,
+      25,
+      24.90000000037253,
+      25.09999999962747,
+      34.69999999925494,
+      18.5,
+      22,
+      42.90000000037253,
+      6.900000000372529,
+      26.699999999254942,
+      26.40000000037253,
+      22,
+      32.5,
+      20.09999999962747,
+      22.300000000745058,
+      50.19999999925494,
+      32.30000000074506,
+      24,
+      27.59999999962747,
+      18.59999999962747,
+      22.300000000745058,
+      22.59999999962747
+    ],
+    "longGaps": [],
+    "progress": [
+      {
+        "t": 13.400000000372529,
+        "text": "Processing revision 2…"
+      },
+      {
+        "t": 47.90000000037253,
+        "text": "Processing revision 2 — step 1/4: checking characters…"
+      },
+      {
+        "t": 68.80000000074506,
+        "text": "Processing revision 3…"
+      },
+      {
+        "t": 620.2000000011176,
+        "text": "Processing revision 3 — step 1/4: checking characters…"
+      },
+      {
+        "t": 630.4000000003725,
+        "text": "Processing revision 3 — step 2/4: parsing & building…"
+      },
+      {
+        "t": 811.6000000014901,
+        "text": "Processing revision 3 — step 3/4: building the integrity model…"
+      },
+      {
+        "t": 958.6000000014901,
+        "text": "Processing revision 3 — step 4/4: checking image references…"
+      },
+      {
+        "t": 981.3000000007451,
+        "text": "Processing revision 3 — step 5/5: sanitizing & previewing…"
+      },
+      {
+        "t": 1090.5,
+        "text": "Revision 3 · 17540 words"
+      }
+    ],
+    "revisionEdit": {
+      "requested": 47.90000000037253,
+      "currentTag": "textarea",
+      "nativeSelection": {
+        "start": 145194,
+        "end": 145221,
+        "selectedCharacters": 27,
+        "tag": "textarea"
+      },
+      "applied": 60.100000001490116,
+      "trustedInput": true,
+      "replacedMarker": true
+    },
+    "frames": [
+      {
+        "time": 1089.300000000745,
+        "stale": false,
+        "current": true
+      }
+    ],
+    "elapsedMs": 1097.800000000745,
+    "maxGapMs": 50.19999999925494
+  },
+  "mixedPreview": {
+    "text": true,
+    "tex": [
+      "x^2+y^2=z^2"
+    ],
+    "typeset": 1
+  },
+  "cancel": {
+    "actualMs": 13.299999998882413,
+    "kind": "visible publish Cancel during real print job",
+    "sourceUnmodified": true,
+    "within2000Ms": true
+  },
+  "mixedReopenedHTML": {
+    "text": true,
+    "tex": [
+      "x^2+y^2=z^2"
+    ],
+    "typeset": 1
+  },
+  "html": {
+    "sha256": "437fcd97889f56331369acfeed3a00fbe16105056065d2eb1db65c373105ea7c",
+    "bytes": 1105351
+  },
+  "pdf": {
+    "sha256": "27c792da8e2e2b694fa4eabc95d9c0d62412852efa1a4112c57525717bfb08b2",
+    "bytes": 461134,
+    "pages": 52,
+    "physicalPages": 52,
+    "flattenedSha256": "b8b3da8eeaba7acb978741b32cc4ace2493a9839b493f6c25e31d490bbe29d33",
+    "textSha256": "b072df1d0d1bcb0c246a2227b365e10310b66911fd4ff857fcde285da508285a"
+  },
+  "mixedPDFText": [
+    {
+      "token": "Studi",
+      "found": true
+    },
+    {
+      "token": "Unicode",
+      "found": true
+    },
+    {
+      "token": "café",
+      "found": true
+    },
+    {
+      "token": "Δοκιμή",
+      "found": true
+    },
+    {
+      "token": "русский",
+      "found": true
+    },
+    {
+      "token": "👩‍💻",
+      "found": true
+    }
+  ],
+  "physicalSha256": "8de4ae17c54d8c504449982ad7d218dfaa4270a2cce07e1a5fc214d39df704a4",
+  "finished": "2026-12-03T14:35:06.005Z",
+  "networkSha256": "b51a462f4e4fb3dbc98b66d754c07bc7aeea20ee2aed59f83235f6300482b878"
+}

@@ -1,0 +1,1 @@
+{"browser": "153.0.8010.0", "policies": ["no-referrer", "strict-origin"], "observations": [{"origin": "null", "status": 403}, {"origin": "http://127.0.0.1:43059", "status": 200}], "scope": "loopback HTML form, no Laravel session"}

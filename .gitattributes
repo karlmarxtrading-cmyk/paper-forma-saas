@@ -1,0 +1,9 @@
+* text=auto eol=lf
+private/dist/** -text
+evidence/** -text
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary
+*.zip binary

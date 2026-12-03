@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "runId": "40cf38da-d085-4df6-adde-f74b7e401906",
+  "identity": {
+    "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+    "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+    "version": "3.0.0-rc.17",
+    "browserDriverSha256": "ab5f5a9ea1d8bfb40da6267aaf7bd9d6ef00343f14e544822b0c2fa38a20fa01",
+    "browserProcedureSha256": "8bab7df86397ea5287c8a589603aa51da1c196f78ce1c1cce4a4db30f5161c7f",
+    "fixtureSha256": "c9752e18e0543e3cc18380bf6c08e1b3707974bd2b3649a5c22913cf5230370f",
+    "trigSourceSha256": "1f4b9345ef5a092c40e66290821f110cee2656a093a889c0f51800bdd54bb16f",
+    "attachedHarnessSha256": "57b57f32b91d92a5ab6f00b03d285d952c2f100f09b2e8e830a32103aadb056d",
+    "benchmarkHarnessSha256": "fdc37cd1c22caa41cc37ff04cfabf87248908452519412657ca0208039642852",
+    "oracleSha256": "5fc50ac50f7514df26b99583cf709521e8df67917c6ef1dc7f52336e11783c4d",
+    "harnessSha256": "bea2c5be2929596b5cd4e135ee35cd73bfd860a763e33745b724b55a671517e6",
+    "settingsSha256": "abbe39f8b456fc9d2b8f95e16f08062e38864bae6e507ac20b1ba78be01b737e",
+    "referenceHtmlSha256": "a82ecec4f37617d9730b1aeaf427c446c1e0f1acaa3ea9ffa37372f0126108ff",
+    "lockfileSha256": "3ff87dd74abcf7f74902ec329fd3a05961f106177214f6e1bb2eeb1bc142952a"
+  },
+  "at": "2026-12-03T15:09:52.597Z",
+  "id": "G09",
+  "status": "PASS",
+  "facts": "evidence/rc15/acceptance/facts/G09.json",
+  "factsSha256": "2c87b0c1eb49aff7cb19d18b2b504384d9e5deeb4d212800945b50d99b2ce91d",
+  "observationHashes": {
+    "g09-node-1": "1a5035a5af8cfa88ea5fb0984ae0d070b78170e05f22fb5fda3caba1af79a1c5",
+    "g09-node-2": "db34eaa4ba24cb57c87b9b4361da4f6b0d5f4c9f12ec59288c38055f8a18ae38",
+    "g09-browser-1": "3194037f759a5f2e5cbb80fb667ef257acfe18369246e526543391800553aa47",
+    "g09-browser-2": "e0d810d57a42b956774f52706c41fe54599da74ac4feb0ceb747eeda43ae67fc"
+  }
+}

@@ -1,0 +1,39 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> paperforma@3.0.0-rc.17 test
+> vitest run && node --test tests/scripts/result-gates.test.mjs tests/scripts/static-server.test.mjs tests/e2e/pdf-oracle.test.mjs
+
+
+ RUN  v5.1.0 /workspace/scratch/c9c17ce3a180/contract-work/canonical-checkout/studio-source
+
+
+ Test Files  96 passed (96)
+      Tests  715 passed (715)
+   Start at  22:00:37
+   Duration  81.13s (environment 41%, tests 40%, import 15%, transform 3%)
+
+    Isolate  96 workers spawned · ~783ms startup each (spawn + environment, per file)
+             at least ~36.79s faster with isolate: false — reuses workers across files instead of one per file
+
+✔ PF-R4-06 sign removal never passes as the same quantity (1.300513ms)
+✔ PF-R4-06 raw fallback cannot pass reversed blocks or reuse the same occurrence (0.258348ms)
+✔ PF-R4-06 unsupported glyph omission requires an explicit caller decision (0.256685ms)
+✔ PF-R4-06 prosa and cells around math/images are included in the oracle (106.300183ms)
+✔ the printable memory fixture keeps the full mixed layout and the negative control retains both private glyphs (0.774934ms)
+✔ deployment rejects old/missing versions and page errors even when all formulas render (1.19149ms)
+✔ performance runner fails after pagination, PDF, or console errors (0.24646ms)
+✔ cross-browser success requires every supported engine and matching document digests (0.480572ms)
+✔ local Pages simulator rejects malformed paths and sibling-directory traversal, then remains usable (54.817281ms)
+✔ deployment preflight rejects stale sources, alternate output bytes and QA builds of the same version (146.645624ms)
+✔ release identity invalidates changed toolchain pins and Git checkout settings (3.151773ms)
+✔ Pages requires promotion checks on main and rejects a mismatched production setting (9.328902ms)
+✔ a named preview rehearsal executes the full production verifier without changing the production branch (0.234563ms)
+✔ external collector rejects unrelated source, provider URL, deployment ID and public notes without an observation (821.42782ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1294.856623

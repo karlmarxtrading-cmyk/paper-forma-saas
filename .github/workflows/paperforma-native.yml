@@ -1,0 +1,39 @@
+name: PaperForma native homepage
+on:
+  workflow_dispatch:
+  push:
+    branches: [implementation/rc15-20261202]
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, mbstring, intl, dom, zip, fileinfo, curl, openssl
+          coverage: none
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - run: composer install --prefer-dist --no-interaction
+      - run: npm ci --include=dev --no-fund
+      - run: npm run build
+      - run: python -m pip install selenium==4.38.0
+      - if: runner.os == 'macOS'
+        run: sudo safaridriver --enable
+      - run: python tools/test_native_home.py native-results
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: native-${{ matrix.os }}
+          path: native-results

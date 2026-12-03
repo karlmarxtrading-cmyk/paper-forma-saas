@@ -1,0 +1,13 @@
+{
+  "scan": "gitleaks dir --redact=100",
+  "sourceFindings": 1,
+  "review": [
+    {
+      "file": "studio-source/fixtures/local14/rc13-indexeddb.json",
+      "line": 54,
+      "rule": "generic-api-key",
+      "field": "_saveToken",
+      "classification": "legacy synthetic IndexedDB revision fingerprint. Used in storage migration/concurrent-edit tests; provides no server authentication, API or account access."
+    }
+  ]
+}

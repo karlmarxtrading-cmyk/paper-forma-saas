@@ -1,0 +1,199 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> paperforma@3.0.0-rc.17 build
+> node scripts/build.mjs
+
+{"total":439,"runtime":256,"unknownLicense":0}
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 2441 modules transformed.
+rendering chunks...
+[plugin vite:reporter] 
+(!) /workspace/scratch/c9c17ce3a180/contract-work/canonical-checkout/studio-source/src/core/tex-renderer.ts is dynamically imported by /workspace/scratch/c9c17ce3a180/contract-work/canonical-checkout/studio-source/src/core/render.ts, /workspace/scratch/c9c17ce3a180/contract-work/canonical-checkout/studio-source/src/render/final-integrity.ts but also statically imported by /workspace/scratch/c9c17ce3a180/contract-work/canonical-checkout/studio-source/src/core/integrity.ts, /workspace/scratch/c9c17ce3a180/contract-work/canonical-checkout/studio-source/src/core/math.ts, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /workspace/scratch/c9c17ce3a180/contract-work/canonical-checkout/studio-source/node_modules/diff/libesm/index.js is dynamically imported by /workspace/scratch/c9c17ce3a180/contract-work/canonical-checkout/studio-source/src/ui/review-diff.ts but also statically imported by /workspace/scratch/c9c17ce3a180/contract-work/canonical-checkout/studio-source/src/core/wrapper.ts, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/src/render/mermaid-frame.html                                     0.64 kB │ gzip:   0.35 kB
+dist/assets/jetbrains-mono-cyrillic-ext-400-normal-C_uLvvQ5.woff2      1.16 kB
+dist/print.html                                                        1.19 kB │ gzip:   0.67 kB
+dist/assets/KaTeX_Size3-Regular-gV2CO0n9.woff2                         3.62 kB
+dist/assets/jetbrains-mono-vietnamese-400-normal-ByoDsISC.woff2        3.92 kB
+dist/assets/jetbrains-mono-greek-400-normal-C190GLew.woff2             4.23 kB
+dist/assets/KaTeX_Size4-Regular-Dl5lxZxV.woff2                         4.93 kB
+dist/assets/inter-vietnamese-400-normal-DMkecbls.woff2                 4.97 kB
+dist/assets/inter-vietnamese-600-normal-Cc8MFFhd.woff2                 5.10 kB
+dist/assets/inter-vietnamese-700-normal-DlLaEgI2.woff2                 5.10 kB
+dist/assets/inter-vietnamese-400-italic-Ceaj4WUo.woff2                 5.13 kB
+dist/assets/KaTeX_Size2-Regular-Dy4dx90m.woff2                         5.21 kB
+dist/assets/inter-greek-ext-400-normal-DGGRlc-M.woff2                  5.26 kB
+dist/assets/inter-vietnamese-700-italic-BbJv01XC.woff2                 5.31 kB
+dist/assets/jetbrains-mono-cyrillic-400-normal-BEIGL1Tu.woff2          5.33 kB
+dist/assets/inter-vietnamese-600-italic-BuG6-S9s.woff2                 5.38 kB
+dist/assets/inter-greek-ext-600-normal-DRtmH8MT.woff2                  5.43 kB
+dist/assets/inter-greek-ext-700-normal-qfdV9bQt.woff2                  5.44 kB
+dist/assets/KaTeX_Size1-Regular-mCD8mA8B.woff2                         5.47 kB
+dist/assets/inter-greek-ext-400-italic-DgljI1UR.woff2                  5.53 kB
+dist/assets/inter-greek-ext-700-italic-5m0CTrl1.woff2                  5.74 kB
+dist/assets/inter-greek-ext-600-italic-BxS-O1qG.woff2                  5.76 kB
+dist/assets/source-serif-4-vietnamese-400-normal-DFDfvBrN.woff2        6.30 kB
+dist/assets/source-serif-4-vietnamese-400-italic-B7_QYl3c.woff2        6.36 kB
+dist/assets/source-serif-4-vietnamese-600-normal-B33FcZBi.woff2        6.37 kB
+dist/assets/source-serif-4-vietnamese-700-normal-CAL-i-xy.woff2        6.41 kB
+dist/assets/source-serif-4-vietnamese-700-italic-CVnjuq9C.woff2        6.52 kB
+dist/assets/source-serif-4-vietnamese-600-italic-CH0yWcxH.woff2        6.54 kB
+dist/assets/KaTeX_Caligraphic-Regular-Di6jR-x-.woff2                   6.91 kB
+dist/assets/KaTeX_Caligraphic-Bold-Dq_IR9rO.woff2                      6.91 kB
+dist/assets/source-serif-4-cyrillic-ext-400-normal-CWV284fw.woff2      7.15 kB
+dist/assets/source-serif-4-cyrillic-ext-400-italic-zoDFlEzN.woff2      7.28 kB
+dist/assets/source-serif-4-cyrillic-ext-600-normal-D_E8FDgP.woff2      7.29 kB
+dist/assets/jetbrains-mono-latin-ext-400-normal-Bc8Ftmh3.woff2         7.34 kB
+dist/assets/source-serif-4-cyrillic-ext-700-normal-B9R79AaY.woff2      7.45 kB
+dist/assets/source-serif-4-cyrillic-ext-700-italic-BdFI3uD2.woff2      7.53 kB
+dist/assets/source-serif-4-cyrillic-ext-600-italic-Cezqx4eN.woff2      7.57 kB
+dist/assets/inter-cyrillic-400-normal-obahsSVq.woff2                   7.71 kB
+dist/assets/inter-greek-400-normal-B4URO6DV.woff2                      7.78 kB
+dist/assets/inter-cyrillic-700-normal-CjBOestx.woff2                   7.90 kB
+dist/assets/inter-greek-700-normal-C3JjAnD8.woff2                      7.92 kB
+dist/assets/source-serif-4-greek-400-normal-Cw5-AHNN.woff2             7.92 kB
+dist/assets/inter-greek-600-normal-plRanbMR.woff2                      7.94 kB
+dist/assets/inter-cyrillic-600-normal-CWCymEST.woff2                   7.97 kB
+dist/assets/source-serif-4-greek-600-normal-DdRkKr-1.woff2             8.13 kB
+dist/assets/inter-cyrillic-400-italic-CIUtULAL.woff2                   8.22 kB
+dist/assets/source-serif-4-greek-400-italic-C7D4Dq0H.woff2             8.24 kB
+dist/assets/source-serif-4-greek-700-normal-BzuEQSqJ.woff2             8.41 kB
+dist/assets/inter-cyrillic-700-italic-Ppu1tTPz.woff2                   8.43 kB
+dist/assets/inter-greek-400-italic-SVIaMW7s.woff2                      8.44 kB
+dist/assets/source-serif-4-greek-600-italic-BCtDz1WS.woff2             8.47 kB
+dist/assets/inter-cyrillic-600-italic-BMNGqOVE.woff2                   8.48 kB
+dist/assets/source-serif-4-greek-700-italic-DbF55r_P.woff2             8.51 kB
+dist/assets/inter-greek-600-italic-MPI_Frmw.woff2                      8.62 kB
+dist/assets/inter-greek-700-italic-D5vwbaZX.woff2                      8.64 kB
+dist/assets/KaTeX_Script-Regular-D3wIWfF6.woff2                        9.64 kB
+dist/assets/inter-cyrillic-ext-400-normal-BQZuk6qB.woff2              10.23 kB
+dist/assets/KaTeX_SansSerif-Regular-DDBCnlJ7.woff2                    10.34 kB
+dist/assets/inter-cyrillic-ext-600-normal-Dfes3d0z.woff2              10.48 kB
+dist/assets/inter-cyrillic-ext-700-normal-BjwYoWNd.woff2              10.50 kB
+dist/assets/inter-cyrillic-ext-400-italic-CsfrDhJx.woff2              10.80 kB
+dist/assets/inter-cyrillic-ext-600-italic-La-to8Sa.woff2              11.10 kB
+dist/assets/inter-cyrillic-ext-700-italic-GPRkb3xU.woff2              11.11 kB
+dist/assets/KaTeX_Fraktur-Regular-CTYiF6lA.woff2                      11.32 kB
+dist/assets/KaTeX_Fraktur-Bold-CL6g_b3V.woff2                         11.35 kB
+dist/assets/KaTeX_SansSerif-Italic-C3H0VqGB.woff2                     12.03 kB
+dist/assets/KaTeX_SansSerif-Bold-D1sUS0GD.woff2                       12.22 kB
+dist/assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2                   13.57 kB
+dist/assets/source-serif-4-cyrillic-400-italic-BLN19cOa.woff2         13.75 kB
+dist/assets/source-serif-4-cyrillic-400-normal-C44pakCn.woff2         14.17 kB
+dist/assets/source-serif-4-cyrillic-600-italic-Bbpc5VXY.woff2         14.31 kB
+dist/assets/source-serif-4-cyrillic-700-italic-C5vSpb1a.woff2         14.35 kB
+dist/assets/source-serif-4-cyrillic-600-normal-BDP5YDHD.woff2         14.78 kB
+dist/assets/source-serif-4-cyrillic-700-normal-BmBwwUw2.woff2         14.86 kB
+dist/assets/KaTeX_Math-BoldItalic-CZnvNsCZ.woff2                      16.40 kB
+dist/assets/KaTeX_Math-Italic-t53AETM-.woff2                          16.44 kB
+dist/assets/KaTeX_Main-BoldItalic-DxDJ3AOS.woff2                      16.78 kB
+dist/assets/KaTeX_Main-Italic-NWA7e6Wa.woff2                          16.99 kB
+dist/assets/source-serif-4-latin-ext-400-normal-B5LksYz5.woff2        17.84 kB
+dist/assets/source-serif-4-latin-ext-600-normal-pa-C5Dkf.woff2        18.33 kB
+dist/assets/source-serif-4-latin-ext-400-italic-Cj8BerOQ.woff2        18.45 kB
+dist/assets/source-serif-4-latin-ext-700-normal-D0Q30MFM.woff2        18.47 kB
+dist/assets/source-serif-4-latin-ext-600-italic-BjDfKlFY.woff2        19.06 kB
+dist/assets/source-serif-4-latin-ext-700-italic-BD-KcGtX.woff2        19.16 kB
+dist/assets/source-serif-4-latin-400-normal-DJ5YJwmz.woff2            20.09 kB
+dist/assets/source-serif-4-latin-400-italic-0j97Jm6B.woff2            20.09 kB
+dist/assets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2            21.17 kB
+dist/assets/source-serif-4-latin-700-italic-JqVfbRzb.woff2            21.48 kB
+dist/assets/source-serif-4-latin-600-normal-DouSKlru.woff2            21.53 kB
+dist/assets/source-serif-4-latin-600-italic-BYz3Th4E.woff2            21.59 kB
+dist/assets/source-serif-4-latin-700-normal-CGGdTIBe.woff2            21.72 kB
+dist/assets/inter-latin-400-normal-C38fXH4l.woff2                     23.66 kB
+dist/assets/inter-latin-700-normal-Yt3aPRUw.woff2                     24.36 kB
+dist/assets/inter-latin-600-normal-LgqL8muc.woff2                     24.45 kB
+dist/assets/inter-latin-400-italic-D1l0FflY.woff2                     25.04 kB
+dist/assets/KaTeX_Main-Bold-Cx986IdX.woff2                            25.32 kB
+dist/assets/inter-latin-600-italic-BJYrns_i.woff2                     25.81 kB
+dist/assets/inter-latin-700-italic-BsEzapPQ.woff2                     25.87 kB
+dist/assets/KaTeX_Main-Regular-B22Nviop.woff2                         26.27 kB
+dist/assets/KaTeX_AMS-Regular-BQhdFMY1.woff2                          28.08 kB
+dist/index.html                                                       33.25 kB │ gzip:   6.82 kB
+dist/assets/inter-latin-ext-400-normal-C1nco2VV.woff2                 35.00 kB
+dist/assets/inter-latin-ext-700-normal-Ca8adRJv.woff2                 36.24 kB
+dist/assets/inter-latin-ext-600-normal-D2bJ5OIk.woff2                 36.26 kB
+dist/assets/inter-latin-ext-400-italic-CGFCRmTM.woff2                 37.59 kB
+dist/assets/inter-latin-ext-600-italic-4pxPPAsx.woff2                 38.97 kB
+dist/assets/inter-latin-ext-700-italic-DtYkv-XI.woff2                 39.07 kB
+dist/assets/tex-renderer-CeC1_JK9.js                                 262.29 kB
+dist/assets/noto-emoji-emoji-400-normal-D-RYmxYa.woff2               476.39 kB
+dist/assets/engine.worker-DiEyksMR.js                                677.99 kB
+dist/assets/main-BBDaw1L1.css                                         27.64 kB │ gzip:   6.90 kB
+dist/assets/chunk-2Q5K7J3B-BH6yRhHE.js                                 0.20 kB │ gzip:   0.16 kB
+dist/assets/chunk-JWPE2WC7-CBDbrKCD.js                                 0.23 kB │ gzip:   0.17 kB
+dist/assets/chunk-XXDRQBXY-Brco3a2z.js                                 0.23 kB │ gzip:   0.21 kB
+dist/assets/_commonjsHelpers-Cpj98o6Y.js                               0.24 kB │ gzip:   0.18 kB
+dist/assets/chunk-5VM5RSS4-CKVOowdL.js                                 0.37 kB │ gzip:   0.27 kB
+dist/assets/chunk-TU62E6Q5-B6Kj_B07.js                                 0.51 kB │ gzip:   0.36 kB
+dist/assets/swimlanesDiagram-OMPLPG4O-DWKf41NW.js                      0.59 kB │ gzip:   0.40 kB
+dist/assets/infoDiagram-KBXO4MBG-mF0_RzDZ.js                           0.66 kB │ gzip:   0.45 kB
+dist/assets/sizeCapture-INFHLROL-0DSKjM1o.js                           1.02 kB │ gzip:   0.58 kB
+dist/assets/diagram-DVI_V896.js                                        1.28 kB │ gzip:   0.74 kB
+dist/assets/railroadDiagram-MRQ6NCDL-HuVKq6X5.js                       1.69 kB │ gzip:   0.80 kB
+dist/assets/chunk-HFQBQIA3-Cu7ScaCu.js                                 1.88 kB │ gzip:   0.83 kB
+dist/assets/abnfDiagram-S7VZAUFO-BQ_VnJqf.js                           1.89 kB │ gzip:   0.94 kB
+dist/assets/pegDiagram-FD4XPPHP-CKb1VM1h.js                            2.04 kB │ gzip:   0.97 kB
+dist/assets/ebnfDiagram-UZSYDL2S-CRqNAc7z.js                           2.09 kB │ gzip:   0.92 kB
+dist/assets/paginate-error-DU5pTOeq.js                                 2.30 kB │ gzip:   1.08 kB
+dist/assets/diagram-DNEMPZML-BNl7gO-Q.js                               4.36 kB │ gzip:   1.93 kB
+dist/assets/pieDiagram-J4AKIIQI-h547UZM0.js                            5.17 kB │ gzip:   2.21 kB
+dist/assets/bpmnIcons-APHXDYXF-ByGoYv9M.js                             5.21 kB │ gzip:   1.16 kB
+dist/assets/chunk-KS47KZWR-CTWRcRb5.js                                 5.60 kB │ gzip:   2.59 kB
+dist/assets/diagram-L3MUGCDN-BOJbhCnS.js                               6.16 kB │ gzip:   2.67 kB
+dist/assets/diagram-XPFHEONP-BEsCnef1.js                               8.30 kB │ gzip:   3.72 kB
+dist/assets/cynefinDiagram-L36ESFBY-DqPUg4Lm.js                       10.18 kB │ gzip:   3.68 kB
+dist/assets/chunk-KQLB2F66-BGC-wUJi.js                                10.45 kB │ gzip:   4.34 kB
+dist/assets/diagram-MHCOC4E2-BELiHXxn.js                              11.07 kB │ gzip:   4.33 kB
+dist/assets/templates-H3U9GWcP.js                                     12.88 kB │ gzip:   5.53 kB
+dist/assets/chunk-OY52VR5R-m7Z5hKiy.js                                15.73 kB │ gzip:   4.40 kB
+dist/assets/font-assets-BcL3SExd.js                                   15.87 kB │ gzip:   2.69 kB
+dist/assets/diagram-LA4NIPWU-C6P2qVge.js                              16.38 kB │ gzip:   5.86 kB
+dist/assets/ishikawaDiagram-M35NCXHK-DoVXaF0-.js                      17.55 kB │ gzip:   6.70 kB
+dist/assets/kanban-definition-BZKZHSQY-Cvuc-5uM.js                    20.38 kB │ gzip:   7.26 kB
+dist/assets/mindmap-definition-I2QAS2VK-DUcKFB6u.js                   22.84 kB │ gzip:   7.65 kB
+dist/assets/journeyDiagram-OPLOXDXO-Q6eRFRKL.js                       23.62 kB │ gzip:   8.38 kB
+dist/assets/graph-D8UmR1vK.js                                         23.89 kB │ gzip:   8.30 kB
+dist/assets/katex.min-DDtwLco6.js                                     24.83 kB │ gzip:   3.65 kB
+dist/assets/wardleyDiagram-S7YFUSEH-9htO4hkw.js                       25.58 kB │ gzip:   6.84 kB
+dist/assets/gitGraphDiagram-STJD7YCW-CK7cef-F.js                      29.50 kB │ gzip:   8.75 kB
+dist/assets/erDiagram-EYBAPDEH-BPhBU4fT.js                            30.76 kB │ gzip:  10.60 kB
+dist/assets/timeline-definition-SEUHKTQE-j6_z5Z4o.js                  30.94 kB │ gzip:  10.22 kB
+dist/assets/requirementDiagram-Y7LWUY3S-C04v8vMJ.js                   31.12 kB │ gzip:   9.82 kB
+dist/assets/quadrantDiagram-XTYBLID2-CBC_vlVR.js                      34.03 kB │ gzip:   9.99 kB
+dist/assets/sankeyDiagram-WGJFYUXA-CQlYrEz1.js                        40.00 kB │ gzip:  15.15 kB
+dist/assets/d3-scale-4DPf7zan.js                                      41.33 kB │ gzip:  15.14 kB
+dist/assets/stateDiagram-v2-FJ4FJNEA-CG_h-uY2.js                      41.84 kB │ gzip:  14.03 kB
+dist/assets/vennDiagram-NNMJR3RB-2WbSMAjT.js                          42.07 kB │ gzip:  15.76 kB
+dist/assets/blockDiagram-APKKGZFW-BBtTDkty.js                         42.76 kB │ gzip:  14.10 kB
+dist/assets/xychartDiagram-GGNKY7IX-EYIe00jq.js                       43.58 kB │ gzip:  12.15 kB
+dist/assets/dagre-SPEB5RXH-BFuSCJ8n.js                                46.20 kB │ gzip:  16.52 kB
+dist/assets/classDiagram-v2-L25IHNXF-CoZYONBm.js                      49.95 kB │ gzip:  16.08 kB
+dist/assets/print-8imNai52.js                                         52.86 kB │ gzip:  18.60 kB
+dist/assets/ganttDiagram-23REXITY-pbIDyi4J.js                         53.24 kB │ gzip:  18.34 kB
+dist/assets/diagram-policy-CIMI_QI-.js                                53.27 kB │ gzip:  21.20 kB
+dist/assets/flowDiagram-MALGAFMO-piQo7AFf.js                          65.05 kB │ gzip:  20.99 kB
+dist/assets/c4Diagram-KJ2TOQU5-B-OggDFV.js                            65.89 kB │ gzip:  18.93 kB
+dist/assets/diagram-3B7GL73J-DZzy6QMA.js                              81.19 kB │ gzip:  25.19 kB
+dist/assets/cose-bilkent-JH36ORCC-B4YMLASO.js                         81.78 kB │ gzip:  22.53 kB
+dist/assets/sequenceDiagram-5NDRBG5M-B2bqtqpj.js                     119.00 kB │ gzip:  32.03 kB
+dist/assets/swimlanes-UMQ2AFYF-DteGeXVA.js                           123.36 kB │ gzip:  45.43 kB
+dist/assets/architectureDiagram-YGSQEFNW-DxkvHz2Z.js                 151.91 kB │ gzip:  43.18 kB
+dist/assets/usecaseDiagram-AFA6YXN4-eTWeQuQa.js                      189.97 kB │ gzip:  50.74 kB
+dist/assets/katex-C-g2SbSj.js                                        262.06 kB │ gzip:  77.95 kB
+dist/assets/cytoscape.esm-BHa1VTXv.js                                450.32 kB │ gzip: 144.03 kB
+dist/assets/src-DAW3wOpX.js                                          512.42 kB │ gzip: 103.40 kB
+dist/assets/joined-print-BOLsKdfd.js                                 575.36 kB │ gzip: 429.05 kB
+dist/assets/mermaid.core-DQVgqfmj.js                                 639.68 kB │ gzip: 152.66 kB
+dist/assets/cynefin-EF2NZ3EQ-CQnuWvYz.js                             653.74 kB │ gzip: 136.53 kB
+dist/assets/main-C79CjYof.js                                       1,097.83 kB │ gzip: 352.69 kB
+dist/assets/elk-XV6XMXQE-D35-39A_.js                               1,513.08 kB │ gzip: 463.63 kB
+✓ built in 36.56s
+Verifikasi statis lulus: {"dir":"dist","profile":"production","files":189,"bytes":10928782,"maxFileBytes":1513075}
+Build production OK · candidate 39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5 · dist 470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7

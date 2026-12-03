@@ -1,0 +1,217 @@
+{
+  "oracle": "scripts/large-observations.mjs#verifyResponsiveness",
+  "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+  "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+  "fixtureHash": "7ae082466becd7b1776b354a2abf28d0a7947108613f8f1a2fc813e3df3454b6",
+  "cases": {
+    "default": {
+      "status": "PASS",
+      "rows": [
+        {
+          "phase": "startup-ready",
+          "passFunctional": true,
+          "cancelToIdleMs": 5.299999998882413,
+          "maximumEventLoopGapMs": 67.69999999925494,
+          "initialProgressMs": 454.90000000037253,
+          "peakProgressGapMs": 0,
+          "retainedHeapDeltaBytes": 958868
+        },
+        {
+          "phase": "fonts",
+          "passFunctional": true,
+          "cancelToIdleMs": 2.199999999254942,
+          "maximumEventLoopGapMs": 29.699999999254942,
+          "initialProgressMs": 20.90000000037253,
+          "peakProgressGapMs": 6.599999999627471,
+          "retainedHeapDeltaBytes": 18996
+        },
+        {
+          "phase": "images",
+          "passFunctional": true,
+          "cancelToIdleMs": 2.599999999627471,
+          "maximumEventLoopGapMs": 57.59999999962747,
+          "initialProgressMs": 20.90000000037253,
+          "peakProgressGapMs": 23.59999999962747,
+          "retainedHeapDeltaBytes": 23512
+        },
+        {
+          "phase": "paginate",
+          "passFunctional": true,
+          "cancelToIdleMs": 13.400000000372529,
+          "maximumEventLoopGapMs": 67.10000000149012,
+          "initialProgressMs": 24.59999999962747,
+          "peakProgressGapMs": 60.90000000037253,
+          "retainedHeapDeltaBytes": 22352
+        },
+        {
+          "phase": "heading-check",
+          "passFunctional": true,
+          "cancelToIdleMs": 15.599999999627471,
+          "maximumEventLoopGapMs": 203.5,
+          "initialProgressMs": 20.600000001490116,
+          "peakProgressGapMs": 366.09999999962747,
+          "retainedHeapDeltaBytes": 43160
+        },
+        {
+          "phase": "diagnostics",
+          "passFunctional": true,
+          "cancelToIdleMs": 16.5,
+          "maximumEventLoopGapMs": 128,
+          "initialProgressMs": 19,
+          "peakProgressGapMs": 369.7000000011176,
+          "retainedHeapDeltaBytes": 11476
+        },
+        {
+          "phase": "flatten",
+          "passFunctional": true,
+          "cancelToIdleMs": 20.300000000745058,
+          "maximumEventLoopGapMs": 195.09999999962747,
+          "initialProgressMs": 19.199999999254942,
+          "peakProgressGapMs": 365.80000000074506,
+          "retainedHeapDeltaBytes": 19164
+        },
+        {
+          "phase": "inventory",
+          "passFunctional": true,
+          "cancelToIdleMs": 18.200000001117587,
+          "maximumEventLoopGapMs": 101.30000000074506,
+          "initialProgressMs": 17.5,
+          "peakProgressGapMs": 367.5,
+          "retainedHeapDeltaBytes": 13720
+        },
+        {
+          "phase": "inventory-reopen",
+          "passFunctional": true,
+          "cancelToIdleMs": 25.59999999962747,
+          "maximumEventLoopGapMs": 130,
+          "initialProgressMs": 18.40000000037253,
+          "peakProgressGapMs": 368.90000000037253,
+          "retainedHeapDeltaBytes": 35456
+        },
+        {
+          "phase": "geometry",
+          "passFunctional": true,
+          "cancelToIdleMs": 24.90000000037253,
+          "maximumEventLoopGapMs": 146.5,
+          "initialProgressMs": 18,
+          "peakProgressGapMs": 411.80000000074506,
+          "retainedHeapDeltaBytes": 15856
+        },
+        {
+          "phase": "verified-pages",
+          "passFunctional": true,
+          "cancelToIdleMs": 13.099999999627471,
+          "maximumEventLoopGapMs": 297.59999999962747,
+          "initialProgressMs": 18.40000000037253,
+          "peakProgressGapMs": 530.0999999996275,
+          "retainedHeapDeltaBytes": 4764
+        }
+      ]
+    },
+    "large": {
+      "status": "PASS",
+      "rows": [
+        {
+          "phase": "startup-ready",
+          "passFunctional": true,
+          "cancelToIdleMs": 3.900000000372529,
+          "maximumEventLoopGapMs": 136.09999999962747,
+          "initialProgressMs": 1235.0999999996275,
+          "peakProgressGapMs": 0,
+          "retainedHeapDeltaBytes": 2785696
+        },
+        {
+          "phase": "fonts",
+          "passFunctional": true,
+          "cancelToIdleMs": 3,
+          "maximumEventLoopGapMs": 38.59999999962747,
+          "initialProgressMs": 22.699999999254942,
+          "peakProgressGapMs": 12.900000000372529,
+          "retainedHeapDeltaBytes": 19856
+        },
+        {
+          "phase": "images",
+          "passFunctional": true,
+          "cancelToIdleMs": 2.5,
+          "maximumEventLoopGapMs": 76.40000000037253,
+          "initialProgressMs": 21,
+          "peakProgressGapMs": 41,
+          "retainedHeapDeltaBytes": 23488
+        },
+        {
+          "phase": "paginate",
+          "passFunctional": true,
+          "cancelToIdleMs": 2.599999999627471,
+          "maximumEventLoopGapMs": 68.30000000074506,
+          "initialProgressMs": 18.200000001117587,
+          "peakProgressGapMs": 65.80000000074506,
+          "retainedHeapDeltaBytes": 22136
+        },
+        {
+          "phase": "heading-check",
+          "passFunctional": true,
+          "cancelToIdleMs": 46.30000000074506,
+          "maximumEventLoopGapMs": 870.9000000003725,
+          "initialProgressMs": 20.09999999962747,
+          "peakProgressGapMs": 644.3999999985099,
+          "retainedHeapDeltaBytes": 45684
+        },
+        {
+          "phase": "diagnostics",
+          "passFunctional": true,
+          "cancelToIdleMs": 60.30000000074506,
+          "maximumEventLoopGapMs": 662.6999999992549,
+          "initialProgressMs": 18.199999999254942,
+          "peakProgressGapMs": 1010.8000000007451,
+          "retainedHeapDeltaBytes": 12520
+        },
+        {
+          "phase": "flatten",
+          "passFunctional": true,
+          "cancelToIdleMs": 47.70000000111759,
+          "maximumEventLoopGapMs": 533.5999999996275,
+          "initialProgressMs": 35.59999999962747,
+          "peakProgressGapMs": 573.2999999988824,
+          "retainedHeapDeltaBytes": 20108
+        },
+        {
+          "phase": "inventory",
+          "passFunctional": true,
+          "cancelToIdleMs": 37,
+          "maximumEventLoopGapMs": 370.09999999962747,
+          "initialProgressMs": 17.200000001117587,
+          "peakProgressGapMs": 616.9000000003725,
+          "retainedHeapDeltaBytes": 18176
+        },
+        {
+          "phase": "inventory-reopen",
+          "passFunctional": true,
+          "cancelToIdleMs": 92.09999999962747,
+          "maximumEventLoopGapMs": 320.59999999962747,
+          "initialProgressMs": 18.09999999962747,
+          "peakProgressGapMs": 480,
+          "retainedHeapDeltaBytes": 33588
+        },
+        {
+          "phase": "geometry",
+          "passFunctional": true,
+          "cancelToIdleMs": 87.19999999925494,
+          "maximumEventLoopGapMs": 371,
+          "initialProgressMs": 18.299999998882413,
+          "peakProgressGapMs": 670.7000000011176,
+          "retainedHeapDeltaBytes": 18660
+        },
+        {
+          "phase": "verified-pages",
+          "passFunctional": true,
+          "cancelToIdleMs": 42.40000000037253,
+          "maximumEventLoopGapMs": 535.3999999985099,
+          "initialProgressMs": 26.700000001117587,
+          "peakProgressGapMs": 686.6999999992549,
+          "retainedHeapDeltaBytes": 4936
+        }
+      ]
+    }
+  },
+  "status": "PASS"
+}

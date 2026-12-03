@@ -1,0 +1,217 @@
+{
+  "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+  "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+  "runId": "40cf38da-d085-4df6-adde-f74b7e401906",
+  "scope": "qualification",
+  "status": "RUNNING",
+  "origin": "http://127.0.0.1:4934",
+  "started": "2026-12-03T14:34:50.686Z",
+  "releaseId": "87fa7e536bd8edac0750b84377e255a44ba849b50a9ad61af74eb327282bea91",
+  "checks": {
+    "primaryWorkerFailed": true,
+    "fallbackVisible": true,
+    "progressObserved": true,
+    "eventLoopMeasured": true,
+    "responsiveWithinTestedScope": true,
+    "sourceExact": true,
+    "cancelObserved": true,
+    "cancelPreservedSource": true
+  },
+  "errors": [],
+  "tested": {
+    "sections": 28,
+    "characters": 135548,
+    "bytes": 135568,
+    "sourceSha256": "41985de16b631ac42d0485a5403086a3988ce74fbc24e5a4923ef9c432694f27",
+    "engine": {
+      "path": "/studio/assets/engine.worker-DiEyksMR.js",
+      "bytes": 677993,
+      "sha256": "01b9e8cea81ac0145c4b8520342dab4277d53258ba7fd41ece1282b6438b279b"
+    },
+    "maximumEventLoopGapMs": 1000,
+    "maximumCancelMs": 2000,
+    "scope": "Local primary module Worker load failure. Only the measured fixture and binary are covered."
+  },
+  "diagnostic": false,
+  "milestones": [
+    {
+      "phase": "production studio open",
+      "elapsedMs": 162
+    },
+    {
+      "phase": "fallback preview and supersession",
+      "elapsedMs": 693
+    },
+    {
+      "phase": "latest source revision preview complete",
+      "elapsedMs": 1895
+    },
+    {
+      "phase": "explicit print cancellation",
+      "elapsedMs": 1963
+    },
+    {
+      "phase": "recovered local exports",
+      "elapsedMs": 2315
+    },
+    {
+      "phase": "physical PDF after real cancellation",
+      "elapsedMs": 2819
+    },
+    {
+      "phase": "independent full physical readback",
+      "elapsedMs": 6612
+    }
+  ],
+  "browser": "HeadlessChrome/158.0.8127.0",
+  "mode": {
+    "visible": true,
+    "text": "Analysis runs on the main thread (Worker unavailable: worker-load-failed: worker error). Results are the same; large documents feel slower."
+  },
+  "preview": {
+    "gapsMs": [
+      40.79999999888241,
+      9.300000000745058,
+      26.199999999254942,
+      51,
+      30.09999999962747,
+      26.100000001490116,
+      26.199999999254942,
+      39.59999999962747,
+      43.09999999962747,
+      7.800000000745058,
+      26.300000000745058,
+      35.899999998509884,
+      29.200000001117587,
+      27.699999999254942,
+      5.800000000745058,
+      45.19999999925494,
+      4.800000000745058,
+      25.09999999962747,
+      25,
+      24.90000000037253,
+      30,
+      21.799999998882413,
+      23.300000000745058,
+      103.90000000037253,
+      45.40000000037253,
+      36.19999999925494,
+      14.5,
+      34.80000000074506,
+      26.5,
+      18.899999998509884,
+      22.5,
+      26.700000001117587,
+      32.79999999888241,
+      12.800000000745058,
+      25,
+      25,
+      27.199999999254942,
+      29.40000000037253,
+      18.5,
+      71.70000000111759,
+      2.5
+    ],
+    "longGaps": [
+      {
+        "fromMs": 625.1999999992549,
+        "toMs": 729.0999999996275,
+        "gapMs": 103.90000000037253,
+        "before": "Processing revision 3 — step 2/4: parsing & building…",
+        "after": "Processing revision 3 — step 2/4: parsing & building…"
+      }
+    ],
+    "progress": [
+      {
+        "t": 13.5,
+        "text": "Processing revision 2…"
+      },
+      {
+        "t": 47,
+        "text": "Processing revision 2 — step 1/4: checking characters…"
+      },
+      {
+        "t": 66.69999999925494,
+        "text": "Processing revision 3…"
+      },
+      {
+        "t": 563.3999999985099,
+        "text": "Processing revision 3 — step 1/4: checking characters…"
+      },
+      {
+        "t": 573.3999999985099,
+        "text": "Processing revision 3 — step 2/4: parsing & building…"
+      },
+      {
+        "t": 849.5999999996275,
+        "text": "Processing revision 3 — step 3/4: building the integrity model…"
+      },
+      {
+        "t": 995.5999999996275,
+        "text": "Processing revision 3 — step 4/4: checking image references…"
+      },
+      {
+        "t": 1021.1999999992549,
+        "text": "Processing revision 3 — step 5/5: sanitizing & previewing…"
+      },
+      {
+        "t": 1188.199999999255,
+        "text": "Revision 3 · 16372 words"
+      }
+    ],
+    "revisionEdit": {
+      "requested": 47,
+      "currentTag": "textarea",
+      "nativeSelection": {
+        "start": 135524,
+        "end": 135551,
+        "selectedCharacters": 27,
+        "tag": "textarea"
+      },
+      "applied": 58.19999999925494,
+      "trustedInput": true,
+      "replacedMarker": true
+    },
+    "frames": [
+      {
+        "time": 1186.199999999255,
+        "stale": false,
+        "current": true
+      }
+    ],
+    "elapsedMs": 1199.5,
+    "maxGapMs": 103.90000000037253
+  },
+  "mixedPreview": {
+    "text": true,
+    "tex": [
+      "x^2+y^2=z^2"
+    ],
+    "typeset": 1
+  },
+  "cancel": {
+    "actualMs": 38.40000000037253,
+    "kind": "visible publish Cancel during real print job",
+    "sourceUnmodified": true,
+    "within2000Ms": true
+  },
+  "mixedReopenedHTML": {
+    "text": true,
+    "tex": [
+      "x^2+y^2=z^2"
+    ],
+    "typeset": 1
+  },
+  "html": {
+    "sha256": "b1652fe7b50642c5f6c87dc91ec74fe4466d8cfebac5344b78bfc923465aebf7",
+    "bytes": 1093607
+  },
+  "pdf": {
+    "sha256": "071cd945a4171e41de7b65d9066312b5aa6c6b031742d7769cf4c09e8d28c235",
+    "bytes": 431815,
+    "pages": 48,
+    "physicalPages": 48,
+    "flattenedSha256": "3d1b612e53ad4dcc9319b17a31b043a7857f0603029c6f84b65fe7729ca1e10d",
+    "textSha256": "ef240ba6567d7af75c42e7c2b39e1bb832e7b4d5de614c715d8799b7bc675adb"
+  }
+}

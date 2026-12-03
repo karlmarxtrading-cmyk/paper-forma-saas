@@ -1,0 +1,34 @@
+{
+  "observations": [
+    "g09-node-1",
+    "g09-node-2",
+    "g09-browser-1",
+    "g09-browser-2"
+  ],
+  "node": [
+    "evidence/rc15/performance/node-1.json",
+    "evidence/rc15/performance/node-2.json"
+  ],
+  "browser": [
+    "evidence/rc15/performance/recovery-cohort-1.json",
+    "evidence/rc15/performance/recovery-cohort-2.json"
+  ],
+  "checks": {
+    "outputOracle": {
+      "pass": true,
+      "evidence": "evidence/rc15/performance/recovery-cohort-1.json"
+    },
+    "frozenProtocol": {
+      "pass": true,
+      "evidence": "evidence/rc15/performance/node-1.json"
+    },
+    "browserCohorts": {
+      "pass": true,
+      "evidence": "evidence/rc15/performance/recovery-cohort-2.json"
+    },
+    "nodeCohorts": {
+      "pass": true,
+      "evidence": "evidence/rc15/performance/node-2.json"
+    }
+  }
+}

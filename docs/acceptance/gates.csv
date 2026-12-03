@@ -1,0 +1,15 @@
+gate_id,title,accountable_role,finding_ids,dependencies,historical_candidate_status,mandatory_cases,final_initial_status
+Q-01,Identitas & frozen core,Release engineer,F-003,none,PASS,5,NOT_RUN_FINAL
+Q-02,"Build, supply chain, CI",Build engineer,F-001;F-002;F-004;F-029,Q-01,BLOCKED,9,NOT_RUN_FINAL
+Q-03,Identity & authentication,Security engineer,F-009;F-026;F-029,Q-02,NOT_RUN,10,NOT_RUN_FINAL
+Q-04,Orders & admin authorization,Backend/security,F-005;F-016;F-030,Q-02;Q-03,NOT_RUN,8,NOT_RUN_FINAL
+Q-05,Settlement & entitlement,Backend/finance QA,F-005;F-006;F-007;F-008,Q-04,NOT_RUN,10,NOT_RUN_FINAL
+Q-06,Mail queue & account closure,Backend/SRE,F-010;F-011;F-012;F-013,Q-02;Q-03;Q-05,NOT_RUN,10,NOT_RUN_FINAL
+Q-07,Real HTTPS handoff,Integration/security,F-014;F-015;F-016,Q-03;Q-05,NOT_RUN,7,NOT_RUN_FINAL
+Q-08,"Privacy, asset and HTTP security",Security reviewer,F-014;F-019;F-026;F-027,Q-07,NOT_RUN,8,NOT_RUN_FINAL
+Q-09,"Offline, SW migration, data safety",Studio engineer,F-017;F-018;F-019,Q-07;Q-08;owner POL-01,PARTIAL_LEGACY_FAIL,7,NOT_RUN_FINAL
+Q-10,Document fidelity and feature parity,Studio QA,F-020,Q-01;Q-07;Q-09,PARTIAL,6,NOT_RUN_FINAL
+Q-11,Performance and regression,Performance QA,F-021,Q-10;owner budget,INCONCLUSIVE,4,NOT_RUN_FINAL
+Q-12,UX/accessibility/commercial copy,UX QA,F-022,Q-02;Q-04;owner pricing,NOT_RUN,4,NOT_RUN_FINAL
+Q-13,Infrastructure and recoverability,SRE,F-012;F-023;F-024;F-028,Q-02;Q-06;Q-07;Q-08,NOT_RUN,10,NOT_RUN_FINAL
+Q-14,Owner acceptance & release integrity,Owner + independent reviewer,F-008;F-013;F-017;F-019;F-025;F-028;F-030,Q-01..Q-13,BLOCKED,5,NOT_RUN_FINAL

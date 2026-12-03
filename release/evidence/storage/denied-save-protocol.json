@@ -1,0 +1,8 @@
+{
+  "script": "denied-save.mjs",
+  "originalSha256": "450c00a75fc0153eeb59d4c0a9ee8d859f6dc57bf0ac273ac70845f26f8332fe",
+  "appliedReplacements": {
+    "resolve('../evidence/storage-denial')": "resolve('/workspace/scratch/c9c17ce3a180/contract-work/log/final-storage2/storage-denial')"
+  },
+  "checksUnmodified": true
+}

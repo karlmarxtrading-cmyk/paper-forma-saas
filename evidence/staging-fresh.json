@@ -1,0 +1,1 @@
+{"scope": "loopback static fixture, no Laravel", "legacy_session_absent": null, "legacy_navigation": null, "fixture_restored_cookie": true, "installed_release": "2bc5c662afef7a1b42d314dec624fc4a0a8eaa4ac5b3e9f86717a432784d972d", "exchange_navigation": 204, "post_fetch": 403, "post_query": 403, "repair": true, "restart_offline_without_cookie": 200}

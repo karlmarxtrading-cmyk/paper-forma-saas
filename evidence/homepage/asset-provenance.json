@@ -1,0 +1,335 @@
+{
+  "date": "2026-12-02",
+  "purpose": "Reviewable PaperForma homepage assets; not proof of completed SaaS deployment.",
+  "reference_site_assets_reused": false,
+  "notion_brand_assets_reused": false,
+  "synthetic_fixture_only": true,
+  "physical_pdf_generated_this_audit": false,
+  "assets": [
+    {
+      "path": "demo-book.html",
+      "bytes": 350045,
+      "sha256": "f12557db63be62670192d009ee2deb734bc1aaaddc1dc6b1f0ed8b835df6411b",
+      "kind": "actual_export_download",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "synthetic_fixture": "demo-fungsi-linear.md",
+      "proof": "../../D_BUKTI/new_media_validation.json"
+    },
+    {
+      "path": "demo-export.html",
+      "bytes": 296173,
+      "sha256": "1c3a5294b7134b684724e0273aef898f7ecc28e4f215010cc17321674396b975",
+      "kind": "actual_export_download",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "synthetic_fixture": "demo-fungsi-linear.md",
+      "proof": "../../D_BUKTI/new_media_validation.json"
+    },
+    {
+      "path": "demo-formats.en.vtt",
+      "bytes": 454,
+      "sha256": "65c199e1afc3eff3f094807a5f7f45de79820018c24cb84594f522d6bc4f10c1",
+      "kind": "original_bilingual_tutorial_subtitle",
+      "language": "en",
+      "audio_transcript": false,
+      "purpose": "Explanatory captions for a silent montage; no invented spoken audio."
+    },
+    {
+      "path": "demo-formats.id.vtt",
+      "bytes": 459,
+      "sha256": "1c9f6035281729c318e093bb97d8784f5a01fc2181ca03a354f96e203256b6d2",
+      "kind": "original_bilingual_tutorial_subtitle",
+      "language": "id",
+      "audio_transcript": false,
+      "purpose": "Explanatory captions for a silent montage; no invented spoken audio."
+    },
+    {
+      "path": "demo-formats.mp4",
+      "bytes": 355479,
+      "sha256": "f4260f83f269134bcf30d45be962922c87bc7baa7edfe823308ae2272ce52b5f",
+      "kind": "silent_montage_of_real_screenshots",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "real_time_recording": false,
+      "performance_evidence": false,
+      "generation": "ffmpeg H.264 1280x720, 24 fps, yuv420p, no audio, faststart; source frames retained unchanged as separate assets.",
+      "proof": "../../D_BUKTI/new_media_validation.json"
+    },
+    {
+      "path": "demo-fungsi-linear.md",
+      "bytes": 1211,
+      "sha256": "bfe2aed1e2f9b8d6d842712a72e7065b162e35eaac8107fad561897fd70c8dbf",
+      "kind": "original_synthetic_fixture",
+      "author": "Created for this audit",
+      "customer_document": false
+    },
+    {
+      "path": "demo-fungsi-linear.pfproj",
+      "bytes": 4357,
+      "sha256": "a6f3cf310b6ccee56ff7452f53b4cc6dff60e2bc8ad27ddc3a05665e6dbcd99a",
+      "kind": "actual_export_download",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "synthetic_fixture": "demo-fungsi-linear.md",
+      "proof": "../../D_BUKTI/new_media_validation.json"
+    },
+    {
+      "path": "demo-named-book.pfproj",
+      "bytes": 4595,
+      "sha256": "9eee4ebd1c0dfd61ea51cb6e873b3d89902c78bae5bddf476447c24a0006507a",
+      "kind": "actual_export_download",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "synthetic_fixture": "demo-fungsi-linear.md",
+      "proof": "../../D_BUKTI/new_media_validation.json"
+    },
+    {
+      "path": "demo-poster.jpg",
+      "bytes": 125068,
+      "sha256": "d95ec5061bec1470227e79c5f81e13b3fac9c70a70d3c6eceb5453fdafac2ae2",
+      "kind": "byte_identical_copy_of_screenshot",
+      "source_file": "export-success.jpg",
+      "source_sha256": "d95ec5061bec1470227e79c5f81e13b3fac9c70a70d3c6eceb5453fdafac2ae2"
+    },
+    {
+      "path": "demo-print.en.vtt",
+      "bytes": 448,
+      "sha256": "776210bf705a2e5f76c057e2cb3e81d1ea3f07d482728c97f70def81f4000e3a",
+      "kind": "original_bilingual_tutorial_subtitle",
+      "language": "en",
+      "audio_transcript": false,
+      "purpose": "Explanatory captions for a silent montage; no invented spoken audio."
+    },
+    {
+      "path": "demo-print.id.vtt",
+      "bytes": 439,
+      "sha256": "02bb5f5bc2bccd87f76ea533e2214c4234b060ee7f315ec920884225c5be01bc",
+      "kind": "original_bilingual_tutorial_subtitle",
+      "language": "id",
+      "audio_transcript": false,
+      "purpose": "Explanatory captions for a silent montage; no invented spoken audio."
+    },
+    {
+      "path": "demo-print.mp4",
+      "bytes": 303998,
+      "sha256": "d39a4feb06f77f5638dbd2236dfa27b6a0431664671f97a8b765de8f97a32239",
+      "kind": "silent_montage_of_real_screenshots",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "real_time_recording": false,
+      "performance_evidence": false,
+      "generation": "ffmpeg H.264 1280x720, 24 fps, yuv420p, no audio, faststart; source frames retained unchanged as separate assets.",
+      "proof": "../../D_BUKTI/new_media_validation.json"
+    },
+    {
+      "path": "demo-workflow.en.vtt",
+      "bytes": 746,
+      "sha256": "76caf8749a6d963382846f19c7f9fd493eacf562030a7c5fea2424da8ff4c03d",
+      "kind": "original_bilingual_tutorial_subtitle",
+      "language": "en",
+      "audio_transcript": false,
+      "purpose": "Explanatory captions for a silent montage; no invented spoken audio."
+    },
+    {
+      "path": "demo-workflow.id.vtt",
+      "bytes": 738,
+      "sha256": "fd54e5f47f91428407832ebb5b8ce5d7b9e60070be1dd72c975211ed10e9a17b",
+      "kind": "original_bilingual_tutorial_subtitle",
+      "language": "id",
+      "audio_transcript": false,
+      "purpose": "Explanatory captions for a silent montage; no invented spoken audio."
+    },
+    {
+      "path": "demo-workflow.mp4",
+      "bytes": 703963,
+      "sha256": "60cf7dabb1048c05432aecd319a5286d881ecc62e5fc215506b5a686d9fac234",
+      "kind": "silent_montage_of_real_screenshots",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "real_time_recording": false,
+      "performance_evidence": false,
+      "generation": "ffmpeg H.264 1280x720, 24 fps, yuv420p, no audio, faststart; source frames retained unchanged as separate assets.",
+      "proof": "../../D_BUKTI/new_media_validation.json"
+    },
+    {
+      "path": "editor-workspace.jpg",
+      "bytes": 163721,
+      "sha256": "b42fa788d9a25212f35232e2fc60d0d2cf92d50764e4d7fdc88e54618129e9a8",
+      "kind": "unaltered_browser_screenshot",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "description": "Synthetic Markdown in editor with document preview.",
+      "capture_date": "2026-12-02",
+      "contains_customer_data": false,
+      "original_bytes_preserved": true,
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "path": "export-options.jpg",
+      "bytes": 110116,
+      "sha256": "cd89f86e2b9b75fd5589615653617675973ade665c0aa86858064c9f37437bc0",
+      "kind": "unaltered_browser_screenshot",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "description": "Official export choices for synthetic document.",
+      "capture_date": "2026-12-02",
+      "contains_customer_data": false,
+      "original_bytes_preserved": true,
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "path": "export-success.jpg",
+      "bytes": 125068,
+      "sha256": "d95ec5061bec1470227e79c5f81e13b3fac9c70a70d3c6eceb5453fdafac2ae2",
+      "kind": "unaltered_browser_screenshot",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "description": "Successful standalone HTML export checks.",
+      "capture_date": "2026-12-02",
+      "contains_customer_data": false,
+      "original_bytes_preserved": true,
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "path": "fonts/FONT_NOTICES.txt",
+      "bytes": 22771,
+      "sha256": "1c55c6b981da5e86caea2db70c59fadca79173522108c30601a4a119f84cf547",
+      "kind": "font_or_license_copied_from_supplied_source",
+      "provenance": "See FONT_NOTICES.txt and original package inventory; font bytes not modified."
+    },
+    {
+      "path": "fonts/inter-bold.woff2",
+      "bytes": 24356,
+      "sha256": "6f56409fd3d64bb85f7d070bce20749db2d66b6d63cec586cc22d1c761be2491",
+      "kind": "font_or_license_copied_from_supplied_source",
+      "provenance": "See FONT_NOTICES.txt and original package inventory; font bytes not modified."
+    },
+    {
+      "path": "fonts/inter-regular.woff2",
+      "bytes": 23664,
+      "sha256": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
+      "kind": "font_or_license_copied_from_supplied_source",
+      "provenance": "See FONT_NOTICES.txt and original package inventory; font bytes not modified."
+    },
+    {
+      "path": "fonts/inter-semibold.woff2",
+      "bytes": 24452,
+      "sha256": "f9a06e79cd3a2a20951c0f0e28f66dd0e6d3fda73911d640a2125c8fcb78f21a",
+      "kind": "font_or_license_copied_from_supplied_source",
+      "provenance": "See FONT_NOTICES.txt and original package inventory; font bytes not modified."
+    },
+    {
+      "path": "format-book.jpg",
+      "bytes": 143461,
+      "sha256": "4b65c17c9c7455b864f57c9ce1c61b36c0a462b318e0ae01a3f82416eb00965b",
+      "kind": "unaltered_browser_screenshot",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "description": "EDT-01 A5 book presentation of the same source.",
+      "capture_date": "2026-12-02",
+      "contains_customer_data": false,
+      "original_bytes_preserved": true,
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "path": "format-report.jpg",
+      "bytes": 155641,
+      "sha256": "273613a2cd0c494da191ac064ebd57afb753472a1124365dd61f6e26c5a4856c",
+      "kind": "unaltered_browser_screenshot",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "description": "BUS-01 report presentation of the same source.",
+      "capture_date": "2026-12-02",
+      "contains_customer_data": false,
+      "original_bytes_preserved": true,
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "path": "formats-poster.jpg",
+      "bytes": 143461,
+      "sha256": "4b65c17c9c7455b864f57c9ce1c61b36c0a462b318e0ae01a3f82416eb00965b",
+      "kind": "byte_identical_copy_of_screenshot",
+      "source_file": "format-book.jpg",
+      "source_sha256": "4b65c17c9c7455b864f57c9ce1c61b36c0a462b318e0ae01a3f82416eb00965b"
+    },
+    {
+      "path": "pages-preview.jpg",
+      "bytes": 156461,
+      "sha256": "e753f8bd707da5ede18f4772e3295a990b401f75024585ec1c4352958f05bcf3",
+      "kind": "unaltered_browser_screenshot",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "description": "EDU-01 pagination preview, two-page example.",
+      "capture_date": "2026-12-02",
+      "contains_customer_data": false,
+      "original_bytes_preserved": true,
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "path": "print-poster.jpg",
+      "bytes": 122993,
+      "sha256": "1f5970370d6fb1d7beed05c2977d708a3df5849bc007165c5cb186eb45dfb4a3",
+      "kind": "byte_identical_copy_of_screenshot",
+      "source_file": "print-ready.jpg",
+      "source_sha256": "1f5970370d6fb1d7beed05c2977d708a3df5849bc007165c5cb186eb45dfb4a3"
+    },
+    {
+      "path": "print-ready.jpg",
+      "bytes": 122993,
+      "sha256": "1f5970370d6fb1d7beed05c2977d708a3df5849bc007165c5cb186eb45dfb4a3",
+      "kind": "unaltered_browser_screenshot",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "description": "Successful print preparation; not physical PDF bytes.",
+      "capture_date": "2026-12-02",
+      "contains_customer_data": false,
+      "original_bytes_preserved": true,
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "path": "project-reopened.jpg",
+      "bytes": 155693,
+      "sha256": "e3cd49fddcc1c7b333227e4427b43162dc4177faa0fe531e4500c0929fa6013f",
+      "kind": "unaltered_browser_screenshot",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "description": "Actual .pfproj reopen with source preserved.",
+      "capture_date": "2026-12-02",
+      "contains_customer_data": false,
+      "original_bytes_preserved": true,
+      "width": 1363,
+      "height": 936
+    },
+    {
+      "path": "result-document.jpg",
+      "bytes": 58108,
+      "sha256": "e02712eb4e22d573fbb86c537217cbdc593cc49fb28f58ec0dc48332622988e6",
+      "kind": "unaltered_browser_screenshot",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "description": "Crop captured directly from document-preview rectangle.",
+      "capture_date": "2026-12-02",
+      "contains_customer_data": false,
+      "original_bytes_preserved": true,
+      "width": 626,
+      "height": 779
+    },
+    {
+      "path": "source-markdown.jpg",
+      "bytes": 44458,
+      "sha256": "4eb093be68cc61eab90bff3320aab3b7c6a4159fd7817b48f630146df35b75c9",
+      "kind": "unaltered_browser_screenshot",
+      "source_url": "https://ai-convert-to-pdf.pages.dev/",
+      "description": "Crop captured directly from source-editor rectangle.",
+      "capture_date": "2026-12-02",
+      "contains_customer_data": false,
+      "original_bytes_preserved": true,
+      "width": 408,
+      "height": 779
+    },
+    {
+      "path": "paperforma-html-examples.zip",
+      "bytes": 391362,
+      "sha256": "e761b6024710f5ff4e8bce4c1244feb7f185bd8643561719272d7392253e6f8f",
+      "kind": "lossless_download_archive",
+      "members": {
+        "demo-export.html": "1c3a5294b7134b684724e0273aef898f7ecc28e4f215010cc17321674396b975",
+        "demo-book.html": "f12557db63be62670192d009ee2deb734bc1aaaddc1dc6b1f0ed8b835df6411b"
+      },
+      "purpose": "Original HTML exports for offline use. The inline preview responses on the staging edge include an additional script."
+    }
+  ],
+  "source_manifest_sha256": "bbf33b218010b47054b1cd9a8716aa854a4e516b33c57b8432fab8d946180c20"
+}

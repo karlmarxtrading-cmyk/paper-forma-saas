@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "runId": "a85c7b32-bd97-45f5-8d27-2e9e2619fe94",
+  "at": "2026-12-03T13:58:35.072Z",
+  "identity": {
+    "candidateSha256": "e60648ca8a4fdc5b939b5c444b41774203a46147aab99e22ecab5f115cc5d6b9",
+    "distTreeSha256": "2eec46e6388ef0ab42954e0abdcfbb453cba961101c93a709aed91916e70e9ef",
+    "version": "3.0.0-rc.17",
+    "browserDriverSha256": "ab5f5a9ea1d8bfb40da6267aaf7bd9d6ef00343f14e544822b0c2fa38a20fa01",
+    "browserProcedureSha256": "8bab7df86397ea5287c8a589603aa51da1c196f78ce1c1cce4a4db30f5161c7f",
+    "fixtureSha256": "c9752e18e0543e3cc18380bf6c08e1b3707974bd2b3649a5c22913cf5230370f",
+    "trigSourceSha256": "1f4b9345ef5a092c40e66290821f110cee2656a093a889c0f51800bdd54bb16f",
+    "attachedHarnessSha256": "57b57f32b91d92a5ab6f00b03d285d952c2f100f09b2e8e830a32103aadb056d",
+    "benchmarkHarnessSha256": "fdc37cd1c22caa41cc37ff04cfabf87248908452519412657ca0208039642852",
+    "oracleSha256": "5fc50ac50f7514df26b99583cf709521e8df67917c6ef1dc7f52336e11783c4d",
+    "harnessSha256": "bea2c5be2929596b5cd4e135ee35cd73bfd860a763e33745b724b55a671517e6",
+    "settingsSha256": "abbe39f8b456fc9d2b8f95e16f08062e38864bae6e507ac20b1ba78be01b737e",
+    "referenceHtmlSha256": "a82ecec4f37617d9730b1aeaf427c446c1e0f1acaa3ea9ffa37372f0126108ff",
+    "lockfileSha256": "3ff87dd74abcf7f74902ec329fd3a05961f106177214f6e1bb2eeb1bc142952a"
+  },
+  "environment": {
+    "platform": "linux",
+    "osRelease": "6.18.64",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logicalCpuCount": 9,
+    "node": "v24.22.3",
+    "nodeExecutableSha256": "acbe4b8d9153b841ed0697cbfc4f93e767386620edb745ab9358306c0a6f31aa"
+  }
+}

@@ -1,0 +1,203 @@
+name: RC17 native Studio qualification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24.22.3'}
+      - name: Rebuild the Studio and capture its official print preparation
+        working-directory: studio-source
+        run: |
+          set -euo pipefail
+          npm ci --include=dev --no-audit --no-fund
+          npm run build
+          git diff --exit-code -- dist dist.build-manifest.json package-lock.json
+          node scripts/fingerprint.mjs > "$RUNNER_TEMP/fingerprints.json"
+          node -e "const b=require('./dist.build-manifest.json'),f=require(process.env.RUNNER_TEMP+'/fingerprints.json'); if(!Object.entries(f).every(([k,v])=>b[k]===v)) throw Error('Source or dist differs from build identity')"
+          # The reviewed HTTP catalog also binds the build when generated dist is untracked in git.
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          import {fileList} from './scripts/fingerprint.mjs';
+          const manifest=JSON.parse(readFileSync('http-manifest.json'));
+          const expected=fileList('dist').filter(p=>p!=='_headers');
+          if(expected.length!==Object.keys(manifest.files).length)throw Error('Unexpected released file count');
+          for(const name of expected){
+            const actual=createHash('sha256').update(readFileSync('dist/'+name)).digest('hex');
+            if(manifest.files[name]?.sha256!==actual)throw Error('Catalog differs from rebuilt '+name);
+          }
+          JS
+          mkdir -p ../native-input
+          cp -r dist ../native-input/studio
+          cp dist.build-manifest.json ../native-input/
+          cp "$RUNNER_TEMP/fingerprints.json" ../native-input/
+          git rev-parse HEAD > ../native-input/commit.txt
+          printf '%s\n\n' '# IGbegin' 'Sensitive boundary data stays local.' '`EDIT_PHASE_DONE`' '`IG_END_CONTENT`' > "$RUNNER_TEMP/native-sample.md"
+          sed "s|origin+'/#/workspace'|origin+'/studio/#/workspace'|" docs/verification-tools/capture-studio-print.mjs > docs/verification-tools/ci-capture-official-print.mjs
+          node docs/verification-tools/ci-capture-official-print.mjs "$RUNNER_TEMP/native-sample.md" ../native-input/official ../native-input/receipt
+          cp ../native-input/official/verified-layout.private.html ../native-input/verified-print.html
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with: {name: rc17-native-input, path: native-input/, if-no-files-found: error}
+
+  linux:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [browser-pdf, firefox-zoom, mobile-chromium]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24.22.3'}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with: {name: rc17-native-input, path: native-input}
+      - name: Compare exact release input bytes and pin observation identity
+        run: |
+          set -euo pipefail
+          test "$(cat native-input/commit.txt)" = "$GITHUB_SHA"
+          if [ -d studio-source/dist ]; then
+            diff --brief --recursive native-input/studio studio-source/dist
+          else
+            cp -r native-input/studio studio-source/dist
+          fi
+          if [ -f studio-source/dist.build-manifest.json ]; then
+            cmp native-input/dist.build-manifest.json studio-source/dist.build-manifest.json
+          else
+            cp native-input/dist.build-manifest.json studio-source/
+          fi
+          mkdir -p observed
+          cp native-input/dist.build-manifest.json native-input/commit.txt observed/
+          echo "PF_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+      - name: Install released Firefox
+        if: matrix.part != 'mobile-chromium'
+        run: |
+          curl --fail --location --retry 3 'https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64&lang=en-US' -o "$RUNNER_TEMP/firefox.tar.xz"
+          tar xf "$RUNNER_TEMP/firefox.tar.xz" -C "$RUNNER_TEMP"
+          echo "PF_FIREFOX=$RUNNER_TEMP/firefox/firefox" >> "$GITHUB_ENV"
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        if: matrix.part == 'firefox-zoom'
+        with:
+          php-version: '8.4.28'
+          extensions: pdo_mysql, pdo_sqlite, mbstring, intl, bcmath, dom, curl, pcntl, zip
+          tools: composer:2.11.3
+          coverage: none
+      - name: Qualify GUI zoom, reflow, focus and typing at 400 percent
+        if: matrix.part == 'firefox-zoom'
+        env: {MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1'}
+        run: |
+          composer install --prefer-dist --no-interaction
+          npm ci --include=dev --no-fund --no-audit
+          npm run build
+          php tools/catalog-public-studio.php
+          python -m pip install selenium
+          python tools/qualification/native-rc17/firefox-zoom.py
+      - name: Install Studio test dependencies
+        if: matrix.part != 'firefox-zoom'
+        working-directory: studio-source
+        run: npm ci --include=dev --no-fund --no-audit
+      - name: Read back browser PDF fixtures using the original validators
+        if: matrix.part == 'browser-pdf'
+        working-directory: studio-source
+        run: |
+          set -euo pipefail
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y qpdf poppler-utils
+          python -m pip install pypdf pymupdf
+          npm run build:qa
+          node scripts/acceptance.mjs start
+          export PF_RUN_ID="$(jq -r .runId evidence/rc15/acceptance/start.json)"
+          npm run test:pdf 2>&1 | tee ../observed/pdf.log
+      - name: Verify mobile view, offline project bytes and cold reopening
+        if: matrix.part == 'mobile-chromium'
+        run: node tools/qualification/native-rc17/mobile-chromium.mjs
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rc17-${{ matrix.part }}
+          path: |
+            observed/
+            studio-source/evidence/pdf/
+            studio-source/evidence/pdf-verification.json
+            studio-source/evidence/rc15/acceptance/start.json
+          if-no-files-found: warn
+
+  platform:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-2025, part: windows-print}
+          - {os: macos-15, part: ios-storage}
+          - {os: macos-15, part: ios-touch}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with: {name: rc17-native-input, path: native-input}
+      - name: Run actual Windows print dialogs and read their PDF files
+        if: matrix.part == 'windows-print'
+        run: |
+          if ((Get-Content native-input/commit.txt) -ne $env:GITHUB_SHA) { throw "Input commit mismatch" }
+          python -m pip install selenium pywinauto pywin32 pypdf pymupdf pillow
+          python tools/qualification/native-rc17/windows.py
+      - name: Exercise Safari on Apple iOS simulator
+        if: runner.os == 'macOS'
+        env:
+          CASE: ${{ matrix.part }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(cat native-input/commit.txt)" = "$GITHUB_SHA"
+          mkdir -p observed
+          cp native-input/dist.build-manifest.json native-input/commit.txt observed/
+          python3 -m http.server 4872 --bind 127.0.0.1 --directory native-input > observed/served.log 2>&1 &
+          a=$!
+          python3 -m http.server 4873 --bind 127.0.0.1 --directory native-input > observed/served-second.log 2>&1 &
+          b=$!
+          trap 'kill "$a" "$b" 2>/dev/null || true' EXIT
+          python3 - <<'PY'
+          import time,urllib.request
+          for port in [4872,4873]:
+              for i in range(50):
+                  try:
+                      with urllib.request.urlopen(f'http://127.0.0.1:{port}/studio/',timeout=2) as r: assert r.status==200
+                      break
+                  except OSError: time.sleep(.25)
+              else: raise RuntimeError('Local static server failed to start')
+          PY
+          if [ "$CASE" = ios-touch ]; then
+            bash tools/qualification/native-rc17/touch.sh
+          else
+            sudo safaridriver --enable
+            python3 -m venv "$RUNNER_TEMP/ios-witness"
+            source "$RUNNER_TEMP/ios-witness/bin/activate"
+            python -m pip install selenium
+            python tools/qualification/native-rc17/safari-storage.py
+          fi
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: rc17-${{ matrix.part }}
+          path: |
+            observed/*.json
+            observed/*.txt
+            observed/windows/
+            observed/ios-storage/
+            observed/ios-touch/*.xml
+            observed/ios-touch/*.yaml
+            observed/ios-touch/**/*.png
+          if-no-files-found: warn

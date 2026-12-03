@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "driver": "sqlite",
+  "subjects": 4,
+  "roles": [
+    [
+      "user",
+      "active",
+      0
+    ],
+    [
+      "admin",
+      "active",
+      0
+    ],
+    [
+      "owner",
+      "active",
+      0
+    ],
+    [
+      "user",
+      "suspended",
+      0
+    ]
+  ],
+  "legacyColumnsSHA256": "5b97cbc0e49c83b21d161dc02ca67091ba74b1cb6c50f82a69f18c1e4e1b7862",
+  "afterUpgradeSHA256": "5b97cbc0e49c83b21d161dc02ca67091ba74b1cb6c50f82a69f18c1e4e1b7862",
+  "restoredSeparateDBSHA256": "5b97cbc0e49c83b21d161dc02ca67091ba74b1cb6c50f82a69f18c1e4e1b7862",
+  "foreignKeyErrors": 0
+}

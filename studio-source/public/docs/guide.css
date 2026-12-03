@@ -1,0 +1,5 @@
+:root {color-scheme: light dark; font-family: system-ui,sans-serif;}
+body {max-width: 65ch; margin: 0 auto; padding: 1rem; font-size: 1.25rem; line-height: 1.6; overflow-wrap: anywhere;}
+h1,h2 {line-height: 1.2;} h2 {margin-block-start: 1.6em;}
+a {color: LinkText;} a:focus-visible {outline: 3px solid currentColor; outline-offset: 2px;}
+@media (max-width: 48rem) {body {font-size: 1.125rem;}}

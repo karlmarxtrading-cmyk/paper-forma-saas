@@ -1,0 +1,47 @@
+{
+  "candidate": {
+    "app": "paperforma",
+    "version": "3.0.0-rc.17",
+    "profile": "production",
+    "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+    "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+    "node": "v24.22.3",
+    "engines": {
+      "node": "24.22.3",
+      "npm": ">=11.6.0 <12"
+    }
+  },
+  "method": "Native selectedBrowser.fullZoom; trusted WebDriver ElementClick and ElementSendKeys; separate scroll and computed geometry.",
+  "status": "PASS",
+  "measurements": [
+    {
+      "width": 1280,
+      "height": 920,
+      "scroll": 1280,
+      "centerHitIsSource": false,
+      "centerHit": "HEADER",
+      "requested": 1,
+      "actual": 1
+    },
+    {
+      "width": 640,
+      "height": 460,
+      "scroll": 640,
+      "centerHitIsSource": true,
+      "centerHit": "BUTTON",
+      "requested": 2,
+      "actual": 2
+    },
+    {
+      "width": 320,
+      "height": 230,
+      "scroll": 317,
+      "centerHitIsSource": true,
+      "centerHit": "BUTTON",
+      "requested": 4,
+      "actual": 4
+    }
+  ],
+  "browser": "153.8.0",
+  "focusedAndTyped": true
+}

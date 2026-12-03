@@ -1,0 +1,8 @@
+body{font-size:1.25rem;overflow-wrap:anywhere}
+@media(max-width:768px){body{font-size:1.125rem}}
+body :is(.text-xs,.text-sm,[data-flux-label],[data-flux-description]){font-size:1rem;line-height:1.55}
+body :is(button,input:not([type=hidden]),select,textarea,[data-flux-button]){min-height:44px;min-width:44px;font-size:1.125rem}
+body :is(h1,[data-flux-heading]:is(h1)){font-size:clamp(2.25rem,5vw,3.5rem);line-height:1.12}
+
+.auth-navigation{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.25rem 1rem}
+.auth-navigation a{display:inline-flex;align-items:center;min-height:44px;font-size:1rem;text-decoration:underline;text-underline-offset:.15em}

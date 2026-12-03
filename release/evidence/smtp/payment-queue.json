@@ -1,0 +1,259 @@
+{
+  "started_utc": "2026-12-03T14:35:54.760180+00:00",
+  "result": "PASS",
+  "cases": [
+    {
+      "case": "outage_then_actual_backoff_recovery",
+      "result": "PASS",
+      "messages": 1,
+      "intent_matches_message_id": true,
+      "ledger_sha256_unchanged": "8b04a97f0b2ac6e7b99689326149236c244e07f270ed35fcaf70d88ab6372d95"
+    },
+    {
+      "case": "accepted_then_worker_killed",
+      "result": "PASS",
+      "accepted_deliveries": 2,
+      "stable_message_id": true,
+      "real_retry_after_seconds": 90,
+      "ledger_sha256_unchanged": "f815ec3fb7f36dee3ba5915766d4c57e7b08f4d0df00c081b9d683f701bffd8f",
+      "worker_exit_code": -9
+    },
+    {
+      "case": "durable_failure_and_operator_replay",
+      "result": "PASS",
+      "attempts_before_failure": 5,
+      "configured_backoffs_observed": [
+        30,
+        120,
+        300,
+        900
+      ],
+      "availability_timestamps_accelerated": true,
+      "intent_matches_message_id": true,
+      "ledger_sha256_unchanged": "b1e0a44573f658ab7886f6e8423c98b9afe8e4e6b4cb66e49e023aa9dd8a91dc",
+      "failed_jobs_after_replay": 0
+    }
+  ],
+  "scope": "Real HTTP kernel approval, real SQLite transactions and queue workers, loopback SMTP; not network payment HTTP/MySQL/Cloud/provider qualification.",
+  "approvals": [
+    {
+      "steps": [
+        {
+          "method": "GET",
+          "path": "/login",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/login",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/orders",
+          "status": 302
+        },
+        {
+          "method": "POST",
+          "path": "/orders/[fixture-id]/claim",
+          "status": 302
+        },
+        {
+          "method": "POST",
+          "path": "/logout",
+          "status": 204
+        },
+        {
+          "method": "GET",
+          "path": "/login",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/login",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/two-factor-challenge",
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/user/confirm-password",
+          "status": 201
+        },
+        {
+          "method": "POST",
+          "path": "/admin/verify",
+          "status": 302
+        },
+        {
+          "method": "POST",
+          "path": "/admin/payments/[fixture-id]",
+          "status": 302
+        },
+        {
+          "method": "POST",
+          "path": "/admin/payments/[fixture-id]",
+          "status": 302
+        }
+      ],
+      "notification_intent_id": "0fdcca71-ec83-49dc-b44d-d0a377375314",
+      "queue_payload_uuid": "1f4616d6-2aee-4987-b2ca-385449e2ae47",
+      "job_count": 1,
+      "grants": 1,
+      "approved_events": 1,
+      "replay_did_not_reenqueue": true
+    },
+    {
+      "steps": [
+        {
+          "method": "GET",
+          "path": "/login",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/login",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/orders",
+          "status": 302
+        },
+        {
+          "method": "POST",
+          "path": "/orders/[fixture-id]/claim",
+          "status": 302
+        },
+        {
+          "method": "POST",
+          "path": "/logout",
+          "status": 204
+        },
+        {
+          "method": "GET",
+          "path": "/login",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/login",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/two-factor-challenge",
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/user/confirm-password",
+          "status": 201
+        },
+        {
+          "method": "POST",
+          "path": "/admin/verify",
+          "status": 302
+        },
+        {
+          "method": "POST",
+          "path": "/admin/payments/[fixture-id]",
+          "status": 302
+        },
+        {
+          "method": "POST",
+          "path": "/admin/payments/[fixture-id]",
+          "status": 302
+        }
+      ],
+      "notification_intent_id": "c013b58e-386d-4a53-b683-68353495ac30",
+      "queue_payload_uuid": "3adec3bf-f9c5-4578-900c-35364bb22223",
+      "job_count": 1,
+      "grants": 2,
+      "approved_events": 2,
+      "replay_did_not_reenqueue": true
+    },
+    {
+      "steps": [
+        {
+          "method": "GET",
+          "path": "/login",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/login",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/orders",
+          "status": 302
+        },
+        {
+          "method": "POST",
+          "path": "/orders/[fixture-id]/claim",
+          "status": 302
+        },
+        {
+          "method": "POST",
+          "path": "/logout",
+          "status": 204
+        },
+        {
+          "method": "GET",
+          "path": "/login",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/login",
+          "status": 200
+        },
+        {
+          "method": "POST",
+          "path": "/two-factor-challenge",
+          "status": 204
+        },
+        {
+          "method": "POST",
+          "path": "/user/confirm-password",
+          "status": 201
+        },
+        {
+          "method": "POST",
+          "path": "/admin/verify",
+          "status": 302
+        },
+        {
+          "method": "POST",
+          "path": "/admin/payments/[fixture-id]",
+          "status": 302
+        },
+        {
+          "method": "POST",
+          "path": "/admin/payments/[fixture-id]",
+          "status": 302
+        }
+      ],
+      "notification_intent_id": "9b1f8246-39b8-4d5a-8ffe-17c127090efc",
+      "queue_payload_uuid": "49ae19fc-3f58-436f-8cbd-b9834dceba54",
+      "job_count": 1,
+      "grants": 3,
+      "approved_events": 3,
+      "replay_did_not_reenqueue": true
+    }
+  ],
+  "grants": 3,
+  "approval_events": 3,
+  "total_days": 1110.0,
+  "smtp_accepted_messages": 4,
+  "distinct_message_ids": 3,
+  "recipients_and_bodies_retained": false,
+  "delivery_semantics": "at-least-once; stable Message-ID is correlation, not a guarantee the receiving provider deduplicates",
+  "seconds": 143.741,
+  "ended_utc": "2026-12-03T14:38:18.500871+00:00"
+}

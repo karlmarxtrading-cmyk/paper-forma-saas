@@ -1,0 +1,348 @@
+{
+  "runId": "40cf38da-d085-4df6-adde-f74b7e401906",
+  "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+  "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+  "fallback": [
+    {
+      "sections": 6,
+      "status": "PASS",
+      "runId": "40cf38da-d085-4df6-adde-f74b7e401906",
+      "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+      "error": [],
+      "checks": {
+        "primaryWorkerFailed": true,
+        "fallbackVisible": true,
+        "progressObserved": true,
+        "eventLoopMeasured": true,
+        "responsiveWithinTestedScope": true,
+        "sourceExact": true,
+        "cancelObserved": true,
+        "cancelPreservedSource": true,
+        "recoveryOutputComplete": true,
+        "localOnly": true
+      },
+      "maxPreviewGapMs": 102.70000000111759,
+      "maxPermittedGapMs": 1000,
+      "cancelMs": 40.19999999925494,
+      "maximumCancelMs": 2000,
+      "pdfSha256": "a4b6dfa152e24b88b4db12a205442d3285306a2f1205baa495c74a669c20748c",
+      "htmlSha256": "84d1751da7e9da721763de82598e8fdd52c8b5310d1e778de69e6ecf9b719401",
+      "physicalPages": 12,
+      "independentChecks": {
+        "identityMatches": true,
+        "physicalHashMatches": true,
+        "htmlHashMatches": true,
+        "observedPagesMatch": true,
+        "physicalAndFourControls": true,
+        "unicodeAndMathChecked": true
+      }
+    },
+    {
+      "sections": 28,
+      "status": "PASS",
+      "runId": "40cf38da-d085-4df6-adde-f74b7e401906",
+      "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+      "error": [],
+      "checks": {
+        "primaryWorkerFailed": true,
+        "fallbackVisible": true,
+        "progressObserved": true,
+        "eventLoopMeasured": true,
+        "responsiveWithinTestedScope": true,
+        "sourceExact": true,
+        "cancelObserved": true,
+        "cancelPreservedSource": true,
+        "recoveryOutputComplete": true,
+        "localOnly": true
+      },
+      "maxPreviewGapMs": 103.90000000037253,
+      "maxPermittedGapMs": 1000,
+      "cancelMs": 38.40000000037253,
+      "maximumCancelMs": 2000,
+      "pdfSha256": "071cd945a4171e41de7b65d9066312b5aa6c6b031742d7769cf4c09e8d28c235",
+      "htmlSha256": "b1652fe7b50642c5f6c87dc91ec74fe4466d8cfebac5344b78bfc923465aebf7",
+      "physicalPages": 48,
+      "independentChecks": {
+        "identityMatches": true,
+        "physicalHashMatches": true,
+        "htmlHashMatches": true,
+        "observedPagesMatch": true,
+        "physicalAndFourControls": true,
+        "unicodeAndMathChecked": true
+      }
+    },
+    {
+      "sections": 30,
+      "status": "PASS",
+      "runId": "40cf38da-d085-4df6-adde-f74b7e401906",
+      "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+      "error": [],
+      "checks": {
+        "primaryWorkerFailed": true,
+        "fallbackVisible": true,
+        "progressObserved": true,
+        "eventLoopMeasured": true,
+        "responsiveWithinTestedScope": true,
+        "sourceExact": true,
+        "cancelObserved": true,
+        "cancelPreservedSource": true,
+        "recoveryOutputComplete": true,
+        "localOnly": true
+      },
+      "maxPreviewGapMs": 50.19999999925494,
+      "maxPermittedGapMs": 1000,
+      "cancelMs": 13.299999998882413,
+      "maximumCancelMs": 2000,
+      "pdfSha256": "27c792da8e2e2b694fa4eabc95d9c0d62412852efa1a4112c57525717bfb08b2",
+      "htmlSha256": "437fcd97889f56331369acfeed3a00fbe16105056065d2eb1db65c373105ea7c",
+      "physicalPages": 52,
+      "independentChecks": {
+        "identityMatches": true,
+        "physicalHashMatches": true,
+        "htmlHashMatches": true,
+        "observedPagesMatch": true,
+        "physicalAndFourControls": true,
+        "unicodeAndMathChecked": true
+      }
+    },
+    {
+      "sections": 59,
+      "status": "PASS",
+      "runId": "40cf38da-d085-4df6-adde-f74b7e401906",
+      "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+      "error": [],
+      "checks": {
+        "primaryWorkerFailed": true,
+        "fallbackVisible": true,
+        "progressObserved": true,
+        "eventLoopMeasured": true,
+        "responsiveWithinTestedScope": true,
+        "sourceExact": true,
+        "cancelObserved": true,
+        "cancelPreservedSource": true,
+        "recoveryOutputComplete": true,
+        "localOnly": true
+      },
+      "maxPreviewGapMs": 139.30000000074506,
+      "maxPermittedGapMs": 1000,
+      "cancelMs": 10.400000000372529,
+      "maximumCancelMs": 2000,
+      "pdfSha256": "51482aa4b2ccbff12a2d5b61f372092fc2fb00d8707163334f5b53f5d85a4895",
+      "htmlSha256": "972f2dcee4dac816ec49ba70b920ce411a8f3c117a0c8987c68b5011ddfca870",
+      "physicalPages": 101,
+      "independentChecks": {
+        "identityMatches": true,
+        "physicalHashMatches": true,
+        "htmlHashMatches": true,
+        "observedPagesMatch": true,
+        "physicalAndFourControls": true,
+        "unicodeAndMathChecked": true
+      }
+    },
+    {
+      "sections": 118,
+      "status": "PASS",
+      "runId": "40cf38da-d085-4df6-adde-f74b7e401906",
+      "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+      "error": [],
+      "checks": {
+        "primaryWorkerFailed": true,
+        "fallbackVisible": true,
+        "progressObserved": true,
+        "eventLoopMeasured": true,
+        "responsiveWithinTestedScope": true,
+        "sourceExact": true,
+        "cancelObserved": true,
+        "cancelPreservedSource": true,
+        "recoveryOutputComplete": true,
+        "localOnly": true
+      },
+      "maxPreviewGapMs": 276.59999999962747,
+      "maxPermittedGapMs": 1000,
+      "cancelMs": 13.300000000745058,
+      "maximumCancelMs": 2000,
+      "pdfSha256": "a099743446e2b62dfbf385d21ab7cc5b3766ccc1ac9851c1375cecc96abb2d7d",
+      "htmlSha256": "0f5dae26e1e4e81e9a7d71d41612baa4b70088cb11e10211807a0833e4f26845",
+      "physicalPages": 201,
+      "independentChecks": {
+        "identityMatches": true,
+        "physicalHashMatches": true,
+        "htmlHashMatches": true,
+        "observedPagesMatch": true,
+        "physicalAndFourControls": true,
+        "unicodeAndMathChecked": true
+      }
+    },
+    {
+      "sections": 295,
+      "status": "PASS",
+      "runId": "40cf38da-d085-4df6-adde-f74b7e401906",
+      "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+      "error": [],
+      "checks": {
+        "primaryWorkerFailed": true,
+        "fallbackVisible": true,
+        "progressObserved": true,
+        "eventLoopMeasured": true,
+        "responsiveWithinTestedScope": true,
+        "sourceExact": true,
+        "cancelObserved": true,
+        "cancelPreservedSource": true,
+        "recoveryOutputComplete": true,
+        "localOnly": true
+      },
+      "maxPreviewGapMs": 230.40000000037253,
+      "maxPermittedGapMs": 1000,
+      "cancelMs": 30.300000000745058,
+      "maximumCancelMs": 2000,
+      "pdfSha256": "019955048309a4878fc76ce8c005ff0fde0afe0bf8ff24e7c8aef701b9a47112",
+      "htmlSha256": "2008694bb097bac6d2280afe0664d588501e7cd81cae17acc6c359bac924e604",
+      "physicalPages": 501,
+      "independentChecks": {
+        "identityMatches": true,
+        "physicalHashMatches": true,
+        "htmlHashMatches": true,
+        "observedPagesMatch": true,
+        "physicalAndFourControls": true,
+        "unicodeAndMathChecked": true
+      }
+    },
+    {
+      "sections": 590,
+      "status": "PASS",
+      "runId": "40cf38da-d085-4df6-adde-f74b7e401906",
+      "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+      "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+      "error": [],
+      "checks": {
+        "primaryWorkerFailed": true,
+        "fallbackVisible": true,
+        "progressObserved": true,
+        "eventLoopMeasured": true,
+        "responsiveWithinTestedScope": true,
+        "sourceExact": true,
+        "cancelObserved": true,
+        "cancelPreservedSource": true,
+        "recoveryOutputComplete": true,
+        "localOnly": true
+      },
+      "maxPreviewGapMs": 390,
+      "maxPermittedGapMs": 1000,
+      "cancelMs": 28.40000000037253,
+      "maximumCancelMs": 2000,
+      "pdfSha256": "de268602e36a1ef00e02e9a469294d0f0887ce31084c7aacf555e04e120022b7",
+      "htmlSha256": "76ac76c854f5474c8f53062bbfca4f4f582b046959bdb3f1dc03efb68dec528e",
+      "physicalPages": 1000,
+      "independentChecks": {
+        "identityMatches": true,
+        "physicalHashMatches": true,
+        "htmlHashMatches": true,
+        "observedPagesMatch": true,
+        "physicalAndFourControls": true,
+        "unicodeAndMathChecked": true
+      }
+    }
+  ],
+  "notRerun": [
+    "G09 paired RC6 cohorts",
+    "15 formal capacity repetitions: 6/30/118 sections x 5",
+    "30 extended capacity repetitions: 6/30/59/118/295/590 x 5",
+    "dependency advisory and secret scan (outside this functional witness)"
+  ],
+  "lockfileSha256": "3ff87dd74abcf7f74902ec329fd3a05961f106177214f6e1bb2eeb1bc142952a",
+  "extendedCancel": {
+    "status": "PASS",
+    "upstreamFixtureSha256": "7ae082466becd7b1776b354a2abf28d0a7947108613f8f1a2fc813e3df3454b6",
+    "identityMatches": true,
+    "phases": [
+      {
+        "phase": "startup-ready",
+        "pass": true,
+        "elapsed": 3.900000000372529,
+        "frames": 0,
+        "error": null
+      },
+      {
+        "phase": "fonts",
+        "pass": true,
+        "elapsed": 3,
+        "frames": 0,
+        "error": null
+      },
+      {
+        "phase": "images",
+        "pass": true,
+        "elapsed": 2.5,
+        "frames": 0,
+        "error": null
+      },
+      {
+        "phase": "paginate",
+        "pass": true,
+        "elapsed": 2.599999999627471,
+        "frames": 0,
+        "error": null
+      },
+      {
+        "phase": "heading-check",
+        "pass": true,
+        "elapsed": 46.30000000074506,
+        "frames": 0,
+        "error": null
+      },
+      {
+        "phase": "diagnostics",
+        "pass": true,
+        "elapsed": 60.30000000074506,
+        "frames": 0,
+        "error": null
+      },
+      {
+        "phase": "flatten",
+        "pass": true,
+        "elapsed": 47.70000000111759,
+        "frames": 0,
+        "error": null
+      },
+      {
+        "phase": "inventory",
+        "pass": true,
+        "elapsed": 37,
+        "frames": 0,
+        "error": null
+      },
+      {
+        "phase": "inventory-reopen",
+        "pass": true,
+        "elapsed": 92.09999999962747,
+        "frames": 0,
+        "error": null
+      },
+      {
+        "phase": "geometry",
+        "pass": true,
+        "elapsed": 87.19999999925494,
+        "frames": 0,
+        "error": null
+      },
+      {
+        "phase": "verified-pages",
+        "pass": true,
+        "elapsed": 42.40000000037253,
+        "frames": 0,
+        "error": null
+      }
+    ]
+  },
+  "lifecycleAcceptance": {
+    "status": "PASS",
+    "reason": null,
+    "source": "cancel-oracle.json"
+  }
+}

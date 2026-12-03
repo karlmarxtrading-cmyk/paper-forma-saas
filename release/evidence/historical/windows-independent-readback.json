@@ -1,0 +1,115 @@
+{
+  "method": "Tesseract OCR of 180-dpi RGB raster proves only legible pictorial content; copy/search assessment uses PDF text extraction.",
+  "ocrVersion": "tesseract 5.5.0",
+  "rows": [
+    {
+      "physicalPdf": "control-save.pdf",
+      "pages": [
+        {
+          "page": 1,
+          "ocr": "Windows print control file:///D:/a/paperforma-saas/paperforma-saas/native-input/control-plain. htm!\nIGbegin\nSensitive boundary data stays local.\nEDIT_PHASE_ DONE\nIG_END_CONTENT\nlofl 12/3/2026, 11:50 AM",
+          "extractableCharacters": 201,
+          "pixelBytes": 43388
+        }
+      ],
+      "ocrMarkers": {
+        "IGbegin": true,
+        "IG_END_CONTENT": true,
+        "EDIT_PHASE_DONE": true,
+        "Sensitiveboundarydatastayslocal.": true
+      }
+    },
+    {
+      "physicalPdf": "firefox-retry.pdf",
+      "pages": [
+        {
+          "page": 1,
+          "ocr": "IGbegin",
+          "extractableCharacters": 7,
+          "pixelBytes": 19856
+        },
+        {
+          "page": 2,
+          "ocr": "IGbegin\nIGbegin\nSensitive boundary data stays local.\nEDIT_PHASE_DONE\nIG_END_CONTENT\n1",
+          "extractableCharacters": 85,
+          "pixelBytes": 31188
+        }
+      ],
+      "ocrMarkers": {
+        "IGbegin": true,
+        "IG_END_CONTENT": true,
+        "EDIT_PHASE_DONE": true,
+        "Sensitiveboundarydatastayslocal.": true
+      }
+    },
+    {
+      "physicalPdf": "firefox-save.pdf",
+      "pages": [
+        {
+          "page": 1,
+          "ocr": "IGbegin",
+          "extractableCharacters": 7,
+          "pixelBytes": 19856
+        },
+        {
+          "page": 2,
+          "ocr": "IGbegin\nIGbegin\nSensitive boundary data stays local.\nEDIT_PHASE_DONE\nIG_END_CONTENT\n1",
+          "extractableCharacters": 85,
+          "pixelBytes": 31188
+        }
+      ],
+      "ocrMarkers": {
+        "IGbegin": true,
+        "IG_END_CONTENT": true,
+        "EDIT_PHASE_DONE": true,
+        "Sensitiveboundarydatastayslocal.": true
+      }
+    },
+    {
+      "physicalPdf": "system-retry.pdf",
+      "pages": [
+        {
+          "page": 1,
+          "ocr": "IGbegin",
+          "extractableCharacters": 0,
+          "pixelBytes": 20822
+        },
+        {
+          "page": 2,
+          "ocr": "IGbegin\nIGbegin\nSensitive boundary data stays local.\nEDIT_PHASE_DONE\nIG_END_CONTENT\n1",
+          "extractableCharacters": 0,
+          "pixelBytes": 30464
+        }
+      ],
+      "ocrMarkers": {
+        "IGbegin": true,
+        "IG_END_CONTENT": true,
+        "EDIT_PHASE_DONE": true,
+        "Sensitiveboundarydatastayslocal.": true
+      }
+    },
+    {
+      "physicalPdf": "system-save.pdf",
+      "pages": [
+        {
+          "page": 1,
+          "ocr": "IGbegin",
+          "extractableCharacters": 0,
+          "pixelBytes": 20822
+        },
+        {
+          "page": 2,
+          "ocr": "IGbegin\nIGbegin\nSensitive boundary data stays local.\nEDIT_PHASE_DONE\nIG_END_CONTENT\n1",
+          "extractableCharacters": 0,
+          "pixelBytes": 30464
+        }
+      ],
+      "ocrMarkers": {
+        "IGbegin": true,
+        "IG_END_CONTENT": true,
+        "EDIT_PHASE_DONE": true,
+        "Sensitiveboundarydatastayslocal.": true
+      }
+    }
+  ]
+}

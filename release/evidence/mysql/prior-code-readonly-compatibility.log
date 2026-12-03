@@ -1,0 +1,1 @@
+{"result":"PASS_READONLY_COMPATIBILITY","scope":"Prior application boot\/account\/order read paths on current dependency graph and expanded restored schema; SELECT-only credentials; no routing\/browser\/writable rollback claim","schema_down_migrations":false,"controller_sha256":"1fd601d4cb5fd179acf6c10a1bf0faae8fa2a9992473347e4e96ff8955e0cd8a"}

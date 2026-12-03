@@ -1,0 +1,419 @@
+{
+  "observations": [
+    {
+      "file": "release/FINDINGS.csv",
+      "line": 5,
+      "rule": "generic-api-key",
+      "interpretation": "Local source Git commit recorded next to a database foreign-key description"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 3,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 5,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 6,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 7,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 13,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 32,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 40,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 42,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 54,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 63,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 83,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 86,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 282,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 285,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 343,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 362,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 378,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 379,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 380,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 383,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 397,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 410,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 424,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 425,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 426,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 429,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 431,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 448,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 454,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 463,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 464,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 466,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-before.json",
+      "line": 531,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 3,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 5,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 6,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 7,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 13,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 32,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 40,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 42,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 54,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 63,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 83,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 86,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 282,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 285,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 343,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 362,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 378,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 379,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 380,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 383,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 397,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 410,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 424,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 425,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 426,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 429,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 431,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 448,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 454,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 463,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 464,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 466,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "release/evidence/mysql/source-after.json",
+      "line": 531,
+      "rule": "generic-api-key",
+      "interpretation": "Recomputed SHA-256 of a source file named in the MySQL test inventory"
+    },
+    {
+      "file": "studio-source/fixtures/local14/rc13-indexeddb.json",
+      "line": 54,
+      "rule": "generic-api-key",
+      "interpretation": "Synthetic legacy IndexedDB revision marker, never accepted as a server credential"
+    }
+  ],
+  "total": 68,
+  "results": {
+    "Local source Git commit recorded next to a database foreign-key description": 1,
+    "Recomputed SHA-256 of a source file named in the MySQL test inventory": 66,
+    "Synthetic legacy IndexedDB revision marker, never accepted as a server credential": 1
+  },
+  "confirmedCredentials": 0
+}

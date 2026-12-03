@@ -1,0 +1,279 @@
+{
+  "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+  "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+  "runId": "40cf38da-d085-4df6-adde-f74b7e401906",
+  "scope": "qualification",
+  "status": "PASS",
+  "origin": "http://127.0.0.1:4934",
+  "started": "2026-12-03T14:35:06.267Z",
+  "releaseId": "87fa7e536bd8edac0750b84377e255a44ba849b50a9ad61af74eb327282bea91",
+  "checks": {
+    "primaryWorkerFailed": true,
+    "fallbackVisible": true,
+    "progressObserved": true,
+    "eventLoopMeasured": true,
+    "responsiveWithinTestedScope": true,
+    "sourceExact": true,
+    "cancelObserved": true,
+    "cancelPreservedSource": true,
+    "recoveryOutputComplete": true,
+    "localOnly": true
+  },
+  "errors": [],
+  "tested": {
+    "sections": 59,
+    "characters": 285433,
+    "bytes": 285453,
+    "sourceSha256": "4f997f4725c2e9eb48ac8228d6ffd1b0e945b83468bedf0f29779354fca59261",
+    "engine": {
+      "path": "/studio/assets/engine.worker-DiEyksMR.js",
+      "bytes": 677993,
+      "sha256": "01b9e8cea81ac0145c4b8520342dab4277d53258ba7fd41ece1282b6438b279b"
+    },
+    "maximumEventLoopGapMs": 1000,
+    "maximumCancelMs": 2000,
+    "scope": "Local primary module Worker load failure. Only the measured fixture and binary are covered.",
+    "actualPdfPages": 101,
+    "paragraphs": 354,
+    "tableRows": 472
+  },
+  "diagnostic": false,
+  "milestones": [
+    {
+      "phase": "production studio open",
+      "elapsedMs": 132
+    },
+    {
+      "phase": "fallback preview and supersession",
+      "elapsedMs": 621
+    },
+    {
+      "phase": "latest source revision preview complete",
+      "elapsedMs": 2473
+    },
+    {
+      "phase": "explicit print cancellation",
+      "elapsedMs": 2556
+    },
+    {
+      "phase": "recovered local exports",
+      "elapsedMs": 2995
+    },
+    {
+      "phase": "physical PDF after real cancellation",
+      "elapsedMs": 3662
+    },
+    {
+      "phase": "independent full physical readback",
+      "elapsedMs": 10621
+    }
+  ],
+  "browser": "HeadlessChrome/158.0.8127.0",
+  "mode": {
+    "visible": true,
+    "text": "Analysis runs on the main thread (Worker unavailable: worker-load-failed: worker error). Results are the same; large documents feel slower."
+  },
+  "preview": {
+    "gapsMs": [
+      80.29999999888241,
+      41.100000001490116,
+      12.799999998882413,
+      43,
+      27.40000000037253,
+      24.199999999254942,
+      26.300000000745058,
+      21.5,
+      23.59999999962747,
+      25.09999999962747,
+      139.30000000074506,
+      114.5,
+      21,
+      44,
+      6.099999999627471,
+      39.30000000074506,
+      18.09999999962747,
+      36.59999999962747,
+      7.800000000745058,
+      23.09999999962747,
+      25.199999999254942,
+      24.90000000037253,
+      25.800000000745058,
+      32.5,
+      25.09999999962747,
+      26.699999999254942,
+      41.40000000037253,
+      23.5,
+      25.59999999962747,
+      24.5,
+      24.90000000037253,
+      25.40000000037253,
+      24.59999999962747,
+      29.800000000745058,
+      20.199999999254942,
+      25.700000001117587,
+      24.399999998509884,
+      34.80000000074506,
+      21.59999999962747,
+      18.5,
+      32.09999999962747,
+      17.90000000037253,
+      25.90000000037253,
+      33.19999999925494,
+      20.40000000037253,
+      20.5,
+      32.20000000111759,
+      19.399999998509884,
+      23.40000000037253,
+      33.70000000111759,
+      18.199999999254942,
+      23.09999999962747,
+      29.5,
+      42.09999999962747,
+      3.400000000372529,
+      28.700000001117587,
+      34.899999998509884,
+      11.300000000745058,
+      25,
+      44.59999999962747,
+      28.09999999962747,
+      0.2000000011175871
+    ],
+    "longGaps": [
+      {
+        "fromMs": 325.2999999988824,
+        "toMs": 464.59999999962747,
+        "gapMs": 139.30000000074506,
+        "before": "Processing revision 3…",
+        "after": "Processing revision 3…"
+      },
+      {
+        "fromMs": 464.59999999962747,
+        "toMs": 579.0999999996275,
+        "gapMs": 114.5,
+        "before": "Processing revision 3…",
+        "after": "Processing revision 3…"
+      }
+    ],
+    "progress": [
+      {
+        "t": 32,
+        "text": "Processing revision 2…"
+      },
+      {
+        "t": 88.40000000037253,
+        "text": "Processing revision 2 — step 1/4: checking characters…"
+      },
+      {
+        "t": 118,
+        "text": "Processing revision 3…"
+      },
+      {
+        "t": 1098.7999999988824,
+        "text": "Processing revision 3 — step 1/4: checking characters…"
+      },
+      {
+        "t": 1107.9000000003725,
+        "text": "Processing revision 3 — step 2/4: parsing & building…"
+      },
+      {
+        "t": 1417.5,
+        "text": "Processing revision 3 — step 3/4: building the integrity model…"
+      },
+      {
+        "t": 1637.7999999988824,
+        "text": "Processing revision 3 — step 4/4: checking image references…"
+      },
+      {
+        "t": 1670,
+        "text": "Processing revision 3 — step 5/5: sanitizing & previewing…"
+      },
+      {
+        "t": 1840.7999999988824,
+        "text": "Revision 3 · 34476 words"
+      }
+    ],
+    "revisionEdit": {
+      "requested": 88.40000000037253,
+      "currentTag": "textarea",
+      "nativeSelection": {
+        "start": 285409,
+        "end": 285436,
+        "selectedCharacters": 27,
+        "tag": "textarea"
+      },
+      "applied": 102.59999999962747,
+      "trustedInput": true,
+      "replacedMarker": true
+    },
+    "frames": [
+      {
+        "time": 1837.0999999996275,
+        "stale": false,
+        "current": true
+      }
+    ],
+    "elapsedMs": 1848,
+    "maxGapMs": 139.30000000074506
+  },
+  "mixedPreview": {
+    "text": true,
+    "tex": [
+      "x^2+y^2=z^2"
+    ],
+    "typeset": 1
+  },
+  "cancel": {
+    "actualMs": 10.400000000372529,
+    "kind": "visible publish Cancel during real print job",
+    "sourceUnmodified": true,
+    "within2000Ms": true
+  },
+  "mixedReopenedHTML": {
+    "text": true,
+    "tex": [
+      "x^2+y^2=z^2"
+    ],
+    "typeset": 1
+  },
+  "html": {
+    "sha256": "972f2dcee4dac816ec49ba70b920ce411a8f3c117a0c8987c68b5011ddfca870",
+    "bytes": 1275910
+  },
+  "pdf": {
+    "sha256": "51482aa4b2ccbff12a2d5b61f372092fc2fb00d8707163334f5b53f5d85a4895",
+    "bytes": 874773,
+    "pages": 101,
+    "physicalPages": 101,
+    "flattenedSha256": "9d82534d524e3e61f5d98555f93e14b45bc8e91d40d1ded1f6abb2b5667740ef",
+    "textSha256": "fe1c7df83549236ab366eb011f4050f4e45d16cce534ffb5da1fa0524a7ff85d"
+  },
+  "mixedPDFText": [
+    {
+      "token": "Studi",
+      "found": true
+    },
+    {
+      "token": "Unicode",
+      "found": true
+    },
+    {
+      "token": "café",
+      "found": true
+    },
+    {
+      "token": "Δοκιμή",
+      "found": true
+    },
+    {
+      "token": "русский",
+      "found": true
+    },
+    {
+      "token": "👩‍💻",
+      "found": true
+    }
+  ],
+  "physicalSha256": "12c631d9f4cba724b4ce74c0b0b0b0dbeed0bc58821df0fbde3bf187edea772b",
+  "finished": "2026-12-03T14:35:18.768Z",
+  "networkSha256": "48c451f28aaa293968e2d7287a759c77ad01d2c9291a75d0188906ecc5ca8934"
+}

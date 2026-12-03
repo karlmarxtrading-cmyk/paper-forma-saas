@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "scope": "local disposable maintenance rehearsal, same paid build",
+  "closed": {
+    "/": 503,
+    "/workspace/premium": 503,
+    "/studio/print.html": 503,
+    "/studio/index.html": 503,
+    "/studio/assets/index.js": 503
+  },
+  "reopened": {
+    "/": 200,
+    "/workspace/premium": 401,
+    "/studio/print.html": 401
+  },
+  "orderedDataSHA256": "ccab5af0aca57c44482700835557f12bb4e97aff32332187603dc17b4d6654ee",
+  "databaseUnchanged": true
+}

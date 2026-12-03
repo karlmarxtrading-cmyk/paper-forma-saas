@@ -1,0 +1,13 @@
+{
+  "upstream": "tests/offline/primary-fallback.mjs",
+  "upstreamSha256": "cc0abc2a3a1c2e1f9613ac8807bd9b9290794b79e4eed408e92f088e09c9a0e4",
+  "sections": 59,
+  "extraMarkdown": "Studi Unicode café Δοκιμή русский 👩‍💻\n\n$x^2+y^2=z^2$\n\n",
+  "independentChecks": [
+    "preview Unicode and KaTeX with exact TeX",
+    "reopened HTML Unicode and KaTeX with exact TeX",
+    "physical PDF Unicode text including ZWJ"
+  ],
+  "originalChecksRetained": true,
+  "runId": "40cf38da-d085-4df6-adde-f74b7e401906"
+}

@@ -1,0 +1,10 @@
+{
+  "script": "storage.mjs",
+  "originalSha256": "5985bacbb828af590d5344f5c1b5e1f9ef2086b67cf8cc298aa53611504109dc",
+  "appliedReplacements": {
+    "'../e2e/lib.mjs'": "'file:///workspace/scratch/c9c17ce3a180/contract-work/final-checkout/studio-source/tests/e2e/lib.mjs'",
+    "'../../scripts/fingerprint.mjs'": "'file:///workspace/scratch/c9c17ce3a180/contract-work/final-checkout/studio-source/scripts/fingerprint.mjs'",
+    "'evidence/local15/storage'": "'/workspace/scratch/c9c17ce3a180/contract-work/log/final-storage2/storage'"
+  },
+  "checksUnmodified": true
+}

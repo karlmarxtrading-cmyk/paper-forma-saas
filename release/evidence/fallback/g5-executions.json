@@ -1,0 +1,169 @@
+{
+  "runId": "40cf38da-d085-4df6-adde-f74b7e401906",
+  "identity": {
+    "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+    "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+    "version": "3.0.0-rc.17",
+    "browserDriverSha256": "ab5f5a9ea1d8bfb40da6267aaf7bd9d6ef00343f14e544822b0c2fa38a20fa01",
+    "browserProcedureSha256": "8bab7df86397ea5287c8a589603aa51da1c196f78ce1c1cce4a4db30f5161c7f",
+    "fixtureSha256": "c9752e18e0543e3cc18380bf6c08e1b3707974bd2b3649a5c22913cf5230370f",
+    "trigSourceSha256": "1f4b9345ef5a092c40e66290821f110cee2656a093a889c0f51800bdd54bb16f",
+    "attachedHarnessSha256": "57b57f32b91d92a5ab6f00b03d285d952c2f100f09b2e8e830a32103aadb056d",
+    "benchmarkHarnessSha256": "fdc37cd1c22caa41cc37ff04cfabf87248908452519412657ca0208039642852",
+    "oracleSha256": "5fc50ac50f7514df26b99583cf709521e8df67917c6ef1dc7f52336e11783c4d",
+    "harnessSha256": "bea2c5be2929596b5cd4e135ee35cd73bfd860a763e33745b724b55a671517e6",
+    "settingsSha256": "abbe39f8b456fc9d2b8f95e16f08062e38864bae6e507ac20b1ba78be01b737e",
+    "referenceHtmlSha256": "a82ecec4f37617d9730b1aeaf427c446c1e0f1acaa3ea9ffa37372f0126108ff",
+    "lockfileSha256": "3ff87dd74abcf7f74902ec329fd3a05961f106177214f6e1bb2eeb1bc142952a"
+  },
+  "calls": [
+    {
+      "label": "mixed-6",
+      "args": [
+        "python",
+        "/workspace/scratch/c9c17ce3a180/work/qa/fallback-mixed.py",
+        "6",
+        "/workspace/scratch/c9c17ce3a180/contract-work/log/final-fallback/mixed/6"
+      ],
+      "environment": {
+        "PF_FALLBACK_PORT": "4934"
+      },
+      "returncode": 0,
+      "elapsedSeconds": 4.33
+    },
+    {
+      "label": "mixed-28",
+      "args": [
+        "python",
+        "/workspace/scratch/c9c17ce3a180/work/qa/fallback-mixed.py",
+        "28",
+        "/workspace/scratch/c9c17ce3a180/contract-work/log/final-fallback/mixed/28"
+      ],
+      "environment": {
+        "PF_FALLBACK_PORT": "4934"
+      },
+      "returncode": 0,
+      "elapsedSeconds": 7.72
+    },
+    {
+      "label": "mixed-30",
+      "args": [
+        "python",
+        "/workspace/scratch/c9c17ce3a180/work/qa/fallback-mixed.py",
+        "30",
+        "/workspace/scratch/c9c17ce3a180/contract-work/log/final-fallback/mixed/30"
+      ],
+      "environment": {
+        "PF_FALLBACK_PORT": "4934"
+      },
+      "returncode": 0,
+      "elapsedSeconds": 7.87
+    },
+    {
+      "label": "mixed-59",
+      "args": [
+        "python",
+        "/workspace/scratch/c9c17ce3a180/work/qa/fallback-mixed.py",
+        "59",
+        "/workspace/scratch/c9c17ce3a180/contract-work/log/final-fallback/mixed/59"
+      ],
+      "environment": {
+        "PF_FALLBACK_PORT": "4934"
+      },
+      "returncode": 0,
+      "elapsedSeconds": 12.77
+    },
+    {
+      "label": "mixed-118",
+      "args": [
+        "python",
+        "/workspace/scratch/c9c17ce3a180/work/qa/fallback-mixed.py",
+        "118",
+        "/workspace/scratch/c9c17ce3a180/contract-work/log/final-fallback/mixed/118"
+      ],
+      "environment": {
+        "PF_FALLBACK_PORT": "4934"
+      },
+      "returncode": 0,
+      "elapsedSeconds": 25.79
+    },
+    {
+      "label": "mixed-295",
+      "args": [
+        "python",
+        "/workspace/scratch/c9c17ce3a180/work/qa/fallback-mixed.py",
+        "295",
+        "/workspace/scratch/c9c17ce3a180/contract-work/log/final-fallback/mixed/295"
+      ],
+      "environment": {
+        "PF_FALLBACK_PORT": "4934"
+      },
+      "returncode": 0,
+      "elapsedSeconds": 38.44
+    },
+    {
+      "label": "mixed-590",
+      "args": [
+        "python",
+        "/workspace/scratch/c9c17ce3a180/work/qa/fallback-mixed.py",
+        "590",
+        "/workspace/scratch/c9c17ce3a180/contract-work/log/final-fallback/mixed/590"
+      ],
+      "environment": {
+        "PF_FALLBACK_PORT": "4934"
+      },
+      "returncode": 0,
+      "elapsedSeconds": 94.89
+    },
+    {
+      "label": "cancel-large",
+      "args": [
+        "node",
+        "/workspace/scratch/c9c17ce3a180/contract-work/log/final-fallback/cancel-final.mjs"
+      ],
+      "environment": {
+        "PF_LIFECYCLE_SOURCE": "/workspace/scratch/c9c17ce3a180/contract-work/app/studio-source/fixtures/rc9/paragraphs-217850.md",
+        "PF_LIFECYCLE_OUTPUT": "/workspace/scratch/c9c17ce3a180/contract-work/log/final-fallback/cancel-large.json",
+        "PF_LIFECYCLE_PORT": "4935"
+      },
+      "returncode": 0,
+      "elapsedSeconds": 131.14
+    },
+    {
+      "label": "cancel-default",
+      "args": [
+        "node",
+        "/workspace/scratch/c9c17ce3a180/contract-work/log/final-fallback/cancel-final.mjs"
+      ],
+      "environment": {
+        "PF_LIFECYCLE_OUTPUT": "/workspace/scratch/c9c17ce3a180/contract-work/log/final-fallback/cancel-default.json",
+        "PF_LIFECYCLE_PORT": "4935"
+      },
+      "returncode": 0,
+      "elapsedSeconds": 30.68
+    },
+    {
+      "label": "cancel-control",
+      "args": [
+        "node",
+        "docs/verification-tools/client-timing.mjs"
+      ],
+      "environment": {
+        "PF_TRACE_OUT": "/workspace/scratch/c9c17ce3a180/contract-work/log/final-fallback"
+      },
+      "returncode": 0,
+      "elapsedSeconds": 5.43
+    },
+    {
+      "label": "cancel-oracle",
+      "args": [
+        "node",
+        "/workspace/scratch/c9c17ce3a180/tasks/capacity/cancel-oracle.mjs",
+        "/workspace/scratch/c9c17ce3a180/contract-work/log/final-fallback"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "elapsedSeconds": 0.11
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+WEBVTT
+
+NOTE Video ini berupa montase tangkapan layar nyata; bukan rekaman layar waktu nyata. / This is a montage of real screenshots, not a real-time screen recording.
+
+1
+00:00:00.000 --> 00:00:06.000
+1. Add Markdown. This demonstration uses synthetic text only.
+
+2
+00:00:06.000 --> 00:00:12.000
+2. Review the preview: this example is arranged into two pages.
+
+3
+00:00:12.000 --> 00:00:18.000
+3. Choose an output: HTML, PDF print preparation, or a project file.
+
+4
+00:00:18.000 --> 00:00:24.000
+4. The HTML export was downloaded successfully in this test.
+
+5
+00:00:24.000 --> 00:00:30.000
+5. Reopen the project; its Markdown matches the source.
+
+6
+00:00:30.000 --> 00:00:36.000
+6. Two pages are print-ready. PDF saving continues in the browser.

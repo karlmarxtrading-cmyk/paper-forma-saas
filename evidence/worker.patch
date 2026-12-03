@@ -1,0 +1,20 @@
+--- a/scripts/offline/worker.js
++++ b/scripts/offline/worker.js
+@@ -20,7 +20,7 @@
+ }
+ 
+ async function download(entry) {
+-  const options = {cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer', redirect:'manual', mode:'same-origin'};
++  const options = {cache:'no-store', credentials:'same-origin', referrerPolicy:'no-referrer', redirect:'manual', mode:'same-origin'};
+   let response = await fetch(key(entry), options);
+   // Some static hosts canonicalize HTML URLs. Never follow an arbitrary Location.
+   if (response.type === 'opaqueredirect' && entry.path.endsWith('.html')) {
+@@ -117,6 +117,8 @@
+   if (!['http:','https:'].includes(url.protocol)) return;
+   // A user-initiated, explicit top-level external link is a browser navigation, outside this app.
+   if (request.mode === 'navigate' && request.destination === 'document' && url.origin !== ORIGIN) return;
++  if (url.origin === ORIGIN && url.pathname === '/_access/exchange' && !url.search &&
++      request.method === 'POST' && request.mode === 'navigate') return;
+   if (url.origin !== ORIGIN || url.search || !['GET','HEAD'].includes(request.method)) {
+     event.respondWith(text('Resource unavailable', 403)); return;
+   }

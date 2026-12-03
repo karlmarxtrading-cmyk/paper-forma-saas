@@ -1,0 +1,44 @@
+{
+  "runId": "40cf38da-d085-4df6-adde-f74b7e401906",
+  "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+  "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+  "attempts": [
+    {
+      "cohort": "g09-node-1",
+      "started": "2026-12-03T14:34:30.247115+00:00",
+      "affinity": "4-5",
+      "exitCode": 0,
+      "output": "evidence/rc15/performance/node-1.json",
+      "status": "PASS",
+      "arms": 328
+    },
+    {
+      "cohort": "g09-node-2",
+      "started": "2026-12-03T14:41:42.647739+00:00",
+      "affinity": "6-7",
+      "exitCode": 0,
+      "output": "evidence/rc15/performance/node-2.json",
+      "status": "PASS",
+      "arms": 328
+    },
+    {
+      "cohort": "g09-browser-1",
+      "started": "2026-12-03T14:48:12.019742+00:00",
+      "affinity": "0-1",
+      "exitCode": 0,
+      "output": "evidence/rc15/performance/recovery-cohort-1.json",
+      "status": "PASS",
+      "arms": 300
+    },
+    {
+      "cohort": "g09-browser-2",
+      "started": "2026-12-03T14:59:09.332793+00:00",
+      "affinity": "0-1",
+      "exitCode": 0,
+      "output": "evidence/rc15/performance/recovery-cohort-2.json",
+      "status": "PASS",
+      "arms": 300
+    }
+  ],
+  "recountExitCode": 0
+}

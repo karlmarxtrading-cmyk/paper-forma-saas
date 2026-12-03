@@ -1,0 +1,682 @@
+[
+  {
+    "body": 20,
+    "root": 16,
+    "width": 1440,
+    "scroll": 1440,
+    "minimum": 16,
+    "theme": "light",
+    "lang": "id",
+    "inspect": false,
+    "macInspect": false,
+    "menu": false,
+    "nativeCopy": true,
+    "nativePrint": true,
+    "zoom": true,
+    "primary": [
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 92,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 86.59375,
+        "h": 46.875
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 133.328125,
+        "h": 46.875
+      }
+    ],
+    "path": "/account",
+    "expectedLanguage": "id",
+    "expectedTheme": "light"
+  },
+  {
+    "body": 18,
+    "root": 16,
+    "width": 320,
+    "scroll": 320,
+    "minimum": 16,
+    "theme": "dark",
+    "lang": "en",
+    "inspect": false,
+    "macInspect": false,
+    "menu": false,
+    "nativeCopy": true,
+    "nativePrint": true,
+    "zoom": true,
+    "primary": [
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 96,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 101.921875,
+        "h": 46.875
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 137.203125,
+        "h": 46.875
+      }
+    ],
+    "path": "/account",
+    "expectedLanguage": "en",
+    "expectedTheme": "dark"
+  },
+  {
+    "body": 20,
+    "root": 16,
+    "width": 1440,
+    "scroll": 1440,
+    "minimum": 16,
+    "theme": "light",
+    "lang": "id",
+    "inspect": false,
+    "macInspect": false,
+    "menu": false,
+    "nativeCopy": true,
+    "nativePrint": true,
+    "zoom": true,
+    "primary": [
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 92,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 86.59375,
+        "h": 46.875
+      },
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 960,
+        "h": 44
+      }
+    ],
+    "path": "/upgrade",
+    "expectedLanguage": "id",
+    "expectedTheme": "light"
+  },
+  {
+    "body": 18,
+    "root": 16,
+    "width": 320,
+    "scroll": 320,
+    "minimum": 16,
+    "theme": "dark",
+    "lang": "en",
+    "inspect": false,
+    "macInspect": false,
+    "menu": false,
+    "nativeCopy": true,
+    "nativePrint": true,
+    "zoom": true,
+    "primary": [
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 96,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 101.921875,
+        "h": 46.875
+      },
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 288,
+        "h": 44
+      }
+    ],
+    "path": "/upgrade",
+    "expectedLanguage": "en",
+    "expectedTheme": "dark"
+  },
+  {
+    "body": 20,
+    "root": 16,
+    "width": 1440,
+    "scroll": 1440,
+    "minimum": 16,
+    "theme": "light",
+    "lang": "id",
+    "inspect": false,
+    "macInspect": false,
+    "menu": false,
+    "nativeCopy": true,
+    "nativePrint": true,
+    "zoom": true,
+    "primary": [
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 92,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 86.59375,
+        "h": 46.875
+      }
+    ],
+    "path": "/admin",
+    "expectedLanguage": "id",
+    "expectedTheme": "light"
+  },
+  {
+    "body": 18,
+    "root": 16,
+    "width": 320,
+    "scroll": 320,
+    "minimum": 16,
+    "theme": "dark",
+    "lang": "en",
+    "inspect": false,
+    "macInspect": false,
+    "menu": false,
+    "nativeCopy": true,
+    "nativePrint": true,
+    "zoom": true,
+    "primary": [
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 96,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 101.921875,
+        "h": 46.875
+      }
+    ],
+    "path": "/admin",
+    "expectedLanguage": "en",
+    "expectedTheme": "dark"
+  },
+  {
+    "body": 20,
+    "root": 16,
+    "width": 1440,
+    "scroll": 1440,
+    "minimum": 16,
+    "theme": "light",
+    "lang": "id",
+    "inspect": false,
+    "macInspect": false,
+    "menu": false,
+    "nativeCopy": true,
+    "nativePrint": true,
+    "zoom": true,
+    "primary": [
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 92,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 86.59375,
+        "h": 46.875
+      },
+      {
+        "tag": "INPUT",
+        "font": 18,
+        "w": 960,
+        "h": 46.09375
+      },
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 960,
+        "h": 44
+      },
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 960,
+        "h": 44
+      },
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 960,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 65.5625,
+        "h": 46.875
+      },
+      {
+        "tag": "INPUT",
+        "font": 18,
+        "w": 960,
+        "h": 46.09375
+      },
+      {
+        "tag": "INPUT",
+        "font": 18,
+        "w": 960,
+        "h": 46.09375
+      },
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 960,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 118.0625,
+        "h": 46.875
+      }
+    ],
+    "path": "/admin/users",
+    "expectedLanguage": "id",
+    "expectedTheme": "light"
+  },
+  {
+    "body": 18,
+    "root": 16,
+    "width": 320,
+    "scroll": 320,
+    "minimum": 16,
+    "theme": "dark",
+    "lang": "en",
+    "inspect": false,
+    "macInspect": false,
+    "menu": false,
+    "nativeCopy": true,
+    "nativePrint": true,
+    "zoom": true,
+    "primary": [
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 96,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 101.921875,
+        "h": 46.875
+      },
+      {
+        "tag": "INPUT",
+        "font": 18,
+        "w": 288,
+        "h": 46.09375
+      },
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 288,
+        "h": 44
+      },
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 288,
+        "h": 44
+      },
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 288,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 88.984375,
+        "h": 46.875
+      },
+      {
+        "tag": "INPUT",
+        "font": 18,
+        "w": 288,
+        "h": 46.09375
+      },
+      {
+        "tag": "INPUT",
+        "font": 18,
+        "w": 288,
+        "h": 46.09375
+      },
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 288,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 159.046875,
+        "h": 46.875
+      }
+    ],
+    "path": "/admin/users",
+    "expectedLanguage": "en",
+    "expectedTheme": "dark"
+  },
+  {
+    "body": 20,
+    "root": 16,
+    "width": 1440,
+    "scroll": 1440,
+    "minimum": 16,
+    "theme": "light",
+    "lang": "id",
+    "inspect": false,
+    "macInspect": false,
+    "menu": false,
+    "nativeCopy": true,
+    "nativePrint": true,
+    "zoom": true,
+    "primary": [
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 92,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 86.59375,
+        "h": 46.875
+      }
+    ],
+    "path": "/admin/audit",
+    "expectedLanguage": "id",
+    "expectedTheme": "light"
+  },
+  {
+    "body": 18,
+    "root": 16,
+    "width": 320,
+    "scroll": 320,
+    "minimum": 16,
+    "theme": "dark",
+    "lang": "en",
+    "inspect": false,
+    "macInspect": false,
+    "menu": false,
+    "nativeCopy": true,
+    "nativePrint": true,
+    "zoom": true,
+    "primary": [
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 96,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 101.921875,
+        "h": 46.875
+      }
+    ],
+    "path": "/admin/audit",
+    "expectedLanguage": "en",
+    "expectedTheme": "dark"
+  },
+  {
+    "body": 20,
+    "root": 16,
+    "width": 1440,
+    "scroll": 1440,
+    "minimum": 16,
+    "theme": "light",
+    "lang": "id",
+    "inspect": false,
+    "macInspect": false,
+    "menu": false,
+    "nativeCopy": true,
+    "nativePrint": true,
+    "zoom": true,
+    "primary": [
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 92,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 86.59375,
+        "h": 46.875
+      },
+      {
+        "tag": "INPUT",
+        "font": 18,
+        "w": 960,
+        "h": 46.09375
+      },
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 960,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 189.765625,
+        "h": 46.875
+      }
+    ],
+    "path": "/admin/decisions",
+    "expectedLanguage": "id",
+    "expectedTheme": "light"
+  },
+  {
+    "body": 18,
+    "root": 16,
+    "width": 320,
+    "scroll": 320,
+    "minimum": 16,
+    "theme": "dark",
+    "lang": "en",
+    "inspect": false,
+    "macInspect": false,
+    "menu": false,
+    "nativeCopy": true,
+    "nativePrint": true,
+    "zoom": true,
+    "primary": [
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 96,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 101.921875,
+        "h": 46.875
+      },
+      {
+        "tag": "INPUT",
+        "font": 18,
+        "w": 288,
+        "h": 46.09375
+      },
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 288,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 165.5,
+        "h": 46.875
+      }
+    ],
+    "path": "/admin/decisions",
+    "expectedLanguage": "en",
+    "expectedTheme": "dark"
+  },
+  {
+    "body": 20,
+    "root": 16,
+    "width": 1440,
+    "scroll": 1440,
+    "minimum": 16,
+    "theme": "light",
+    "lang": "id",
+    "inspect": false,
+    "macInspect": false,
+    "menu": false,
+    "nativeCopy": true,
+    "nativePrint": true,
+    "zoom": true,
+    "primary": [
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 92,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 86.59375,
+        "h": 46.875
+      }
+    ],
+    "path": "/admin/payments",
+    "expectedLanguage": "id",
+    "expectedTheme": "light"
+  },
+  {
+    "body": 18,
+    "root": 16,
+    "width": 320,
+    "scroll": 320,
+    "minimum": 16,
+    "theme": "dark",
+    "lang": "en",
+    "inspect": false,
+    "macInspect": false,
+    "menu": false,
+    "nativeCopy": true,
+    "nativePrint": true,
+    "zoom": true,
+    "primary": [
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 96,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 101.921875,
+        "h": 46.875
+      }
+    ],
+    "path": "/admin/payments",
+    "expectedLanguage": "en",
+    "expectedTheme": "dark"
+  },
+  {
+    "body": 20,
+    "root": 16,
+    "width": 1440,
+    "scroll": 1440,
+    "minimum": 16,
+    "theme": "light",
+    "lang": "id",
+    "inspect": false,
+    "macInspect": false,
+    "menu": false,
+    "nativeCopy": true,
+    "nativePrint": true,
+    "zoom": true,
+    "primary": [
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 92,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 86.59375,
+        "h": 46.875
+      }
+    ],
+    "path": "/admin/entitlements",
+    "expectedLanguage": "id",
+    "expectedTheme": "light"
+  },
+  {
+    "body": 18,
+    "root": 16,
+    "width": 320,
+    "scroll": 320,
+    "minimum": 16,
+    "theme": "dark",
+    "lang": "en",
+    "inspect": false,
+    "macInspect": false,
+    "menu": false,
+    "nativeCopy": true,
+    "nativePrint": true,
+    "zoom": true,
+    "primary": [
+      {
+        "tag": "SELECT",
+        "font": 18,
+        "w": 96,
+        "h": 44
+      },
+      {
+        "tag": "BUTTON",
+        "font": 18,
+        "w": 101.921875,
+        "h": 46.875
+      }
+    ],
+    "path": "/admin/entitlements",
+    "expectedLanguage": "en",
+    "expectedTheme": "dark"
+  }
+]

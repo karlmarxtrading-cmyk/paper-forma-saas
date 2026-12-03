@@ -1,0 +1,24 @@
+appId: com.apple.mobilesafari
+---
+- openLink: http://127.0.0.1:4872/studio/#/workspace
+- waitForAnimationToEnd
+- takeScreenshot: arrival
+- runFlow:
+    when:
+      visible: ".*View Bookmarks.*"
+    commands:
+      - tapOn:
+          point: "90%,29%"
+- hideKeyboard
+- tapOn: "Source"
+- extendedWaitUntil:
+    visible: ".*Outline.*"
+    timeout: 25000
+- tapOn:
+    point: "50%,56%"
+- inputText: "PaperForma mobile 314159"
+- assertVisible: ".*PaperForma mobile 314159.*"
+- takeScreenshot: typed
+- tapOn: "Preview"
+- assertVisible: ".*PaperForma mobile 314159.*"
+- takeScreenshot: preview

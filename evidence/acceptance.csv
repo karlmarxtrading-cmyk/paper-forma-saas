@@ -1,0 +1,25 @@
+ID,Persyaratan,Status checkpoint,Bukti
+SA-01,Seluruh berkas frozen core cocok dengan manifest; tidak ada baseline yang diam-diam diperbarui,PASS,core.json dan tools/verify_core.py
+SA-02,"Portal dapat dibangun dengan lockfile sendiri, tanpa mengubah build/dependensi core",NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-03,"Homepage responsif, navigasi keyboard/fokus jelas, tanpa copy atau bukti sosial palsu",NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-04,"Register, verifikasi email, login, logout, reset, rate limit dan CSRF bekerja",NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-05,Anonim/unpaid/expired/suspended ditolak di endpoint premium dan objek akun lain,NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-06,Admin dibatasi peran server dan MFA; pelanggan tidak dapat approve/grant dirinya sendiri,NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-07,Snapshot order memuat rekening/nominal/370 hari yang benar; harga browser tidak dipercaya,NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-08,Klaim bayar/WhatsApp tanpa settlement tidak mengaktifkan premium,NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-09,Approval ulang dan request replay tidak menggandakan grant; settlement duplikat ditolak,NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-10,Dua pembayaran sah bersamaan tidak kehilangan satu renewal; histori audit tetap lengkap,NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-11,Aktivasi dan expiry tepat batas UTC; mengubah jam browser tidak memperpanjang akses server,NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-12,Renewal aktif/expired benar; sisa hari tidak hilang; tidak ada auto-debit,NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-13,"Seluruh nominal dan kontak tampil sesuai data pemilik, termasuk nol awal rekening",NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-14,"Tidak ada naskah/judul/gambar atau aset isi dokumen/hasil render masuk request, telemetry, log atau database portal; permintaan aset aplikasi yang dibundel tetap diperbolehkan",NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-15,"Adapter mempertahankan root path, MIME, frame/Worker/font/print dan hasil core yang sama",NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-16,Keputusan offline/paywall disetujui dan dibuktikan; tidak ada bypass publik terselubung,BLOCKED,offline-vm.json; keputusan pemilik terbuka
+SA-17,"Install, repair, update, restart offline, login ulang, logout dan launch saat SW lama aktif diuji sesuai kontrak",BLOCKED,offline-browser.json
+SA-18,Cache CDN yang dihangatkan premium tidak membuka respons privat bagi anonim/akun lain,NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-19,Batas dokumen per profil/origin dijelaskan; logout/expiry tidak menghapus naskah; migrasi .pfproj diuji,NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-20,Header portal tidak memblokir form; CSP dan integritas core tidak dilemahkan,NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-21,"Pengujian integrasi membandingkan contoh Markdown, tabel, KaTeX, Mermaid, HTML, PDF dan proyek terhadap baseline",NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-22,"Deployment Laravel aktual: domain, secret, DB, email, health, cache, backup/restore dan rollback portal dibuktikan",NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-23,"Price/biaya, identitas usaha, waktu verifikasi transfer, refund dan privacy yang ditampilkan telah ditetapkan pemilik",NOT_RUN,Belum ada pengujian penerimaan end-to-end
+SA-24,Hasil asli RC15 dan hasil SaaS dipisahkan; pembatasan platform/browser/fallback tidak disembunyikan,NOT_RUN,Belum ada pengujian penerimaan end-to-end

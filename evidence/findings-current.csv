@@ -1,0 +1,7 @@
+id,alias,status,evidence
+REL-001,,BLOCKED,Missing locks and runtime
+BE-09,BEF-01,SOURCE_ONLY,EmailChangeTest.php
+BE-10,BEF-02,SOURCE_ONLY,DeliverEmailChange.php and EmailChangeTest.php
+REL-007,,SOURCE_UPDATED,OPERASI.md
+W-02,,PARTIAL_LEGACY_FAIL,migration-asset.json and staging-update.log
+REL-006-RESIDUAL,,SOURCE_ONLY,sidebar.blade.php

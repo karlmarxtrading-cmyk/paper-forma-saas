@@ -1,0 +1,12 @@
+{
+  "upstream": "docs/verification-tools/cancel-stages.mjs",
+  "sourceHash": "f707f80705ad48609d39ab35adf2277382c7be3f159fd7af5a2c72e9f64789ba",
+  "replayHash": "571fac793a81b98d47c25c746188c413ef9d70e86668050f47aa9b6cd278a72d",
+  "changes": [
+    "resolve the same two modules from the core directory",
+    "open /studio/#/workspace at the production mount"
+  ],
+  "fixture": "fixtures/rc9/paragraphs-217850.md",
+  "fixtureSha256": "7ae082466becd7b1776b354a2abf28d0a7947108613f8f1a2fc813e3df3454b6",
+  "unchangedPhases": 11
+}

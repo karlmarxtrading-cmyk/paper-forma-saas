@@ -1,0 +1,225 @@
+{
+  "os": "Windows-2025Server-10.0.26100-SP0",
+  "sampling": "Headful Firefox; real Windows print and file dialogs; isolated synthetic standalone document from the official PaperForma export.",
+  "candidate": {
+    "app": "paperforma",
+    "version": "3.0.0-rc.17",
+    "profile": "production",
+    "candidateSha256": "e60648ca8a4fdc5b939b5c444b41774203a46147aab99e22ecab5f115cc5d6b9",
+    "distTreeSha256": "2eec46e6388ef0ab42954e0abdcfbb453cba961101c93a709aed91916e70e9ef",
+    "node": "v24.22.3",
+    "engines": {
+      "node": "24.22.3",
+      "npm": ">=11.6.0 <12"
+    }
+  },
+  "workflowSha": "df0b66ca16e67a821f30e972753d047b3c54f454",
+  "runId": "47099257008",
+  "htmlSha256": "a55ba55ad52f066ebb4e72a8703007ec855c480d417a66d921bf8c254d58cb96",
+  "steps": [
+    {
+      "step": "installed-printers",
+      "names": [
+        "Microsoft Print to PDF"
+      ]
+    },
+    {
+      "step": "plain-html-control",
+      "htmlSha256": "d94dbf647d88757c4036f2220612e6ac52b965471c2a72d3e251af2ec7375cbb",
+      "purpose": "Bare HTML with system font, no PaperForma assets or styles"
+    },
+    {
+      "step": "system-visible-document",
+      "browser": "160.0.1"
+    },
+    {
+      "step": "system-cancel-dialog",
+      "title": "Print"
+    },
+    {
+      "step": "system-cancel-preserved-document"
+    },
+    {
+      "step": "system-save-dialog",
+      "title": "Print"
+    },
+    {
+      "step": "system-save-readback",
+      "pages": 2,
+      "bytes": 20815,
+      "sha256": "6d8354e6315cee38cde50821cdc8608d46ddb3e7cd4be38a61db9279e5be830b",
+      "physicalPdf": true,
+      "pageStructure": [
+        {
+          "characters": 0,
+          "fontObjects": 0,
+          "vectorDrawings": 3,
+          "images": 0
+        },
+        {
+          "characters": 0,
+          "fontObjects": 0,
+          "vectorDrawings": 12,
+          "images": 0
+        }
+      ],
+      "extractableCharacters": 0,
+      "allMarkers": false,
+      "found": {
+        "IGbegin": false,
+        "IG_END_CONTENT": false,
+        "EDIT_PHASE_DONE": false,
+        "Sensitiveboundarydatastayslocal.": false
+      }
+    },
+    {
+      "step": "system-retry-dialog",
+      "title": "Print"
+    },
+    {
+      "step": "system-retry-readback",
+      "pages": 2,
+      "bytes": 20815,
+      "sha256": "97adbde12d83e182912a689475d7c16388734c885469dc48bd999a08f77e0460",
+      "physicalPdf": true,
+      "pageStructure": [
+        {
+          "characters": 0,
+          "fontObjects": 0,
+          "vectorDrawings": 3,
+          "images": 0
+        },
+        {
+          "characters": 0,
+          "fontObjects": 0,
+          "vectorDrawings": 12,
+          "images": 0
+        }
+      ],
+      "extractableCharacters": 0,
+      "allMarkers": false,
+      "found": {
+        "IGbegin": false,
+        "IG_END_CONTENT": false,
+        "EDIT_PHASE_DONE": false,
+        "Sensitiveboundarydatastayslocal.": false
+      }
+    },
+    {
+      "step": "firefox-visible-document",
+      "browser": "160.0.1"
+    },
+    {
+      "step": "firefox-cancel-preserved-document"
+    },
+    {
+      "step": "firefox-save-readback",
+      "pages": 2,
+      "bytes": 24220,
+      "sha256": "a402e794778ee8539b734f7f688a82edd16ce2735eb7714241d3e5fdca534e23",
+      "physicalPdf": true,
+      "pageStructure": [
+        {
+          "characters": 8,
+          "fontObjects": 1,
+          "vectorDrawings": 3,
+          "images": 0
+        },
+        {
+          "characters": 86,
+          "fontObjects": 4,
+          "vectorDrawings": 6,
+          "images": 0
+        }
+      ],
+      "extractableCharacters": 83,
+      "allMarkers": true,
+      "found": {
+        "IGbegin": true,
+        "IG_END_CONTENT": true,
+        "EDIT_PHASE_DONE": true,
+        "Sensitiveboundarydatastayslocal.": true
+      }
+    },
+    {
+      "step": "firefox-retry-readback",
+      "pages": 2,
+      "bytes": 24220,
+      "sha256": "994ab5057db0c5ce25c1152eb4aed7518a2149a0eea89cf8b2fb571601af367a",
+      "physicalPdf": true,
+      "pageStructure": [
+        {
+          "characters": 8,
+          "fontObjects": 1,
+          "vectorDrawings": 3,
+          "images": 0
+        },
+        {
+          "characters": 86,
+          "fontObjects": 4,
+          "vectorDrawings": 6,
+          "images": 0
+        }
+      ],
+      "extractableCharacters": 83,
+      "allMarkers": true,
+      "found": {
+        "IGbegin": true,
+        "IG_END_CONTENT": true,
+        "EDIT_PHASE_DONE": true,
+        "Sensitiveboundarydatastayslocal.": true
+      }
+    },
+    {
+      "step": "control-visible-document",
+      "browser": "160.0.1"
+    },
+    {
+      "step": "control-save-dialog",
+      "title": "Print"
+    },
+    {
+      "step": "control-save-readback",
+      "pages": 1,
+      "bytes": 97433,
+      "sha256": "2d3e0e3bbea9cfa88353d32fcf31ccb9722e8e1306f3782f85ab0392cb3fca14",
+      "physicalPdf": true,
+      "pageStructure": [
+        {
+          "characters": 202,
+          "fontObjects": 1,
+          "vectorDrawings": 0,
+          "images": 0
+        }
+      ],
+      "extractableCharacters": 184,
+      "allMarkers": true,
+      "found": {
+        "IGbegin": true,
+        "IG_END_CONTENT": true,
+        "EDIT_PHASE_DONE": true,
+        "Sensitiveboundarydatastayslocal.": true
+      }
+    },
+    {
+      "step": "observed-error",
+      "error": "AssertionError",
+      "detail": "At least one native PDF did not preserve the required text."
+    },
+    {
+      "step": "desktop-windows",
+      "titles": [
+        "New notification",
+        "Taskbar",
+        "C:\\ProgramData\\GitHub\\HostedComputeAgent\\hosted-compute-agent",
+        "System Properties",
+        "Program Manager"
+      ]
+    }
+  ],
+  "pathStatus": {
+    "system": "FAIL",
+    "firefox": "PASS"
+  },
+  "status": "FAIL"
+}

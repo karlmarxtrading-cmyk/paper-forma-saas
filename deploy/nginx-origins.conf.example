@@ -1,0 +1,88 @@
+# Historical two-origin adapter template. See release/DEPLOY_LARAVEL_CLOUD.md for the one-origin release.
+# Template: replace hostnames, certificate paths, app root and FPM socket.
+# Validate the rendered configuration with nginx -t before installing it.
+# Run this configuration on the TLS ingress, or implement equivalent routing at
+# your managed edge. No studio path may use a public/static/CDN fallback.
+
+# HTTP-context log format: omit query strings, headers, bodies and cookies.
+log_format paperforma_safe '$remote_addr $host $request_method $status $body_bytes_sent $request_time';
+
+server {
+    listen 80 default_server;
+    server_name _;
+    return 421;
+}
+server {
+    listen 443 ssl default_server;
+    ssl_reject_handshake on;
+}
+
+server {
+    listen 443 ssl;
+    server_name portal.example.test;
+    root /srv/paperforma/current/public;
+    index index.php;
+    ssl_certificate /etc/ssl/paperforma/portal-fullchain.pem;
+    ssl_certificate_key /etc/ssl/paperforma/portal-key.pem;
+    access_log /var/log/nginx/paperforma-portal.log paperforma_safe;
+    client_max_body_size 1m;
+    add_header Strict-Transport-Security 'max-age=31536000' always;
+    add_header X-Content-Type-Options nosniff always;
+    # PHP sets Referrer-Policy per route. Do not append no-referrer here: the
+    # POST /launch handoff deliberately uses strict-origin for its form Origin.
+
+    # Public portal assets can remain static. Private files are outside this root.
+    # This exact framework route is JSON, not a file or a dot-directory listing.
+    location = /.well-known/passkey-endpoints { rewrite ^ /index.php last; }
+    location ~ /\. { return 404; }
+    location ~ ^/(?:private|storage|vendor|config|database|tools|evidence)(?:/|$) { return 404; }
+    location ~ \.php(?:/|$) { return 404; }
+    location / { try_files $uri $uri/ /index.php?$query_string; }
+    location = /index.php {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME /srv/paperforma/current/public/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+        fastcgi_param HTTPS on;
+        fastcgi_param HTTP_HOST $http_host;
+        # Drop client-supplied forwarding metadata at a direct TLS ingress.
+        fastcgi_param HTTP_FORWARDED '';
+        fastcgi_param HTTP_X_FORWARDED_FOR '';
+        fastcgi_param HTTP_X_FORWARDED_HOST '';
+        fastcgi_param HTTP_X_FORWARDED_PROTO '';
+        fastcgi_param HTTP_X_FORWARDED_PORT '';
+        fastcgi_param HTTP_X_FORWARDED_PREFIX '';
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+    }
+}
+
+server {
+    listen 443 ssl;
+    server_name studio.example.test;
+    root /srv/paperforma/current/public;
+    ssl_certificate /etc/ssl/paperforma/studio-fullchain.pem;
+    ssl_certificate_key /etc/ssl/paperforma/studio-key.pem;
+    access_log /var/log/nginx/paperforma-studio.log paperforma_safe;
+    client_max_body_size 4k;
+    add_header Strict-Transport-Security 'max-age=31536000' always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Cache-Control 'private, no-store' always;
+
+    # Every studio path, including /favicon.svg, /sw.js and /build/*, enters
+    # StudioOrigin. Do not add try_files, alias, static extensions or CDN cache.
+    location / {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME /srv/paperforma/current/public/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+        fastcgi_param HTTPS on;
+        fastcgi_param HTTP_HOST $http_host;
+        fastcgi_param HTTP_FORWARDED '';
+        fastcgi_param HTTP_X_FORWARDED_FOR '';
+        fastcgi_param HTTP_X_FORWARDED_HOST '';
+        fastcgi_param HTTP_X_FORWARDED_PROTO '';
+        fastcgi_param HTTP_X_FORWARDED_PORT '';
+        fastcgi_param HTTP_X_FORWARDED_PREFIX '';
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+        fastcgi_no_cache 1;
+        fastcgi_cache_bypass 1;
+    }
+}

@@ -1,0 +1,14 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> paperforma@3.0.0-rc.17 test:pdf
+> node tests/e2e/pdf-verify.mjs
+
+✓ small-mixed-A4 pages=10 Chrome:pass Firefox:pass
+✓ trigonometry-A4 pages=3 Chrome:pass Firefox:pass
+✓ einstein-A4 pages=1 Chrome:pass Firefox:pass
+✓ small-mixed-Letter-landscape pages=13 Chrome:pass Firefox:pass
+✓ small-mixed-A5 pages=20 Chrome:pass Firefox:pass
+✓ medium-30 pages=62 Chrome:pass Firefox:pass
+✓ large-115 pages=195 Chrome:pass Firefox:pass
+✓ memory growth 3.8 MiB, iframes 3/3/3/3/3/3
+{"total":8,"pass":8,"fail":0}

@@ -1,0 +1,524 @@
+{
+  "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+  "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+  "runId": "40cf38da-d085-4df6-adde-f74b7e401906",
+  "scope": "qualification",
+  "status": "RUNNING",
+  "origin": "http://127.0.0.1:4934",
+  "started": "2026-12-03T14:36:23.273Z",
+  "releaseId": "87fa7e536bd8edac0750b84377e255a44ba849b50a9ad61af74eb327282bea91",
+  "checks": {
+    "primaryWorkerFailed": true,
+    "fallbackVisible": true,
+    "progressObserved": true,
+    "eventLoopMeasured": true,
+    "responsiveWithinTestedScope": true,
+    "sourceExact": true,
+    "cancelObserved": true,
+    "cancelPreservedSource": true
+  },
+  "errors": [],
+  "tested": {
+    "sections": 590,
+    "characters": 2852818,
+    "bytes": 2852838,
+    "sourceSha256": "bfd9b91edf911b661f63e082b87d2b51667d2e747929c1e63ac6bd4b1e307e02",
+    "engine": {
+      "path": "/studio/assets/engine.worker-DiEyksMR.js",
+      "bytes": 677993,
+      "sha256": "01b9e8cea81ac0145c4b8520342dab4277d53258ba7fd41ece1282b6438b279b"
+    },
+    "maximumEventLoopGapMs": 1000,
+    "maximumCancelMs": 2000,
+    "scope": "Local primary module Worker load failure. Only the measured fixture and binary are covered."
+  },
+  "diagnostic": false,
+  "milestones": [
+    {
+      "phase": "production studio open",
+      "elapsedMs": 149
+    },
+    {
+      "phase": "fallback preview and supersession",
+      "elapsedMs": 1174
+    },
+    {
+      "phase": "latest source revision preview complete",
+      "elapsedMs": 10317
+    },
+    {
+      "phase": "explicit print cancellation",
+      "elapsedMs": 10769
+    },
+    {
+      "phase": "recovered local exports",
+      "elapsedMs": 13363
+    },
+    {
+      "phase": "physical PDF after real cancellation",
+      "elapsedMs": 17756
+    },
+    {
+      "phase": "independent full physical readback",
+      "elapsedMs": 79182
+    }
+  ],
+  "browser": "HeadlessChrome/158.0.8127.0",
+  "mode": {
+    "visible": true,
+    "text": "Analysis runs on the main thread (Worker unavailable: worker-load-failed: worker error). Results are the same; large documents feel slower."
+  },
+  "preview": {
+    "gapsMs": [
+      25.200000001117587,
+      25,
+      25,
+      373.69999999925494,
+      31.200000001117587,
+      390,
+      45,
+      40.69999999925494,
+      24.800000000745058,
+      28.5,
+      21.299999998882413,
+      25.59999999962747,
+      19.100000001490116,
+      25.09999999962747,
+      32.69999999925494,
+      19.800000000745058,
+      22.40000000037253,
+      34,
+      20.59999999962747,
+      20.40000000037253,
+      25.09999999962747,
+      34.09999999962747,
+      25.90000000037253,
+      44.40000000037253,
+      25.699999999254942,
+      25.40000000037253,
+      23.299999998882413,
+      38.40000000037253,
+      7.800000000745058,
+      25,
+      35.09999999962747,
+      17.59999999962747,
+      22.200000001117587,
+      33,
+      17.699999999254942,
+      24.300000000745058,
+      31.799999998882413,
+      18.700000001117587,
+      24.5,
+      31.699999999254942,
+      110,
+      30.300000000745058,
+      3.299999998882413,
+      80.40000000037253,
+      70,
+      152.30000000074506,
+      22,
+      116.29999999888241,
+      19.5,
+      19.700000001117587,
+      20.799999998882413,
+      23.800000000745058,
+      31.299999998882413,
+      19.100000001490116,
+      24.5,
+      32.69999999925494,
+      20.09999999962747,
+      22.300000000745058,
+      31.40000000037253,
+      18.59999999962747,
+      25,
+      30.5,
+      19.40000000037253,
+      25.09999999962747,
+      31.199999999254942,
+      18.700000001117587,
+      25.09999999962747,
+      29.699999999254942,
+      20.200000001117587,
+      35.09999999962747,
+      17.90000000037253,
+      22.09999999962747,
+      32.79999999888241,
+      18.100000001490116,
+      24.09999999962747,
+      32.09999999962747,
+      19.09999999962747,
+      23.800000000745058,
+      31.299999998882413,
+      18.600000001490116,
+      25.09999999962747,
+      28.09999999962747,
+      21.90000000037253,
+      32.40000000037253,
+      18.199999999254942,
+      24.300000000745058,
+      28.59999999962747,
+      21.40000000037253,
+      31.799999998882413,
+      18.700000001117587,
+      24.5,
+      31.199999999254942,
+      19.09999999962747,
+      24.800000000745058,
+      25,
+      39.29999999888241,
+      22.100000001490116,
+      18.5,
+      20.199999999254942,
+      35.5,
+      23.59999999962747,
+      25.09999999962747,
+      24.90000000037253,
+      25.09999999962747,
+      25.200000001117587,
+      18.199999999254942,
+      22.300000000745058,
+      25,
+      24.90000000037253,
+      25.09999999962747,
+      24.90000000037253,
+      33.09999999962747,
+      19.299999998882413,
+      24.600000001490116,
+      24,
+      24,
+      32.899999998509884,
+      181.30000000074506,
+      34.19999999925494,
+      1.700000001117587,
+      68.40000000037253,
+      6.599999999627471,
+      25,
+      40.29999999888241,
+      19.700000001117587,
+      18.299999998882413,
+      22.300000000745058,
+      24.40000000037253,
+      264.09999999962747,
+      69.40000000037253,
+      280.2999999988824,
+      29.700000001117587,
+      6.400000000372529,
+      222.39999999850988,
+      4,
+      109.80000000074506,
+      39,
+      28.5,
+      21.40000000037253,
+      25,
+      32.69999999925494,
+      20.59999999962747,
+      21.600000001490116,
+      35.19999999925494,
+      21.40000000037253,
+      18.40000000037253,
+      25.09999999962747,
+      30.799999998882413,
+      31.200000001117587,
+      17.59999999962747,
+      26.5,
+      22.90000000037253,
+      24.199999999254942,
+      23.5,
+      24.90000000037253,
+      24,
+      24.300000000745058,
+      31.899999998509884,
+      18.200000001117587,
+      25,
+      36.79999999888241,
+      25.5,
+      25.300000000745058,
+      25.5,
+      25.699999999254942,
+      26.5,
+      17.90000000037253,
+      17.5,
+      24.200000001117587,
+      25.5,
+      145,
+      20.5,
+      21.699999999254942,
+      19.59999999962747,
+      26.09999999962747,
+      25.40000000037253,
+      24.700000001117587,
+      24.59999999962747,
+      24.59999999962747,
+      19.59999999962747,
+      22.700000001117587,
+      29.899999998509884,
+      20.200000001117587,
+      38.69999999925494,
+      18.09999999962747,
+      19.200000001117587,
+      24.199999999254942,
+      31,
+      18.90000000037253,
+      24.800000000745058,
+      29.59999999962747,
+      20.40000000037253,
+      25,
+      25,
+      30.59999999962747,
+      19.5,
+      32.90000000037253,
+      18.59999999962747,
+      23.59999999962747,
+      30.199999999254942,
+      19.600000001490116,
+      33.399999998509884,
+      17.5,
+      24.100000001490116,
+      27.899999998509884,
+      22.100000001490116,
+      32.899999998509884,
+      18,
+      24.100000001490116,
+      31.299999998882413,
+      18.800000000745058,
+      24.90000000037253,
+      31.899999998509884,
+      18.100000001490116,
+      25,
+      30,
+      190.7999999988824,
+      4.300000000745058,
+      339.19999999925494,
+      10.700000001117587,
+      216.5,
+      8.599999999627471,
+      191.59999999962747,
+      56.09999999962747,
+      111.09999999962747,
+      16.100000001490116,
+      67.79999999888241,
+      7.300000000745058,
+      110.40000000037253,
+      90.5,
+      87.5,
+      0.3999999985098839
+    ],
+    "longGaps": [
+      {
+        "fromMs": 75.20000000111759,
+        "toMs": 448.90000000037253,
+        "gapMs": 373.69999999925494,
+        "before": "Revision 1 · 3 words",
+        "after": "Processing revision 2…"
+      },
+      {
+        "fromMs": 480.1000000014901,
+        "toMs": 870.1000000014901,
+        "gapMs": 390,
+        "before": "Processing revision 2 — step 1/4: checking characters…",
+        "after": "Processing revision 3…"
+      },
+      {
+        "fromMs": 1781.800000000745,
+        "toMs": 1891.800000000745,
+        "gapMs": 110,
+        "before": "Processing revision 3…",
+        "after": "Processing revision 3…"
+      },
+      {
+        "fromMs": 2075.800000000745,
+        "toMs": 2228.10000000149,
+        "gapMs": 152.30000000074506,
+        "before": "Processing revision 3…",
+        "after": "Processing revision 3…"
+      },
+      {
+        "fromMs": 2250.10000000149,
+        "toMs": 2366.4000000003725,
+        "gapMs": 116.29999999888241,
+        "before": "Processing revision 3 — step 1/4: checking characters…",
+        "after": "Processing revision 3 — step 2/4: parsing & building…"
+      },
+      {
+        "fromMs": 4083,
+        "toMs": 4264.300000000745,
+        "gapMs": 181.30000000074506,
+        "before": "Processing revision 3 — step 2/4: parsing & building…",
+        "after": "Processing revision 3 — step 2/4: parsing & building…"
+      },
+      {
+        "fromMs": 4525.200000001118,
+        "toMs": 4789.300000000745,
+        "gapMs": 264.09999999962747,
+        "before": "Processing revision 3 — step 2/4: parsing & building…",
+        "after": "Processing revision 3 — step 2/4: parsing & building…"
+      },
+      {
+        "fromMs": 4858.700000001118,
+        "toMs": 5139,
+        "gapMs": 280.2999999988824,
+        "before": "Processing revision 3 — step 2/4: parsing & building…",
+        "after": "Processing revision 3 — step 2/4: parsing & building…"
+      },
+      {
+        "fromMs": 5175.10000000149,
+        "toMs": 5397.5,
+        "gapMs": 222.39999999850988,
+        "before": "Processing revision 3 — step 2/4: parsing & building…",
+        "after": "Processing revision 3 — step 2/4: parsing & building…"
+      },
+      {
+        "fromMs": 5401.5,
+        "toMs": 5511.300000000745,
+        "gapMs": 109.80000000074506,
+        "before": "Processing revision 3 — step 2/4: parsing & building…",
+        "after": "Processing revision 3 — step 3/4: building the integrity model…"
+      },
+      {
+        "fromMs": 6375.60000000149,
+        "toMs": 6520.60000000149,
+        "gapMs": 145,
+        "before": "Processing revision 3 — step 3/4: building the integrity model…",
+        "after": "Processing revision 3 — step 3/4: building the integrity model…"
+      },
+      {
+        "fromMs": 7630.10000000149,
+        "toMs": 7820.9000000003725,
+        "gapMs": 190.7999999988824,
+        "before": "Processing revision 3 — step 3/4: building the integrity model…",
+        "after": "Processing revision 3 — step 3/4: building the integrity model…"
+      },
+      {
+        "fromMs": 7825.200000001118,
+        "toMs": 8164.4000000003725,
+        "gapMs": 339.19999999925494,
+        "before": "Processing revision 3 — step 3/4: building the integrity model…",
+        "after": "Processing revision 3 — step 5/5: sanitizing & previewing…"
+      },
+      {
+        "fromMs": 8175.10000000149,
+        "toMs": 8391.60000000149,
+        "gapMs": 216.5,
+        "before": "Processing revision 3 — step 5/5: sanitizing & previewing…",
+        "after": "Processing revision 3 — step 5/5: sanitizing & previewing…"
+      },
+      {
+        "fromMs": 8400.200000001118,
+        "toMs": 8591.800000000745,
+        "gapMs": 191.59999999962747,
+        "before": "Processing revision 3 — step 5/5: sanitizing & previewing…",
+        "after": "Processing revision 3 — step 5/5: sanitizing & previewing…"
+      },
+      {
+        "fromMs": 8647.900000000373,
+        "toMs": 8759,
+        "gapMs": 111.09999999962747,
+        "before": "Processing revision 3 — step 5/5: sanitizing & previewing…",
+        "after": "Processing revision 3 — step 5/5: sanitizing & previewing…"
+      },
+      {
+        "fromMs": 8850.200000001118,
+        "toMs": 8960.60000000149,
+        "gapMs": 110.40000000037253,
+        "before": "Processing revision 3 — step 5/5: sanitizing & previewing…",
+        "after": "Processing revision 3 — step 5/5: sanitizing & previewing…"
+      }
+    ],
+    "progress": [
+      {
+        "t": 345.40000000037253,
+        "text": "Processing revision 2…"
+      },
+      {
+        "t": 457.30000000074506,
+        "text": "Processing revision 2 — step 1/4: checking characters…"
+      },
+      {
+        "t": 519.2000000011176,
+        "text": "Processing revision 2 — step 2/4: parsing & building…"
+      },
+      {
+        "t": 867.1000000014901,
+        "text": "Processing revision 3…"
+      },
+      {
+        "t": 2233.4000000003725,
+        "text": "Processing revision 3 — step 1/4: checking characters…"
+      },
+      {
+        "t": 2255.9000000003725,
+        "text": "Processing revision 3 — step 2/4: parsing & building…"
+      },
+      {
+        "t": 5405,
+        "text": "Processing revision 3 — step 3/4: building the integrity model…"
+      },
+      {
+        "t": 7829,
+        "text": "Processing revision 3 — step 4/4: checking image references…"
+      },
+      {
+        "t": 8162.5,
+        "text": "Processing revision 3 — step 5/5: sanitizing & previewing…"
+      },
+      {
+        "t": 9089.60000000149,
+        "text": "Revision 3 · 344580 words"
+      }
+    ],
+    "revisionEdit": {
+      "requested": 457.30000000074506,
+      "currentTag": "pf-source-text",
+      "nativeSelection": {
+        "start": 2852794,
+        "end": 2852821,
+        "selectedCharacters": 27,
+        "tag": "pf-source-text"
+      },
+      "applied": 644.1000000014901,
+      "trustedInput": true,
+      "replacedMarker": true
+    },
+    "frames": [
+      {
+        "time": 9064.300000000745,
+        "stale": false,
+        "current": true
+      }
+    ],
+    "elapsedMs": 9139,
+    "maxGapMs": 390
+  },
+  "mixedPreview": {
+    "text": true,
+    "tex": [
+      "x^2+y^2=z^2"
+    ],
+    "typeset": 1
+  },
+  "cancel": {
+    "actualMs": 28.40000000037253,
+    "kind": "visible publish Cancel during real print job",
+    "sourceUnmodified": true,
+    "within2000Ms": true
+  },
+  "mixedReopenedHTML": {
+    "text": true,
+    "tex": [
+      "x^2+y^2=z^2"
+    ],
+    "typeset": 1
+  },
+  "html": {
+    "sha256": "76ac76c854f5474c8f53062bbfca4f4f582b046959bdb3f1dc03efb68dec528e",
+    "bytes": 4402420
+  },
+  "pdf": {
+    "sha256": "de268602e36a1ef00e02e9a469294d0f0887ce31084c7aacf555e04e120022b7",
+    "bytes": 8526833,
+    "pages": 1000,
+    "physicalPages": 1000,
+    "flattenedSha256": "379e95b5a0bb0e2709293d148c92129b2ec33c47bb5210622d9bee76e037194a",
+    "textSha256": "3661286ecb5f84f5a8e1b1dd8097b6d1ec3973e377a58c19f40f75c30d0ed953"
+  }
+}

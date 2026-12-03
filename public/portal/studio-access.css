@@ -1,0 +1,4 @@
+html:lang(id) [data-online-access] [lang="en"],html:lang(en) [data-online-access] [lang="id"] { display:none }
+#pf-access-dialog { max-inline-size:min(32rem,90vw); padding:1.25rem; background:Canvas; color:CanvasText }
+#pf-access-dialog::backdrop { background:rgb(0 0 0 / .55) }
+#pf-access-dialog button,#pf-access-dialog a { font:inherit; min-height:44px; padding:.45rem }

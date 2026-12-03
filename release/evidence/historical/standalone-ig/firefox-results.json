@@ -1,0 +1,462 @@
+{
+  "runId": "dynanca-final",
+  "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+  "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+  "platform": "linux",
+  "command": "node tests/local14/interaction-firefox.mjs",
+  "status": "FAIL",
+  "checks": [
+    {
+      "id": "IG-01",
+      "name": "shell F12",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "F12",
+        "code": "F12",
+        "shift": false,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-02",
+      "name": "shell i",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "I",
+        "code": "KeyI",
+        "shift": true,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-03",
+      "name": "shell j",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "J",
+        "code": "KeyJ",
+        "shift": true,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-04",
+      "name": "shell c",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "C",
+        "code": "KeyC",
+        "shift": true,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-05",
+      "name": "shell u",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "u",
+        "code": "KeyU",
+        "shift": false,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-06",
+      "name": "shell s",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "IMPLEMENTED_AND_VERIFIED",
+      "actual": {
+        "type": "keydown",
+        "key": "s",
+        "code": "KeyS",
+        "shift": false,
+        "trusted": true,
+        "prevented": true,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-10",
+      "name": "shell p",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "IMPLEMENTED_AND_VERIFIED",
+      "actual": {
+        "type": "keydown",
+        "key": "p",
+        "code": "KeyP",
+        "shift": false,
+        "trusted": true,
+        "prevented": true,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-11",
+      "name": "shell a",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "a",
+        "code": "KeyA",
+        "shift": false,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-01",
+      "name": "editor F12",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "F12",
+        "code": "F12",
+        "shift": false,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-02",
+      "name": "editor i",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "I",
+        "code": "KeyI",
+        "shift": true,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-03",
+      "name": "editor j",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "J",
+        "code": "KeyJ",
+        "shift": true,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-04",
+      "name": "editor c",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "C",
+        "code": "KeyC",
+        "shift": true,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-05",
+      "name": "editor u",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "u",
+        "code": "KeyU",
+        "shift": false,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-06",
+      "name": "editor s",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "s",
+        "code": "KeyS",
+        "shift": false,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-10",
+      "name": "editor p",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "p",
+        "code": "KeyP",
+        "shift": false,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-11",
+      "name": "editor a",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "IMPLEMENTED_AND_VERIFIED",
+      "actual": {
+        "type": "keydown",
+        "key": "a",
+        "code": "KeyA",
+        "shift": false,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-01",
+      "name": "preview F12",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "F12",
+        "code": "F12",
+        "shift": false,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-02",
+      "name": "preview i",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "I",
+        "code": "KeyI",
+        "shift": true,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-03",
+      "name": "preview j",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "J",
+        "code": "KeyJ",
+        "shift": true,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-04",
+      "name": "preview c",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "C",
+        "code": "KeyC",
+        "shift": true,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-05",
+      "name": "preview u",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "u",
+        "code": "KeyU",
+        "shift": false,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-06",
+      "name": "preview s",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "s",
+        "code": "KeyS",
+        "shift": false,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-10",
+      "name": "preview p",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "p",
+        "code": "KeyP",
+        "shift": false,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-11",
+      "name": "preview a",
+      "method": "Firefox WebDriver BiDi trusted keyboard",
+      "status": "FAILED",
+      "actual": {
+        "type": "keydown",
+        "key": "a",
+        "code": "KeyA",
+        "shift": false,
+        "trusted": true,
+        "prevented": false,
+        "cancelable": true
+      }
+    },
+    {
+      "id": "IG-07",
+      "name": "right click",
+      "method": "Firefox BiDi mouse, trusted button-2 down and delivered contextmenu log",
+      "actual": [
+        {
+          "type": "mousedown",
+          "button": 2,
+          "shift": false,
+          "trusted": true,
+          "prevented": false,
+          "cancelable": true
+        },
+        {
+          "type": "contextmenu",
+          "button": 2,
+          "shift": false,
+          "trusted": true,
+          "prevented": false,
+          "cancelable": true
+        },
+        {
+          "type": "mouseup",
+          "button": 2,
+          "shift": false,
+          "trusted": true,
+          "prevented": false,
+          "cancelable": true
+        }
+      ],
+      "status": "FAILED"
+    },
+    {
+      "id": "IG-07",
+      "name": "Shift + right click",
+      "method": "Firefox BiDi mouse, trusted button-2 down and delivered contextmenu log",
+      "actual": [
+        {
+          "type": "keydown",
+          "key": "Shift",
+          "code": "ShiftLeft",
+          "shift": true,
+          "trusted": true,
+          "prevented": false,
+          "cancelable": true
+        },
+        {
+          "type": "mousedown",
+          "button": 2,
+          "shift": true,
+          "trusted": true,
+          "prevented": false,
+          "cancelable": true
+        },
+        {
+          "type": "mouseup",
+          "button": 2,
+          "shift": true,
+          "trusted": true,
+          "prevented": false,
+          "cancelable": true
+        }
+      ],
+      "status": "BROWSER_RESERVED_OR_NOT_CANCELABLE"
+    },
+    {
+      "id": "IG-09",
+      "name": "read-only preview native selection",
+      "method": "Firefox BiDi trusted double-click",
+      "status": "IMPLEMENTED_AND_VERIFIED",
+      "actual": {
+        "selection": ""
+      }
+    },
+    {
+      "id": "IG-10",
+      "name": "official Save to PDF target",
+      "method": "same prepared Firefox document, official print click, configured local silent PDF destination, extract saved bytes",
+      "actual": {
+        "receipt": "Pages ready to print1 pages · rev 26 · content verification: passSHA-256 of the paginated HTML (not a PDF file): 616241adb5ba4d8d84e03334abd5b564530dc83ba433bceec65c79cb355e26ef✓ content-inventory — pass✓ page-structure — 0 selisih (nomor halaman, daftar isi, tautan internal)✓ page-count — 1✓ toc-stable — 1 putaran✓ no-overflow✓ no-blank-pages– browser-print-output — berkas PDF dibuat oleh dialog cetak peramban/OS; byte tidak teramati aplikasiPress “Open print dialog”, then choose a PDF destination.Open print dialogSave work bundle",
+        "events": [
+          "beforeprint",
+          "afterprint"
+        ],
+        "file": "firefox-official.pdf",
+        "bytes": 6215,
+        "sha256": "4c0b9a2de22f1b0c38c77046b384478e942e2c8deebe3c9925db2ff9d56a765f",
+        "text": "Firefox IG\nFF-GUARD-END\n\n1\n\n\f"
+      },
+      "status": "IMPLEMENTED_AND_VERIFIED"
+    }
+  ],
+  "browser": "firefox/153.8.0"
+}

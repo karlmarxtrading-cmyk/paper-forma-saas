@@ -1,0 +1,9 @@
+{"states": ["missing", "missing"], "expected": 1, "actual": 1, "stderr": "Missing or empty release lock: composer.lock\n"}
+{"states": ["missing", "empty"], "expected": 1, "actual": 1, "stderr": "Missing or empty release lock: composer.lock\n"}
+{"states": ["missing", "present"], "expected": 1, "actual": 1, "stderr": "Missing or empty release lock: composer.lock\n"}
+{"states": ["empty", "missing"], "expected": 1, "actual": 1, "stderr": "Missing or empty release lock: composer.lock\n"}
+{"states": ["empty", "empty"], "expected": 1, "actual": 1, "stderr": "Missing or empty release lock: composer.lock\n"}
+{"states": ["empty", "present"], "expected": 1, "actual": 1, "stderr": "Missing or empty release lock: composer.lock\n"}
+{"states": ["present", "missing"], "expected": 1, "actual": 1, "stderr": "Missing or empty release lock: package-lock.json\n"}
+{"states": ["present", "empty"], "expected": 1, "actual": 1, "stderr": "Missing or empty release lock: package-lock.json\n"}
+{"states": ["present", "present"], "expected": 0, "actual": 0, "stderr": ""}

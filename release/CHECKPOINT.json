@@ -1,0 +1,52 @@
+{
+  "localSourceCommit": "a11cd6aea71f3ac35330ddf8b7adb7856887e93a",
+  "productionCore": {
+    "app": "paperforma",
+    "version": "3.0.0-rc.17",
+    "profile": "production",
+    "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+    "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+    "node": "v24.22.3",
+    "engines": {
+      "node": "24.22.3",
+      "npm": ">=11.6.0 <12"
+    }
+  },
+  "g09Run": "40cf38da-d085-4df6-adde-f74b7e401906",
+  "gitPush": false,
+  "deploymentId": null,
+  "stagingVerified": false,
+  "realPaymentsActivated": false,
+  "qualified": {
+    "chrome": {
+      "runId": "8e9d0ca8-c590-45b6-bd3d-57a5d76c44fa",
+      "startedAt": "2026-12-03T14:58:50.369Z",
+      "endedAt": "2026-12-03T15:00:08.916Z",
+      "portalSha256": "8bb5306b254028dc1a90d93051d2bb3a8106e0ca37fd41a0204a92ff54a0dd6d",
+      "status": "PASS"
+    },
+    "firefox": {
+      "runId": "766fad2b-d9d1-4d65-ac15-d534d538a967",
+      "startedAt": "2026-12-03T15:01:53.716Z",
+      "endedAt": "2026-12-03T15:03:29.459Z",
+      "portalSha256": "8bb5306b254028dc1a90d93051d2bb3a8106e0ca37fd41a0204a92ff54a0dd6d",
+      "status": "PASS"
+    }
+  },
+  "commands": {
+    "sourceVerification": "sha256sum -c release/SOURCE_FILES.sha256",
+    "allFilesAfterExtraction": "sha256sum -c SHA256SUMS",
+    "archive": "python tools/qualification/contract/verify-repo-zip.py <archive>"
+  },
+  "mysql": "20261203T150628Z",
+  "openItems": [
+    "GATE-07",
+    "PAYMENT-05",
+    "EDITOR-05",
+    "EDITOR-07",
+    "OFFLINE-04",
+    "DELIVERY-03",
+    "DELIVERY-08",
+    "DELIVERY-09"
+  ]
+}

@@ -1,0 +1,175 @@
+name: PaperForma qualification
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main, production]
+  push:
+    branches: [main]
+    tags: ['rc17-*']
+permissions:
+  contents: read
+concurrency:
+  group: paperforma-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qualify:
+    name: Qualify (${{ matrix.database }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, mysql]
+    services:
+      mysql:
+        # Official MySQL 8.4.13.1 multi-platform manifest, verified 2026-12-02.
+        image: mysql@sha256:8c233bad33d520a7aae1c1e619c3a9775f4a1ba2d463d692fada04ec7f40be00
+        env:
+          MYSQL_ROOT_PASSWORD: isolated-ci-fixture
+          MYSQL_DATABASE: paperforma_test
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping -h localhost" --health-interval=5s --health-timeout=4s --health-retries=20
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      APP_URL: https://portal.paperforma.test
+      DB_CONNECTION: ${{ matrix.database }}
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_DATABASE: ${{ matrix.database == 'mysql' && 'paperforma_test' || ':memory:' }}
+      DB_USERNAME: root
+      DB_PASSWORD: isolated-ci-fixture
+      DB_URL: ''
+      QUEUE_CONNECTION: database
+      MAIL_MAILER: array
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      SESSION_SECURE_COOKIE: 'true'
+      PAPERFORMA_EXPECT_DB_DRIVER: ${{ matrix.database }}
+      PAPERFORMA_CHECKOUT_ENABLED: 'false'
+      PAPERFORMA_REVIEW_ENABLED: 'false'
+      PAPERFORMA_STUDIO_PRODUCTION_APPROVED: 'false'
+      PAPERFORMA_STUDIO_ORIGIN: https://studio.paperforma.test
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4.28'
+          extensions: pdo_mysql, pdo_sqlite, mbstring, intl, bcmath, dom, curl, pcntl, zip
+          tools: composer:2.11.3
+          coverage: none
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+          cache: npm
+      - name: Locked installation and production portal build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p evidence/ci
+          exec > >(tee evidence/ci/build.log) 2>&1
+          cp .env.example .env
+          php tools/check_lockfiles.php
+          composer validate --strict --no-check-publish
+          composer install --prefer-dist --no-interaction
+          php artisan key:generate
+          composer check-platform-reqs
+          composer audit --format=json > evidence/ci/composer-audit.json
+          npm ci --include=dev --no-fund
+          npm audit --json > evidence/ci/npm-audit.json
+          npm run build
+          (cd studio-source && npm ci && npm test && npm run test:acceptance && npm run build)
+          php tools/catalog-public-studio.php --check
+          test -s public/portal/build/manifest.json
+          python3 tools/verify_core.py
+          python3 tools/test_verify_core.py
+          python3 tools/test_verify_core.py --implementation php
+          python3 tools/build_manifest.py public/portal/build evidence/ci/portal-build-manifest.json
+      - name: Source quality and strict PHPUnit
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee evidence/ci/backend.log) 2>&1
+          if [ "$DB_CONNECTION" = mysql ]; then
+            php tools/require_test_database.php
+            php artisan migrate --force
+          fi
+          vendor/bin/pint --test
+          vendor/bin/phpstan analyse --no-progress
+          vendor/bin/phpunit --log-junit evidence/ci/phpunit.xml
+          python3 tools/check_junit.py evidence/ci/phpunit.xml
+          node --test tests/js/*.test.mjs
+      - name: One-origin Premium and offline migration on loopback
+        if: matrix.database == 'sqlite'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv /tmp/paperforma-browser-tools
+          source /tmp/paperforma-browser-tools/bin/activate
+          python -m pip install --require-hashes --only-binary=:all: -r tests/browser-requirements.lock
+          python -m playwright install --with-deps chromium
+          export PHP_BINARY="$(command -v php)"
+          export PF_CHROME="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          python tools/qualification/rc17/local-journey.py --mode staff --output evidence/ci/browser
+          python tools/qualification/rc17/local-journey.py --mode no-db --output evidence/ci/browser
+          node tools/qualification/contract/worker-upgrade.mjs evidence/ci/browser
+          python tools/qualification/contract/migration-restore.py evidence/ci/migration-restore.json
+          python tools/qualification/rc17/fortify-smtp.py
+      - name: MySQL concurrent authorization and settlement
+        if: matrix.database == 'mysql'
+        shell: bash
+        run: |
+          set -euo pipefail
+          php tools/owner_race.php > evidence/ci/owner-race.json
+          php tools/mysql-race.php --runs=20 > evidence/ci/mysql-race.log 2>&1
+      - name: Actual SMTP outage, worker crash and failed-job replay
+        if: matrix.database == 'sqlite'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/test_account_mail_worker.py --output evidence/ci/account-mail-worker.json
+          python3 tools/test_account_mail_worker.py --only-failure-replay --output evidence/ci/account-mail-replay.json
+          python3 tools/test_payment_mail_worker.py --output evidence/ci/payment-mail-worker.json
+      - name: Production install and caches without database access
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee evidence/ci/production-build.log) 2>&1
+          rm -rf vendor
+          composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+          composer check-platform-reqs --no-dev
+          export DB_HOST=127.0.0.1 DB_PORT=9 DB_CONNECTION=mysql
+          php artisan config:cache
+          php artisan route:cache
+          php artisan view:cache
+          php artisan config:clear
+          php artisan route:clear
+          php artisan view:clear
+          git diff --exit-code
+          git rev-parse HEAD > evidence/ci/source-commit.txt
+          php --version > evidence/ci/php-version.txt
+          node --version > evidence/ci/node-version.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: qualification-${{ matrix.database }}
+          path: evidence/ci/
+          if-no-files-found: error
+          retention-days: 14
+  reproducibility:
+    name: Compare two clean portal builds
+    needs: qualify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: qualification-*
+          path: results
+      - name: Require identical build manifests
+        run: |
+          set -eu
+          cmp results/qualification-sqlite/portal-build-manifest.json results/qualification-mysql/portal-build-manifest.json
+          cmp results/qualification-sqlite/source-commit.txt results/qualification-mysql/source-commit.txt

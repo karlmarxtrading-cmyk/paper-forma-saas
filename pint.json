@@ -1,0 +1,4 @@
+{
+    "preset": "laravel",
+    "notPath": ["bootstrap/studio-catalog.php"]
+}

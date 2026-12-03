@@ -1,0 +1,928 @@
+{
+  "schema": 1,
+  "runId": "8e9d0ca8-c590-45b6-bd3d-57a5d76c44fa",
+  "portal": {
+    "algorithm": "sorted relative path + NUL + lowercase hex SHA-256 + LF",
+    "inputs": [
+      "app",
+      "bootstrap/app.php",
+      "bootstrap/providers.php",
+      "bootstrap/studio-catalog.php",
+      "composer.lock",
+      "config",
+      "database/migrations",
+      "lang",
+      "package-lock.json",
+      "public/index.php",
+      "public/portal",
+      "resources",
+      "routes"
+    ],
+    "count": 239,
+    "sha256": "8bb5306b254028dc1a90d93051d2bb3a8106e0ca37fd41a0204a92ff54a0dd6d"
+  },
+  "scope": "loopback",
+  "origin": "https://127.0.0.1:36993",
+  "commit": "a11cd6aea71f3ac35330ddf8b7adb7856887e93a",
+  "deploymentId": null,
+  "startedAt": "2026-12-03T14:58:50.369Z",
+  "build": {
+    "app": "paperforma",
+    "version": "3.0.0-rc.17",
+    "profile": "production",
+    "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+    "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+    "node": "v24.22.3",
+    "engines": {
+      "node": "24.22.3",
+      "npm": ">=11.6.0 <12"
+    }
+  },
+  "browser": "HeadlessChrome/158.0.8127.0",
+  "steps": [
+    {
+      "name": "guestDenied-id",
+      "at": "2026-12-03T14:58:51.127Z"
+    },
+    {
+      "name": "loginForm-id",
+      "at": "2026-12-03T14:58:52.587Z",
+      "lang": "id",
+      "heading": "Masuk ke akun Anda",
+      "fields": [
+        "email",
+        "password"
+      ]
+    },
+    {
+      "name": "guestDenied-en",
+      "at": "2026-12-03T14:58:53.342Z"
+    },
+    {
+      "name": "loginForm-en",
+      "at": "2026-12-03T14:58:54.309Z",
+      "lang": "en",
+      "heading": "Log in to your account",
+      "fields": [
+        "email",
+        "password"
+      ]
+    },
+    {
+      "name": "languageSwitchKeepsForm",
+      "at": "2026-12-03T14:58:54.683Z",
+      "locale": "id",
+      "emailPreserved": true,
+      "passwordPreserved": true
+    },
+    {
+      "name": "registrationLanding",
+      "at": "2026-12-03T14:58:57.125Z",
+      "path": "/dashboard"
+    },
+    {
+      "name": "unverifiedDatabase",
+      "at": "2026-12-03T14:58:57.873Z",
+      "verified": false,
+      "premium": false,
+      "passwordIntact": true,
+      "adapterEnabled": false
+    },
+    {
+      "name": "freeDenied",
+      "at": "2026-12-03T14:58:58.366Z"
+    },
+    {
+      "name": "logoutEndsSession",
+      "at": "2026-12-03T14:58:59.748Z",
+      "path": "/login"
+    },
+    {
+      "name": "wrongPasswordRejected",
+      "at": "2026-12-03T14:59:01.495Z"
+    },
+    {
+      "name": "loginAgain",
+      "at": "2026-12-03T14:59:02.862Z",
+      "path": "/account"
+    },
+    {
+      "name": "verifiedLogin",
+      "at": "2026-12-03T14:59:07.101Z",
+      "verified": true,
+      "premium": true,
+      "passwordIntact": true,
+      "adapterEnabled": false
+    },
+    {
+      "name": "premiumStudio",
+      "at": "2026-12-03T14:59:09.643Z",
+      "resources": 7,
+      "transferredBytes": 1458307,
+      "decodedBytes": 1456207,
+      "navigationTTFBMs": 131.90000000037253,
+      "jsHeapBytes": 19300000,
+      "viewport": [
+        1420,
+        940
+      ]
+    },
+    {
+      "name": "studioInteraction",
+      "at": "2026-12-03T14:59:09.974Z",
+      "content": {
+        "key": "F12",
+        "trusted": true,
+        "prevented": true
+      },
+      "editor": {
+        "key": "F12",
+        "trusted": true,
+        "prevented": false
+      },
+      "nativeClipboardUndoRedoAndComposition": true
+    },
+    {
+      "name": "privateAssetColdRepeatLoad",
+      "at": "2026-12-03T14:59:14.011Z",
+      "path": "/studio/assets/main-C79CjYof.js",
+      "cold": {
+        "status": 200,
+        "cache": "no-store, no-transform, private",
+        "bytes": 1097831,
+        "ttfbMs": 231.39999999850988,
+        "totalMs": 244.39999999850988
+      },
+      "repeat": {
+        "status": 200,
+        "cache": "no-store, no-transform, private",
+        "bytes": 1097831,
+        "ttfbMs": 308.6000000014901,
+        "totalMs": 320.40000000037253
+      },
+      "concurrent": [
+        [
+          {
+            "status": 200,
+            "cache": "no-store, no-transform, private",
+            "bytes": 1097831,
+            "ttfbMs": 1322.5999999996275,
+            "totalMs": 1333.9000000003725
+          },
+          {
+            "status": 200,
+            "cache": "no-store, no-transform, private",
+            "bytes": 1097831,
+            "ttfbMs": 1454.7999999988824,
+            "totalMs": 1499.7999999988824
+          },
+          {
+            "status": 200,
+            "cache": "no-store, no-transform, private",
+            "bytes": 1097831,
+            "ttfbMs": 1634.199999999255,
+            "totalMs": 1659.699999999255
+          },
+          {
+            "status": 200,
+            "cache": "no-store, no-transform, private",
+            "bytes": 1097831,
+            "ttfbMs": 1766.800000000745,
+            "totalMs": 1773.800000000745
+          }
+        ],
+        [
+          {
+            "status": 200,
+            "cache": "no-store, no-transform, private",
+            "bytes": 1097831,
+            "ttfbMs": 170.39999999850988,
+            "totalMs": 185.39999999850988
+          },
+          {
+            "status": 200,
+            "cache": "no-store, no-transform, private",
+            "bytes": 1097831,
+            "ttfbMs": 330.5,
+            "totalMs": 334.90000000037253
+          },
+          {
+            "status": 200,
+            "cache": "no-store, no-transform, private",
+            "bytes": 1097831,
+            "ttfbMs": 446.09999999962747,
+            "totalMs": 457.40000000037253
+          },
+          {
+            "status": 200,
+            "cache": "no-store, no-transform, private",
+            "bytes": 1097831,
+            "ttfbMs": 575.8000000007451,
+            "totalMs": 591
+          }
+        ],
+        [
+          {
+            "status": 200,
+            "cache": "no-store, no-transform, private",
+            "bytes": 1097831,
+            "ttfbMs": 130.5,
+            "totalMs": 149.2000000011176
+          },
+          {
+            "status": 200,
+            "cache": "no-store, no-transform, private",
+            "bytes": 1097831,
+            "ttfbMs": 264.7999999988824,
+            "totalMs": 293.3999999985099
+          },
+          {
+            "status": 200,
+            "cache": "no-store, no-transform, private",
+            "bytes": 1097831,
+            "ttfbMs": 408.40000000037253,
+            "totalMs": 856.8000000007451
+          },
+          {
+            "status": 200,
+            "cache": "no-store, no-transform, private",
+            "bytes": 1097831,
+            "ttfbMs": 1079.2999999988824,
+            "totalMs": 1087.699999999255
+          }
+        ]
+      ],
+      "heapBefore": 19300000,
+      "heapAfter": 19300000
+    },
+    {
+      "name": "preview",
+      "at": "2026-12-03T14:59:15.087Z",
+      "marker": "PFS-8e9d0ca8-c590-45b6-bd3d-57a5d76c44fa"
+    },
+    {
+      "name": "autosaveReload",
+      "at": "2026-12-03T14:59:19.356Z",
+      "sourceSha256": "de71232e2af8a28a289259839e1d6edf6bca4e86bb509da82c852063192fa6fa"
+    },
+    {
+      "name": "restoreLogin",
+      "at": "2026-12-03T14:59:23.143Z",
+      "resources": 7,
+      "transferredBytes": 1458307,
+      "decodedBytes": 1456207,
+      "navigationTTFBMs": 115.19999999925494,
+      "jsHeapBytes": 14300000,
+      "viewport": [
+        1420,
+        940
+      ]
+    },
+    {
+      "name": "htmlExport",
+      "at": "2026-12-03T14:59:23.338Z",
+      "article": true,
+      "math": true,
+      "table": true
+    },
+    {
+      "name": "freshProjectRestore",
+      "at": "2026-12-03T14:59:23.338Z",
+      "sourceSha256": "de71232e2af8a28a289259839e1d6edf6bca4e86bb509da82c852063192fa6fa"
+    },
+    {
+      "name": "ordinaryVerifiedAdminDenied",
+      "at": "2026-12-03T14:59:23.521Z",
+      "status": 403
+    },
+    {
+      "name": "csrfMissingToken",
+      "at": "2026-12-03T14:59:24.349Z",
+      "status": 419
+    },
+    {
+      "name": "claimRemainsFree",
+      "at": "2026-12-03T14:59:29.267Z"
+    },
+    {
+      "name": "settledMemberStudio",
+      "at": "2026-12-03T14:59:35.796Z",
+      "resources": 7,
+      "transferredBytes": 1458307,
+      "decodedBytes": 1456207,
+      "navigationTTFBMs": 152.2000000011176,
+      "jsHeapBytes": 15200000,
+      "viewport": [
+        1420,
+        940
+      ]
+    },
+    {
+      "name": "staffKeyboardAnd320Reflow",
+      "at": "2026-12-03T14:59:36.602Z"
+    },
+    {
+      "name": "deniedRestoredTabPreservesDraft",
+      "at": "2026-12-03T14:59:37.594Z"
+    },
+    {
+      "name": "suspendEndsSessionUnsuspendFree",
+      "at": "2026-12-03T14:59:41.213Z"
+    },
+    {
+      "name": "hardDeleteWithRetainedAudit",
+      "at": "2026-12-03T14:59:42.557Z"
+    },
+    {
+      "name": "servedRelease",
+      "at": "2026-12-03T15:00:08.802Z",
+      "files": 188
+    }
+  ],
+  "http": [
+    {
+      "ttfbMs": 136.278,
+      "origin": null,
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "ttfbMs": 232.16,
+      "origin": null,
+      "method": "GET",
+      "path": "/studio/",
+      "status": 401
+    },
+    {
+      "ttfbMs": 122.613,
+      "origin": null,
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "ttfbMs": 240.067,
+      "origin": null,
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "ttfbMs": 430.376,
+      "origin": null,
+      "method": "GET",
+      "path": "/en",
+      "status": 200
+    },
+    {
+      "ttfbMs": 165.27,
+      "origin": null,
+      "method": "GET",
+      "path": "/studio/",
+      "status": 401
+    },
+    {
+      "ttfbMs": 132.723,
+      "origin": null,
+      "method": "GET",
+      "path": "/en",
+      "status": 200
+    },
+    {
+      "ttfbMs": 153.361,
+      "origin": null,
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "ttfbMs": 146.943,
+      "origin": null,
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "ttfbMs": 117.769,
+      "origin": null,
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "ttfbMs": 173.482,
+      "origin": null,
+      "method": "GET",
+      "path": "/register",
+      "status": 200
+    },
+    {
+      "ttfbMs": 452.953,
+      "origin": "null",
+      "method": "POST",
+      "path": "/register",
+      "status": 302
+    },
+    {
+      "ttfbMs": 137.888,
+      "origin": "null",
+      "method": "GET",
+      "path": "/dashboard",
+      "status": 200
+    },
+    {
+      "ttfbMs": 135.236,
+      "origin": null,
+      "method": "GET",
+      "path": "/studio/",
+      "status": 403
+    },
+    {
+      "ttfbMs": 129.039,
+      "origin": null,
+      "method": "GET",
+      "path": "/account",
+      "status": 200
+    },
+    {
+      "ttfbMs": 127.836,
+      "origin": "null",
+      "method": "POST",
+      "path": "/logout",
+      "status": 302
+    },
+    {
+      "ttfbMs": 129.905,
+      "origin": "null",
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "ttfbMs": 205.168,
+      "origin": null,
+      "method": "GET",
+      "path": "/account",
+      "status": 302
+    },
+    {
+      "ttfbMs": 228.695,
+      "origin": null,
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "ttfbMs": 540.78,
+      "origin": "null",
+      "method": "POST",
+      "path": "/login",
+      "status": 302
+    },
+    {
+      "ttfbMs": 596.655,
+      "origin": "null",
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "ttfbMs": 586.65,
+      "origin": "null",
+      "method": "POST",
+      "path": "/login",
+      "status": 302
+    },
+    {
+      "ttfbMs": 129.035,
+      "origin": "null",
+      "method": "GET",
+      "path": "/account",
+      "status": 200
+    },
+    {
+      "ttfbMs": 576.134,
+      "origin": null,
+      "method": "GET",
+      "path": "/account",
+      "status": 200
+    },
+    {
+      "ttfbMs": 141.439,
+      "origin": "null",
+      "method": "POST",
+      "path": "/logout",
+      "status": 302
+    },
+    {
+      "ttfbMs": 121.369,
+      "origin": "null",
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "ttfbMs": 158.496,
+      "origin": null,
+      "method": "GET",
+      "path": "/account",
+      "status": 302
+    },
+    {
+      "ttfbMs": 166.441,
+      "origin": null,
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "ttfbMs": 664.855,
+      "origin": "null",
+      "method": "POST",
+      "path": "/login",
+      "status": 302
+    },
+    {
+      "ttfbMs": 148.802,
+      "origin": "null",
+      "method": "GET",
+      "path": "/account",
+      "status": 200
+    },
+    {
+      "ttfbMs": 141.284,
+      "origin": null,
+      "method": "GET",
+      "path": "/account",
+      "status": 200
+    },
+    {
+      "ttfbMs": 143.805,
+      "origin": "null",
+      "method": "POST",
+      "path": "/launch",
+      "status": 200
+    },
+    {
+      "ttfbMs": 142.049,
+      "origin": "https://127.0.0.1:36993",
+      "method": "POST",
+      "path": "/workspace/enter",
+      "status": 303
+    },
+    {
+      "ttfbMs": 136.103,
+      "origin": "https://127.0.0.1:36993",
+      "method": "GET",
+      "path": "/workspace/premium",
+      "status": 200
+    },
+    {
+      "ttfbMs": 133.956,
+      "origin": null,
+      "method": "GET",
+      "path": "/workspace/premium",
+      "status": 200
+    },
+    {
+      "ttfbMs": 126.365,
+      "origin": null,
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "ttfbMs": 640.346,
+      "origin": "null",
+      "method": "POST",
+      "path": "/login",
+      "status": 302
+    },
+    {
+      "ttfbMs": 134.533,
+      "origin": "null",
+      "method": "GET",
+      "path": "/dashboard",
+      "status": 200
+    },
+    {
+      "ttfbMs": 165.91,
+      "origin": "null",
+      "method": "POST",
+      "path": "/launch",
+      "status": 200
+    },
+    {
+      "ttfbMs": 152.311,
+      "origin": "https://127.0.0.1:36993",
+      "method": "POST",
+      "path": "/workspace/enter",
+      "status": 303
+    },
+    {
+      "ttfbMs": 120.033,
+      "origin": "https://127.0.0.1:36993",
+      "method": "GET",
+      "path": "/workspace/premium",
+      "status": 200
+    },
+    {
+      "ttfbMs": 176.343,
+      "origin": null,
+      "method": "GET",
+      "path": "/admin",
+      "status": 403
+    },
+    {
+      "ttfbMs": 176.542,
+      "origin": null,
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "ttfbMs": 151.922,
+      "origin": "https://127.0.0.1:36993",
+      "method": "POST",
+      "path": "/login",
+      "status": 419
+    },
+    {
+      "ttfbMs": 204.538,
+      "origin": null,
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "ttfbMs": 605.227,
+      "origin": "null",
+      "method": "POST",
+      "path": "/login",
+      "status": 302
+    },
+    {
+      "ttfbMs": 128.136,
+      "origin": "null",
+      "method": "GET",
+      "path": "/dashboard",
+      "status": 200
+    },
+    {
+      "ttfbMs": 243.54,
+      "origin": null,
+      "method": "GET",
+      "path": "/workspace/access",
+      "status": 403
+    },
+    {
+      "ttfbMs": 213.171,
+      "origin": null,
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "ttfbMs": 386.677,
+      "origin": "null",
+      "method": "POST",
+      "path": "/login",
+      "status": 302
+    },
+    {
+      "ttfbMs": 122.574,
+      "origin": null,
+      "method": "GET",
+      "path": "/account",
+      "status": 200
+    },
+    {
+      "ttfbMs": 142.97,
+      "origin": null,
+      "method": "GET",
+      "path": "/account",
+      "status": 200
+    },
+    {
+      "ttfbMs": 196.465,
+      "origin": "null",
+      "method": "POST",
+      "path": "/launch",
+      "status": 200
+    },
+    {
+      "ttfbMs": 202.636,
+      "origin": "https://127.0.0.1:36993",
+      "method": "POST",
+      "path": "/workspace/enter",
+      "status": 303
+    },
+    {
+      "ttfbMs": 159.452,
+      "origin": "https://127.0.0.1:36993",
+      "method": "GET",
+      "path": "/workspace/premium",
+      "status": 200
+    },
+    {
+      "ttfbMs": 341.456,
+      "origin": null,
+      "method": "GET",
+      "path": "/workspace/access",
+      "status": 401
+    },
+    {
+      "ttfbMs": 347.966,
+      "origin": null,
+      "method": "GET",
+      "path": "/workspace/access",
+      "status": 401
+    },
+    {
+      "ttfbMs": 155.476,
+      "origin": null,
+      "method": "GET",
+      "path": "/workspace/premium",
+      "status": 401
+    },
+    {
+      "ttfbMs": 135.704,
+      "origin": null,
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "ttfbMs": 771.212,
+      "origin": "null",
+      "method": "POST",
+      "path": "/login",
+      "status": 302
+    },
+    {
+      "ttfbMs": 198.964,
+      "origin": "null",
+      "method": "GET",
+      "path": "/dashboard",
+      "status": 200
+    },
+    {
+      "ttfbMs": 169.029,
+      "origin": null,
+      "method": "GET",
+      "path": "/workspace/access",
+      "status": 403
+    }
+  ],
+  "errors": [],
+  "screenshots": {
+    "login-id.png": "2cf556177c7505dfd1c94da1107eba823feba84d8e91a9e762c5b41e22fdebad",
+    "login-en.png": "26d24f8095afef513de27de6c8be79776c9987c75e54ef0ec2f682aa588b3fdb",
+    "registered.png": "4691414ce27026cefe4150fee13a2a8fa91548d51a373f306f3e473e168dd372",
+    "studio.png": "db1002b29bf290dbf429cdf62df4b7455bc2de64ea090a5bdcac913ac7aae882",
+    "restored.png": "9a975c8ff46a9cd4c4fd9008640635e6905ce8118dd63ca93ce2825c0097bbc7",
+    "admin-users-320.png": "fa68251d9ada3b59048f5652b1e29eb4c0e6b86b1482b6fa677d12dfd58a9c8d",
+    "staff-audit.png": "d82c41426d58343fa2d1378de4358e8c0ba1630cc78f016e273042639bf91bb1"
+  },
+  "exports": {
+    "marker": "PFS-8e9d0ca8-c590-45b6-bd3d-57a5d76c44fa",
+    "sourceSha256": "de71232e2af8a28a289259839e1d6edf6bca4e86bb509da82c852063192fa6fa",
+    "projectSha256": "59fb6e2534d97395e0d206dbd9381945ec4f8da102a23d2c55786077d0b8391d",
+    "htmlSha256": "1639096bf87795454d4c4df4011099585838134077a9f73031ed6b6b4b877c7b"
+  },
+  "status": "PASS",
+  "documentRequests": [
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/tex-renderer-CeC1_JK9.js",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/KaTeX_Main-Regular-B22Nviop.woff2",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/KaTeX_Math-Italic-t53AETM-.woff2",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/KaTeX_Size3-Regular-gV2CO0n9.woff2",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/katex.min-DDtwLco6.js",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/workspace/premium",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/main-C79CjYof.js",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/templates-H3U9GWcP.js",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/paginate-error-DU5pTOeq.js",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/diagram-policy-CIMI_QI-.js",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/_commonjsHelpers-Cpj98o6Y.js",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/katex-C-g2SbSj.js",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/main-BBDaw1L1.css",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/portal/studio-access.css",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/portal/interaction-guard-v2.js",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/portal/paid-session.js",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/engine.worker-DiEyksMR.js",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/tex-renderer-CeC1_JK9.js",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/font-assets-BcL3SExd.js",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/inter-latin-400-normal-C38fXH4l.woff2",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/inter-latin-600-normal-LgqL8muc.woff2",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/inter-latin-700-normal-Yt3aPRUw.woff2",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/KaTeX_Main-Regular-B22Nviop.woff2",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/KaTeX_Math-Italic-t53AETM-.woff2",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/KaTeX_Size3-Regular-gV2CO0n9.woff2",
+      "method": "GET"
+    },
+    {
+      "origin": "https://127.0.0.1:36993",
+      "path": "/studio/assets/katex.min-DDtwLco6.js",
+      "method": "GET"
+    }
+  ],
+  "finishedAt": "2026-12-03T15:00:08.916Z"
+}

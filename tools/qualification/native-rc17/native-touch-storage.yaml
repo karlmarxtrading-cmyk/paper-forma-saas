@@ -1,0 +1,26 @@
+appId: com.apple.mobilesafari
+---
+# The same Simulator retains the synthetic document from the successful touch run.
+- assertVisible: ".*PaperForma mobile 314159.*"
+- tapOn: "Not saved"
+- extendedWaitUntil:
+    visible: ".*Storage & projects.*"
+    timeout: 25000
+- takeScreenshot: storage-dialog
+- scrollUntilVisible:
+    element: ".*Save projects automatically.*"
+    direction: DOWN
+- tapOn: ".*Save projects automatically.*"
+- scrollUntilVisible:
+    element: ".*Last saved on device.*"
+    direction: UP
+- takeScreenshot: saved
+- stopApp: com.apple.mobilesafari
+- openLink: http://127.0.0.1:4872/studio/?case=cold-recovery#/workspace
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 30000
+- tapOn: "Continue"
+- tapOn: "Preview"
+- assertVisible: ".*PaperForma mobile 314159.*"
+- takeScreenshot: app-restart-recovered

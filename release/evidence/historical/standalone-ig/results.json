@@ -1,0 +1,107 @@
+{
+  "contract": "PF-LOCAL-IG-1.0",
+  "runId": "dynanca-final",
+  "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+  "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+  "command": "node tests/local14/interaction-firefox.mjs && node tests/local14/interaction-production.mjs",
+  "platform": "linux",
+  "started": "2026-12-03T14:52:58.529Z",
+  "status": "FAIL",
+  "rows": [
+    {
+      "id": "IG-01",
+      "status": "FAIL",
+      "subcases": [
+        {
+          "name": "shell F12",
+          "method": "trusted renderer keyboard / delivered event",
+          "actual": [
+            {
+              "type": "keydown",
+              "key": "F12",
+              "code": "F12",
+              "prevented": false,
+              "trusted": true,
+              "cancelable": true,
+              "composing": false,
+              "target": "BUTTON"
+            }
+          ],
+          "status": "FAILED"
+        }
+      ]
+    },
+    {
+      "id": "IG-02",
+      "status": "NOT_RUN",
+      "subcases": []
+    },
+    {
+      "id": "IG-03",
+      "status": "NOT_RUN",
+      "subcases": []
+    },
+    {
+      "id": "IG-04",
+      "status": "NOT_RUN",
+      "subcases": []
+    },
+    {
+      "id": "IG-05",
+      "status": "NOT_RUN",
+      "subcases": []
+    },
+    {
+      "id": "IG-06",
+      "status": "NOT_RUN",
+      "subcases": []
+    },
+    {
+      "id": "IG-07",
+      "status": "NOT_RUN",
+      "subcases": []
+    },
+    {
+      "id": "IG-08",
+      "status": "NOT_RUN",
+      "subcases": [
+        {
+          "name": "file picker path preserves complete source",
+          "method": "real input file selection + production dispatcher",
+          "actual": "# IG begin\n\nSensitive boundary data stays local.\n\n```js\nlet visible = 42;\n```\n\n[Inside](#end)\n\n## End\n\nIG_END_CONTENT",
+          "status": "IMPLEMENTED_AND_VERIFIED"
+        }
+      ]
+    },
+    {
+      "id": "IG-09",
+      "status": "NOT_RUN",
+      "subcases": []
+    },
+    {
+      "id": "IG-10",
+      "status": "NOT_RUN",
+      "subcases": []
+    },
+    {
+      "id": "IG-11",
+      "status": "NOT_RUN",
+      "subcases": []
+    }
+  ],
+  "platformLimits": [
+    {
+      "scope": "Windows/macOS keyboard hardware and AT, desktop browser menus, browser chrome interception",
+      "status": "NOT_RUN",
+      "explanation": "These controls are outside the Linux Chromium renderer exercised here. A delivered event does not establish whether an operating-system shortcut can be intercepted."
+    }
+  ],
+  "browser": "HeadlessChrome/158.0.8127.0",
+  "error": {
+    "stage": "shell keyboard",
+    "message": "shell F12: [{\"type\":\"keydown\",\"key\":\"F12\",\"code\":\"F12\",\"prevented\":false,\"trusted\":true,\"cancelable\":true,\"composing\":false,\"target\":\"BUTTON\"}]",
+    "stack": "AssertionError [ERR_ASSERTION]: shell F12: [{\"type\":\"keydown\",\"key\":\"F12\",\"code\":\"F12\",\"prevented\":false,\"trusted\":true,\"cancelable\":true,\"composing\":false,\"target\":\"BUTTON\"}]\n    at check (file:///workspace/scratch/c9c17ce3a180/contract-work/final-checkout/studio-source/tests/local14/interaction-production.mjs:41:83)\n    at keyMatrix (file:///workspace/scratch/c9c17ce3a180/contract-work/final-checkout/studio-source/tests/local14/interaction-production.mjs:77:5)\n    at async file:///workspace/scratch/c9c17ce3a180/contract-work/final-checkout/studio-source/tests/local14/interaction-production.mjs:130:3"
+  },
+  "pageErrors": [],
+  "finished": "2026-12-03T14:52:59.988Z"
+}

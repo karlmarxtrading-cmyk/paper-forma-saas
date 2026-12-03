@@ -1,0 +1,7 @@
+@media print {
+  body:has(#view-workspace:not([hidden])) > * { display:none !important; }
+  body:has(#view-workspace:not([hidden])) { display:block !important; background:white; color:black; }
+  body:has(#view-workspace:not([hidden]))::after { display:block; content:"To print your document or save a PDF, use the export and print controls in PaperForma."; font:12pt sans-serif; }
+  html:lang(id) body:has(#view-workspace:not([hidden]))::after { content:"Untuk mencetak dokumen atau menyimpan PDF, gunakan tombol ekspor dan cetak di PaperForma."; }
+  dialog::backdrop { display:none; }
+}

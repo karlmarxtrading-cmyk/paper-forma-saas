@@ -1,0 +1,2 @@
+186 staging files verified.
+Success and intentional digest mismatch preserved all 186 file hashes.

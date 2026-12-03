@@ -1,0 +1,957 @@
+{
+  "tool": "tests/e2e/pdf-verify.mjs",
+  "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+  "distQaTreeSha256": "3a0a19f81a4e8e994136a835cdc11c675b7c96f446fbe36785abc65e21ba7e3d",
+  "at": "2026-12-03T14:54:14.521Z",
+  "note": "PDF dihasilkan oleh mesin cetak browser headless dari HTML datar yang sama dengan yang dibuka dialog cetak. Dialog cetak native TIDAK diuji di sini.",
+  "summary": {
+    "total": 8,
+    "pass": 8,
+    "fail": 0
+  },
+  "results": [
+    {
+      "id": "small-mixed-A4",
+      "sourceBytes": 25289,
+      "paper": "A4",
+      "orientation": "portrait",
+      "previewMs": 735,
+      "layoutMs": 1705,
+      "appVerification": {
+        "status": "pass",
+        "pages": 10,
+        "inventory": [],
+        "structure": [],
+        "lostBlocks": 0
+      },
+      "layoutStatus": "done",
+      "blockingIssues": [
+        "PDF_PRIVATE_GLYPH",
+        "PDF_PRIVATE_GLYPH"
+      ],
+      "pages": 10,
+      "meta": {
+        "externalTargets": [
+          "https://contoh.id/laporan",
+          "https://example.org/docs",
+          "https://contoh.id/sumber"
+        ],
+        "internalLinks": 13,
+        "rasterImages": 2,
+        "title": "Laporan Uji Campuran PaperForma",
+        "pages": 10,
+        "glyphNotBundledReported": true
+      },
+      "engines": [
+        {
+          "engine": "Chrome HeadlessChrome/158.0.8127.0",
+          "ms": 287,
+          "file": "evidence/pdf/small-mixed-A4.chrome.pdf",
+          "bytes": 333667,
+          "checks": {
+            "pypdfReadable": true,
+            "qpdfValid": true,
+            "pageCount": true,
+            "fontsEmbedded": true,
+            "noType3": true,
+            "rasterImagesPresent": true,
+            "externalLinks": true,
+            "internalLinks": true,
+            "allBlocksPresent": true,
+            "allCellsPresent": true,
+            "noUnexpectedBlank": true,
+            "pageNumbers": true
+          },
+          "problems": [],
+          "pages": 10,
+          "pdfVersion": "1.4",
+          "structureInspector": "pypdf strict reader + page streams",
+          "fonts": 14,
+          "type3Fonts": [],
+          "unsupportedGlyphsReported": true,
+          "images": 2,
+          "linkAnnots": {
+            "uri": 3,
+            "internal": 14
+          },
+          "rawOrderMatches": 1,
+          "text": {
+            "pagesChecked": 10,
+            "blocksMissing": 0,
+            "missingSample": [],
+            "tableCellsMissing": 0,
+            "blankPages": [],
+            "pageNumberMissing": [],
+            "pagesWithHeaderTitle": 1
+          },
+          "visualReview": {
+            "formulas": 3,
+            "status": "NOT_RUN",
+            "note": "Text/annotation checks do not prove equation glyph geometry or visual clipping."
+          },
+          "status": "pass"
+        },
+        {
+          "engine": "Firefox firefox/153.8.0",
+          "ms": 5683,
+          "file": "evidence/pdf/small-mixed-A4.firefox.pdf",
+          "bytes": 95342,
+          "checks": {
+            "pypdfReadable": true,
+            "qpdfValid": true,
+            "pageCount": true,
+            "fontsEmbedded": true,
+            "noType3": true,
+            "rasterImagesPresent": true,
+            "externalLinks": true,
+            "internalLinks": true,
+            "allBlocksPresent": true,
+            "allCellsPresent": true,
+            "noUnexpectedBlank": true,
+            "pageNumbers": true
+          },
+          "problems": [],
+          "pages": 10,
+          "pdfVersion": "1.7",
+          "structureInspector": "pypdf strict reader + page streams",
+          "fonts": 18,
+          "type3Fonts": [],
+          "unsupportedGlyphsReported": true,
+          "images": 18,
+          "linkAnnots": {
+            "uri": 6,
+            "internal": 64
+          },
+          "rawOrderMatches": 3,
+          "text": {
+            "pagesChecked": 10,
+            "blocksMissing": 0,
+            "missingSample": [],
+            "tableCellsMissing": 0,
+            "blankPages": [],
+            "pageNumberMissing": [],
+            "pagesWithHeaderTitle": 1
+          },
+          "visualReview": {
+            "formulas": 3,
+            "status": "NOT_RUN",
+            "note": "Text/annotation checks do not prove equation glyph geometry or visual clipping."
+          },
+          "status": "pass"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "trigonometry-A4",
+      "sourceBytes": 1488,
+      "paper": "A4",
+      "orientation": "portrait",
+      "previewMs": 247,
+      "layoutMs": 611,
+      "appVerification": {
+        "status": "pass",
+        "pages": 3,
+        "inventory": [],
+        "structure": [],
+        "lostBlocks": 0
+      },
+      "layoutStatus": "done",
+      "blockingIssues": [],
+      "pages": 3,
+      "meta": {
+        "externalTargets": [],
+        "internalLinks": 4,
+        "rasterImages": 0,
+        "title": "Trigonometri: korpus pemeriksaan",
+        "pages": 3,
+        "glyphNotBundledReported": false
+      },
+      "engines": [
+        {
+          "engine": "Chrome HeadlessChrome/158.0.8127.0",
+          "ms": 407,
+          "file": "evidence/pdf/trigonometry-A4.chrome.pdf",
+          "bytes": 55621,
+          "checks": {
+            "pypdfReadable": true,
+            "qpdfValid": true,
+            "pageCount": true,
+            "fontsEmbedded": true,
+            "noType3": true,
+            "rasterImagesPresent": true,
+            "externalLinks": true,
+            "internalLinks": true,
+            "allBlocksPresent": true,
+            "allCellsPresent": true,
+            "noUnexpectedBlank": true,
+            "pageNumbers": true
+          },
+          "problems": [],
+          "pages": 3,
+          "pdfVersion": "1.4",
+          "structureInspector": "pypdf strict reader + page streams",
+          "fonts": 7,
+          "type3Fonts": [],
+          "unsupportedGlyphsReported": false,
+          "images": 0,
+          "linkAnnots": {
+            "uri": 0,
+            "internal": 4
+          },
+          "text": {
+            "pagesChecked": 3,
+            "blocksMissing": 0,
+            "missingSample": [],
+            "tableCellsMissing": 0,
+            "blankPages": [],
+            "pageNumberMissing": [],
+            "pagesWithHeaderTitle": 1
+          },
+          "visualReview": {
+            "formulas": 21,
+            "status": "NOT_RUN",
+            "note": "Text/annotation checks do not prove equation glyph geometry or visual clipping."
+          },
+          "status": "pass"
+        },
+        {
+          "engine": "Firefox firefox/153.8.0",
+          "ms": 2113,
+          "file": "evidence/pdf/trigonometry-A4.firefox.pdf",
+          "bytes": 46167,
+          "checks": {
+            "pypdfReadable": true,
+            "qpdfValid": true,
+            "pageCount": true,
+            "fontsEmbedded": true,
+            "noType3": true,
+            "rasterImagesPresent": true,
+            "externalLinks": true,
+            "internalLinks": true,
+            "allBlocksPresent": true,
+            "allCellsPresent": true,
+            "noUnexpectedBlank": true,
+            "pageNumbers": true
+          },
+          "problems": [],
+          "pages": 3,
+          "pdfVersion": "1.7",
+          "structureInspector": "pypdf strict reader + page streams",
+          "fonts": 9,
+          "type3Fonts": [],
+          "unsupportedGlyphsReported": false,
+          "images": 0,
+          "linkAnnots": {
+            "uri": 0,
+            "internal": 24
+          },
+          "text": {
+            "pagesChecked": 3,
+            "blocksMissing": 0,
+            "missingSample": [],
+            "tableCellsMissing": 0,
+            "blankPages": [],
+            "pageNumberMissing": [],
+            "pagesWithHeaderTitle": 1
+          },
+          "visualReview": {
+            "formulas": 21,
+            "status": "NOT_RUN",
+            "note": "Text/annotation checks do not prove equation glyph geometry or visual clipping."
+          },
+          "status": "pass"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "einstein-A4",
+      "sourceBytes": 946,
+      "paper": "A4",
+      "orientation": "portrait",
+      "previewMs": 178,
+      "layoutMs": 603,
+      "appVerification": {
+        "status": "pass",
+        "pages": 1,
+        "inventory": [],
+        "structure": [],
+        "lostBlocks": 0
+      },
+      "layoutStatus": "done",
+      "blockingIssues": [],
+      "pages": 1,
+      "meta": {
+        "externalTargets": [],
+        "internalLinks": 0,
+        "rasterImages": 0,
+        "title": "Relativitas khusus Einstein",
+        "pages": 1,
+        "glyphNotBundledReported": false
+      },
+      "engines": [
+        {
+          "engine": "Chrome HeadlessChrome/158.0.8127.0",
+          "ms": 93,
+          "file": "evidence/pdf/einstein-A4.chrome.pdf",
+          "bytes": 48615,
+          "checks": {
+            "pypdfReadable": true,
+            "qpdfValid": true,
+            "pageCount": true,
+            "fontsEmbedded": true,
+            "noType3": true,
+            "rasterImagesPresent": true,
+            "externalLinks": true,
+            "internalLinks": true,
+            "allBlocksPresent": true,
+            "allCellsPresent": true,
+            "noUnexpectedBlank": true,
+            "pageNumbers": true
+          },
+          "problems": [],
+          "pages": 1,
+          "pdfVersion": "1.4",
+          "structureInspector": "pypdf strict reader + page streams",
+          "fonts": 8,
+          "type3Fonts": [],
+          "unsupportedGlyphsReported": false,
+          "images": 0,
+          "linkAnnots": {
+            "uri": 0,
+            "internal": 0
+          },
+          "text": {
+            "pagesChecked": 1,
+            "blocksMissing": 0,
+            "missingSample": [],
+            "tableCellsMissing": 0,
+            "blankPages": [],
+            "pageNumberMissing": [],
+            "pagesWithHeaderTitle": 0
+          },
+          "visualReview": {
+            "formulas": 11,
+            "status": "NOT_RUN",
+            "note": "Text/annotation checks do not prove equation glyph geometry or visual clipping."
+          },
+          "status": "pass"
+        },
+        {
+          "engine": "Firefox firefox/153.8.0",
+          "ms": 245,
+          "file": "evidence/pdf/einstein-A4.firefox.pdf",
+          "bytes": 43165,
+          "checks": {
+            "pypdfReadable": true,
+            "qpdfValid": true,
+            "pageCount": true,
+            "fontsEmbedded": true,
+            "noType3": true,
+            "rasterImagesPresent": true,
+            "externalLinks": true,
+            "internalLinks": true,
+            "allBlocksPresent": true,
+            "allCellsPresent": true,
+            "noUnexpectedBlank": true,
+            "pageNumbers": true
+          },
+          "problems": [],
+          "pages": 1,
+          "pdfVersion": "1.7",
+          "structureInspector": "pypdf strict reader + page streams",
+          "fonts": 10,
+          "type3Fonts": [],
+          "unsupportedGlyphsReported": false,
+          "images": 0,
+          "linkAnnots": {
+            "uri": 0,
+            "internal": 0
+          },
+          "text": {
+            "pagesChecked": 1,
+            "blocksMissing": 0,
+            "missingSample": [],
+            "tableCellsMissing": 0,
+            "blankPages": [],
+            "pageNumberMissing": [],
+            "pagesWithHeaderTitle": 0
+          },
+          "visualReview": {
+            "formulas": 11,
+            "status": "NOT_RUN",
+            "note": "Text/annotation checks do not prove equation glyph geometry or visual clipping."
+          },
+          "status": "pass"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "small-mixed-Letter-landscape",
+      "sourceBytes": 25289,
+      "paper": "Letter",
+      "orientation": "landscape",
+      "previewMs": 773,
+      "layoutMs": 1856,
+      "appVerification": {
+        "status": "pass",
+        "pages": 13,
+        "inventory": [],
+        "structure": [],
+        "lostBlocks": 0
+      },
+      "layoutStatus": "done",
+      "blockingIssues": [
+        "PDF_PRIVATE_GLYPH",
+        "PDF_PRIVATE_GLYPH"
+      ],
+      "pages": 13,
+      "meta": {
+        "externalTargets": [
+          "https://contoh.id/laporan",
+          "https://example.org/docs",
+          "https://contoh.id/sumber"
+        ],
+        "internalLinks": 13,
+        "rasterImages": 2,
+        "title": "Laporan Uji Campuran PaperForma",
+        "pages": 13,
+        "glyphNotBundledReported": true
+      },
+      "engines": [
+        {
+          "engine": "Chrome HeadlessChrome/158.0.8127.0",
+          "ms": 382,
+          "file": "evidence/pdf/small-mixed-Letter-landscape.chrome.pdf",
+          "bytes": 340205,
+          "checks": {
+            "pypdfReadable": true,
+            "qpdfValid": true,
+            "pageCount": true,
+            "fontsEmbedded": true,
+            "noType3": true,
+            "rasterImagesPresent": true,
+            "externalLinks": true,
+            "internalLinks": true,
+            "allBlocksPresent": true,
+            "allCellsPresent": true,
+            "noUnexpectedBlank": true,
+            "pageNumbers": true
+          },
+          "problems": [],
+          "pages": 13,
+          "pdfVersion": "1.4",
+          "structureInspector": "pypdf strict reader + page streams",
+          "fonts": 14,
+          "type3Fonts": [],
+          "unsupportedGlyphsReported": true,
+          "images": 2,
+          "linkAnnots": {
+            "uri": 3,
+            "internal": 14
+          },
+          "text": {
+            "pagesChecked": 13,
+            "blocksMissing": 0,
+            "missingSample": [],
+            "tableCellsMissing": 0,
+            "blankPages": [],
+            "pageNumberMissing": [],
+            "pagesWithHeaderTitle": 1
+          },
+          "visualReview": {
+            "formulas": 3,
+            "status": "NOT_RUN",
+            "note": "Text/annotation checks do not prove equation glyph geometry or visual clipping."
+          },
+          "status": "pass"
+        },
+        {
+          "engine": "Firefox firefox/153.8.0",
+          "ms": 5819,
+          "file": "evidence/pdf/small-mixed-Letter-landscape.firefox.pdf",
+          "bytes": 98579,
+          "checks": {
+            "pypdfReadable": true,
+            "qpdfValid": true,
+            "pageCount": true,
+            "fontsEmbedded": true,
+            "noType3": true,
+            "rasterImagesPresent": true,
+            "externalLinks": true,
+            "internalLinks": true,
+            "allBlocksPresent": true,
+            "allCellsPresent": true,
+            "noUnexpectedBlank": true,
+            "pageNumbers": true
+          },
+          "problems": [],
+          "pages": 13,
+          "pdfVersion": "1.7",
+          "structureInspector": "pypdf strict reader + page streams",
+          "fonts": 18,
+          "type3Fonts": [],
+          "unsupportedGlyphsReported": true,
+          "images": 18,
+          "linkAnnots": {
+            "uri": 6,
+            "internal": 64
+          },
+          "rawOrderMatches": 3,
+          "text": {
+            "pagesChecked": 13,
+            "blocksMissing": 0,
+            "missingSample": [],
+            "tableCellsMissing": 0,
+            "blankPages": [],
+            "pageNumberMissing": [],
+            "pagesWithHeaderTitle": 1
+          },
+          "visualReview": {
+            "formulas": 3,
+            "status": "NOT_RUN",
+            "note": "Text/annotation checks do not prove equation glyph geometry or visual clipping."
+          },
+          "status": "pass"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "small-mixed-A5",
+      "sourceBytes": 25289,
+      "paper": "A5",
+      "orientation": "portrait",
+      "previewMs": 664,
+      "layoutMs": 2049,
+      "appVerification": {
+        "status": "pass",
+        "pages": 20,
+        "inventory": [],
+        "structure": [],
+        "lostBlocks": 0
+      },
+      "layoutStatus": "done",
+      "blockingIssues": [
+        "PDF_PRIVATE_GLYPH",
+        "PDF_PRIVATE_GLYPH"
+      ],
+      "pages": 20,
+      "meta": {
+        "externalTargets": [
+          "https://contoh.id/laporan",
+          "https://example.org/docs",
+          "https://contoh.id/sumber"
+        ],
+        "internalLinks": 13,
+        "rasterImages": 2,
+        "title": "Laporan Uji Campuran PaperForma",
+        "pages": 20,
+        "glyphNotBundledReported": true
+      },
+      "engines": [
+        {
+          "engine": "Chrome HeadlessChrome/158.0.8127.0",
+          "ms": 286,
+          "file": "evidence/pdf/small-mixed-A5.chrome.pdf",
+          "bytes": 356556,
+          "checks": {
+            "pypdfReadable": true,
+            "qpdfValid": true,
+            "pageCount": true,
+            "fontsEmbedded": true,
+            "noType3": true,
+            "rasterImagesPresent": true,
+            "externalLinks": true,
+            "internalLinks": true,
+            "allBlocksPresent": true,
+            "allCellsPresent": true,
+            "noUnexpectedBlank": true,
+            "pageNumbers": true
+          },
+          "problems": [],
+          "pages": 20,
+          "pdfVersion": "1.4",
+          "structureInspector": "pypdf strict reader + page streams",
+          "fonts": 14,
+          "type3Fonts": [],
+          "unsupportedGlyphsReported": true,
+          "images": 2,
+          "linkAnnots": {
+            "uri": 3,
+            "internal": 15
+          },
+          "text": {
+            "pagesChecked": 20,
+            "blocksMissing": 0,
+            "missingSample": [],
+            "tableCellsMissing": 0,
+            "blankPages": [],
+            "pageNumberMissing": [],
+            "pagesWithHeaderTitle": 1
+          },
+          "visualReview": {
+            "formulas": 3,
+            "status": "NOT_RUN",
+            "note": "Text/annotation checks do not prove equation glyph geometry or visual clipping."
+          },
+          "status": "pass"
+        },
+        {
+          "engine": "Firefox firefox/153.8.0",
+          "ms": 6314,
+          "file": "evidence/pdf/small-mixed-A5.firefox.pdf",
+          "bytes": 106944,
+          "checks": {
+            "pypdfReadable": true,
+            "qpdfValid": true,
+            "pageCount": true,
+            "fontsEmbedded": true,
+            "noType3": true,
+            "rasterImagesPresent": true,
+            "externalLinks": true,
+            "internalLinks": true,
+            "allBlocksPresent": true,
+            "allCellsPresent": true,
+            "noUnexpectedBlank": true,
+            "pageNumbers": true
+          },
+          "problems": [],
+          "pages": 20,
+          "pdfVersion": "1.7",
+          "structureInspector": "pypdf strict reader + page streams",
+          "fonts": 18,
+          "type3Fonts": [],
+          "unsupportedGlyphsReported": true,
+          "images": 18,
+          "linkAnnots": {
+            "uri": 6,
+            "internal": 66
+          },
+          "rawOrderMatches": 7,
+          "text": {
+            "pagesChecked": 20,
+            "blocksMissing": 0,
+            "missingSample": [],
+            "tableCellsMissing": 0,
+            "blankPages": [],
+            "pageNumberMissing": [],
+            "pagesWithHeaderTitle": 1
+          },
+          "visualReview": {
+            "formulas": 3,
+            "status": "NOT_RUN",
+            "note": "Text/annotation checks do not prove equation glyph geometry or visual clipping."
+          },
+          "status": "pass"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "medium-30",
+      "sourceBytes": 170427,
+      "paper": "A4",
+      "orientation": "portrait",
+      "previewMs": 1873,
+      "layoutMs": 6574,
+      "appVerification": {
+        "status": "pass",
+        "pages": 62,
+        "inventory": [],
+        "structure": [],
+        "lostBlocks": 0
+      },
+      "layoutStatus": "done",
+      "blockingIssues": [
+        "PDF_PRIVATE_GLYPH",
+        "PDF_PRIVATE_GLYPH"
+      ],
+      "pages": 62,
+      "meta": {
+        "externalTargets": [
+          "https://contoh.id/laporan",
+          "https://example.org/docs",
+          "https://contoh.id/sumber"
+        ],
+        "internalLinks": 44,
+        "rasterImages": 2,
+        "title": "Laporan Uji Campuran PaperForma",
+        "pages": 62,
+        "glyphNotBundledReported": true
+      },
+      "engines": [
+        {
+          "engine": "Chrome HeadlessChrome/158.0.8127.0",
+          "ms": 1317,
+          "file": "evidence/pdf/medium-30.chrome.pdf",
+          "bytes": 757087,
+          "checks": {
+            "pypdfReadable": true,
+            "qpdfValid": true,
+            "pageCount": true,
+            "fontsEmbedded": true,
+            "noType3": true,
+            "rasterImagesPresent": true,
+            "externalLinks": true,
+            "internalLinks": true,
+            "allBlocksPresent": true,
+            "allCellsPresent": true,
+            "noUnexpectedBlank": true,
+            "pageNumbers": true
+          },
+          "problems": [],
+          "pages": 62,
+          "pdfVersion": "1.4",
+          "structureInspector": "pypdf strict reader + page streams",
+          "fonts": 14,
+          "type3Fonts": [],
+          "unsupportedGlyphsReported": true,
+          "images": 2,
+          "linkAnnots": {
+            "uri": 3,
+            "internal": 45
+          },
+          "rawOrderMatches": 1,
+          "text": {
+            "pagesChecked": 62,
+            "blocksMissing": 0,
+            "missingSample": [],
+            "tableCellsMissing": 0,
+            "blankPages": [],
+            "pageNumberMissing": [],
+            "pagesWithHeaderTitle": 1
+          },
+          "visualReview": {
+            "formulas": 3,
+            "status": "NOT_RUN",
+            "note": "Text/annotation checks do not prove equation glyph geometry or visual clipping."
+          },
+          "status": "pass"
+        },
+        {
+          "engine": "Firefox firefox/153.8.0",
+          "ms": 10807,
+          "file": "evidence/pdf/medium-30.firefox.pdf",
+          "bytes": 171391,
+          "checks": {
+            "pypdfReadable": true,
+            "qpdfValid": true,
+            "pageCount": true,
+            "fontsEmbedded": true,
+            "noType3": true,
+            "rasterImagesPresent": true,
+            "externalLinks": true,
+            "internalLinks": true,
+            "allBlocksPresent": true,
+            "allCellsPresent": true,
+            "noUnexpectedBlank": true,
+            "pageNumbers": true
+          },
+          "problems": [],
+          "pages": 62,
+          "pdfVersion": "1.7",
+          "structureInspector": "pypdf strict reader + page streams",
+          "fonts": 18,
+          "type3Fonts": [],
+          "unsupportedGlyphsReported": true,
+          "images": 18,
+          "linkAnnots": {
+            "uri": 6,
+            "internal": 250
+          },
+          "rawOrderMatches": 3,
+          "text": {
+            "pagesChecked": 62,
+            "blocksMissing": 0,
+            "missingSample": [],
+            "tableCellsMissing": 0,
+            "blankPages": [],
+            "pageNumberMissing": [],
+            "pagesWithHeaderTitle": 1
+          },
+          "visualReview": {
+            "formulas": 3,
+            "status": "NOT_RUN",
+            "note": "Text/annotation checks do not prove equation glyph geometry or visual clipping."
+          },
+          "status": "pass"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "large-115",
+      "sourceBytes": 556111,
+      "paper": "A4",
+      "orientation": "portrait",
+      "previewMs": 1767,
+      "layoutMs": 10601,
+      "appVerification": {
+        "status": "pass",
+        "pages": 195,
+        "inventory": [],
+        "structure": [],
+        "lostBlocks": 0
+      },
+      "layoutStatus": "done",
+      "blockingIssues": [],
+      "pages": 195,
+      "meta": {
+        "externalTargets": [],
+        "internalLinks": 116,
+        "rasterImages": 0,
+        "title": "Dokumen sintetis untuk uji panjang",
+        "pages": 195,
+        "glyphNotBundledReported": false
+      },
+      "engines": [
+        {
+          "engine": "Chrome HeadlessChrome/158.0.8127.0",
+          "ms": 2224,
+          "file": "evidence/pdf/large-115.chrome.pdf",
+          "bytes": 1639556,
+          "checks": {
+            "pypdfReadable": true,
+            "qpdfValid": true,
+            "pageCount": true,
+            "fontsEmbedded": true,
+            "noType3": true,
+            "rasterImagesPresent": true,
+            "externalLinks": true,
+            "internalLinks": true,
+            "allBlocksPresent": true,
+            "allCellsPresent": true,
+            "noUnexpectedBlank": true,
+            "pageNumbers": true
+          },
+          "problems": [],
+          "pages": 195,
+          "pdfVersion": "1.4",
+          "structureInspector": "pypdf strict reader + page streams",
+          "fonts": 3,
+          "type3Fonts": [],
+          "unsupportedGlyphsReported": false,
+          "images": 0,
+          "linkAnnots": {
+            "uri": 0,
+            "internal": 116
+          },
+          "text": {
+            "pagesChecked": 195,
+            "blocksMissing": 0,
+            "missingSample": [],
+            "tableCellsMissing": 0,
+            "blankPages": [],
+            "pageNumberMissing": [],
+            "pagesWithHeaderTitle": 1
+          },
+          "visualReview": {
+            "formulas": 0,
+            "status": "NOT_RUN",
+            "note": "Text/annotation checks do not prove equation glyph geometry or visual clipping."
+          },
+          "status": "pass"
+        },
+        {
+          "engine": "Firefox firefox/153.8.0",
+          "ms": 20789,
+          "file": "evidence/pdf/large-115.firefox.pdf",
+          "bytes": 304126,
+          "checks": {
+            "pypdfReadable": true,
+            "qpdfValid": true,
+            "pageCount": true,
+            "fontsEmbedded": true,
+            "noType3": true,
+            "rasterImagesPresent": true,
+            "externalLinks": true,
+            "internalLinks": true,
+            "allBlocksPresent": true,
+            "allCellsPresent": true,
+            "noUnexpectedBlank": true,
+            "pageNumbers": true
+          },
+          "problems": [],
+          "pages": 195,
+          "pdfVersion": "1.7",
+          "structureInspector": "pypdf strict reader + page streams",
+          "fonts": 3,
+          "type3Fonts": [],
+          "unsupportedGlyphsReported": false,
+          "images": 0,
+          "linkAnnots": {
+            "uri": 0,
+            "internal": 696
+          },
+          "text": {
+            "pagesChecked": 195,
+            "blocksMissing": 0,
+            "missingSample": [],
+            "tableCellsMissing": 0,
+            "blankPages": [],
+            "pageNumberMissing": [],
+            "pagesWithHeaderTitle": 1
+          },
+          "visualReview": {
+            "formulas": 0,
+            "status": "NOT_RUN",
+            "note": "Text/annotation checks do not prove equation glyph geometry or visual clipping."
+          },
+          "status": "pass"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "id": "memory-repeat-layout",
+      "privateGlyphControl": {
+        "count": 2,
+        "expected": 2,
+        "pass": true
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "verifiedLayout": true,
+          "usedMiB": 22.8,
+          "iframes": 3
+        },
+        {
+          "round": 2,
+          "verifiedLayout": true,
+          "usedMiB": 19.3,
+          "iframes": 3
+        },
+        {
+          "round": 3,
+          "verifiedLayout": true,
+          "usedMiB": 22.9,
+          "iframes": 3
+        },
+        {
+          "round": 4,
+          "verifiedLayout": true,
+          "usedMiB": 23,
+          "iframes": 3
+        },
+        {
+          "round": 5,
+          "verifiedLayout": true,
+          "usedMiB": 19.6,
+          "iframes": 3
+        },
+        {
+          "round": 6,
+          "verifiedLayout": true,
+          "usedMiB": 23.1,
+          "iframes": 3
+        }
+      ],
+      "growthMiBRound2to6": 3.8,
+      "status": "pass"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"browser": "153.0.8010.0", "cold_editor_ms": [399, 347], "project_roundtrip": "exact editor text across origins", "html": "reopened text and table", "scope": "static distribution; one BrowserContext, two distinct origins; one sample per origin; no Laravel"}

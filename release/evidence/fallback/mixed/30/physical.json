@@ -1,0 +1,52 @@
+{
+  "oracle": "PyMuPDF",
+  "version": "1.26.6",
+  "negativeControls": {
+    "alteredSection": true,
+    "alteredSignedCell": true,
+    "alteredInternalWord": true,
+    "incorrectPageCount": true
+  },
+  "reports": [
+    {
+      "sections": 30,
+      "rep": 1,
+      "pdfSha256": "27c792da8e2e2b694fa4eabc95d9c0d62412852efa1a4112c57525717bfb08b2",
+      "pages": 52,
+      "bytes": 461134,
+      "fontNames": [
+        "AAAAAA+Inter-Regular",
+        "BAAAAA+Inter-Bold",
+        "CAAAAA+Inter-SemiBold",
+        "DAAAAA+Inter-Regular",
+        "EAAAAA+Inter-Regular",
+        "FAAAAA+NotoEmoji-Regular",
+        "GAAAAA+KaTeX_Math-Italic",
+        "HAAAAA+KaTeX_Main-Regular"
+      ],
+      "expectedMarkers": 480,
+      "observedMarkers": 480,
+      "expectedCells": 240,
+      "observedCells": 240,
+      "expectedParagraphs": 180,
+      "physicalParagraphs": 180,
+      "expectedProseSha256": "9d35eec0da063298de1fd8c22279dea6619cf6e9123fe01218d55f7e6a2df55b",
+      "physicalProseSha256": "9d35eec0da063298de1fd8c22279dea6619cf6e9123fe01218d55f7e6a2df55b",
+      "sentences": 1800,
+      "physicalSentenceStarts": 1800,
+      "physicalSentenceEnds": 1800,
+      "checks": {
+        "pdfDigest": true,
+        "pdfBytes": true,
+        "sourceDigest": true,
+        "physicalPages": true,
+        "orderedMarkers": true,
+        "orderedTableValues": true,
+        "sentenceStartsAndEnds": true,
+        "completeOrderedProse": true,
+        "embeddedFonts": true
+      },
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "examples": [
+    "👩‍💻",
+    "👨‍💻",
+    "👩‍🚀",
+    "👨‍👩‍👧‍👦",
+    "👩‍👩‍👧",
+    "👩🏽‍💻",
+    "👩‍🔬",
+    "👨‍🚒",
+    "👩‍⚕️",
+    "👩‍🦯",
+    "🏳️‍🌈",
+    "👩‍⚕",
+    "👩‍❤️‍👩",
+    "👨‍👨‍👧‍👧",
+    "👨‍👦",
+    "🧑‍💻"
+  ],
+  "facts": [
+    {
+      "families": [
+        "PFJoined-1f469-200d-1f4bb",
+        "PFJoined-1f468-200d-1f4bb",
+        "PFJoined-1f469-200d-1f680",
+        "PFJoined-1f468-200d-1f469-200d-1f467-200d-1f466",
+        "PFJoined-1f469-200d-1f469-200d-1f467",
+        "PFJoined-1f469-1f3fd-200d-1f4bb",
+        "PFJoined-1f469-200d-1f52c",
+        "PFJoined-1f468-200d-1f692",
+        "PFJoined-1f469-200d-2695-fe0f",
+        "PFJoined-1f469-200d-1f9af",
+        "PFJoined-1f3f3-fe0f-200d-1f308",
+        "PFJoined-1f469-200d-2695",
+        "PFJoined-1f469-200d-2764-fe0f-200d-1f469",
+        "PFJoined-1f468-200d-1f468-200d-1f467-200d-1f467-0",
+        "PFJoined-1f468-200d-1f468-200d-1f467-200d-1f467-1",
+        "PFJoined-1f468-200d-1f466",
+        "PFJoined-1f9d1-200d-1f4bb"
+      ],
+      "lines": [
+        {
+          "text": "👩‍💻",
+          "styled": true,
+          "rect": 40.633331298828125
+        },
+        {
+          "text": "👨‍💻",
+          "styled": true,
+          "rect": 40.633331298828125
+        },
+        {
+          "text": "👩‍🚀",
+          "styled": true,
+          "rect": 40.633331298828125
+        },
+        {
+          "text": "👨‍👩‍👧‍👦",
+          "styled": true,
+          "rect": 40.649993896484375
+        },
+        {
+          "text": "👩‍👩‍👧",
+          "styled": true,
+          "rect": 40.66667175292969
+        },
+        {
+          "text": "👩🏽‍💻",
+          "styled": true,
+          "rect": 40.600006103515625
+        },
+        {
+          "text": "👩‍🔬",
+          "styled": true,
+          "rect": 40.633331298828125
+        },
+        {
+          "text": "👨‍🚒",
+          "styled": true,
+          "rect": 40.633331298828125
+        },
+        {
+          "text": "👩‍⚕️",
+          "styled": true,
+          "rect": 40.600006103515625
+        },
+        {
+          "text": "👩‍🦯",
+          "styled": true,
+          "rect": 40.633331298828125
+        },
+        {
+          "text": "🏳️‍🌈",
+          "styled": true,
+          "rect": 40.600006103515625
+        },
+        {
+          "text": "👩‍⚕",
+          "styled": true,
+          "rect": 40.633331298828125
+        },
+        {
+          "text": "👩‍❤️‍👩",
+          "styled": true,
+          "rect": 40.633331298828125
+        },
+        {
+          "text": "👨‍👨‍👧‍👧",
+          "styled": true,
+          "rect": 40.649993896484375
+        },
+        {
+          "text": "👨‍👦",
+          "styled": true,
+          "rect": 40.633331298828125
+        },
+        {
+          "text": "🧑‍💻",
+          "styled": true,
+          "rect": 40.633331298828125
+        }
+      ],
+      "version": "firefox/153.8.0"
+    },
+    {
+      "families": [
+        "PFJoined-1f469-200d-1f4bb",
+        "PFJoined-1f468-200d-1f4bb",
+        "PFJoined-1f469-200d-1f680",
+        "PFJoined-1f468-200d-1f469-200d-1f467-200d-1f466",
+        "PFJoined-1f469-200d-1f469-200d-1f467",
+        "PFJoined-1f469-1f3fd-200d-1f4bb",
+        "PFJoined-1f469-200d-1f52c",
+        "PFJoined-1f468-200d-1f692",
+        "PFJoined-1f469-200d-2695-fe0f",
+        "PFJoined-1f469-200d-1f9af",
+        "PFJoined-1f3f3-fe0f-200d-1f308",
+        "PFJoined-1f469-200d-2695",
+        "PFJoined-1f469-200d-2764-fe0f-200d-1f469",
+        "PFJoined-1f468-200d-1f468-200d-1f467-200d-1f467-0",
+        "PFJoined-1f468-200d-1f468-200d-1f467-200d-1f467-1",
+        "PFJoined-1f468-200d-1f466",
+        "PFJoined-1f9d1-200d-1f4bb"
+      ],
+      "lines": [
+        {
+          "text": "👩‍💻",
+          "styled": true,
+          "rect": 41
+        },
+        {
+          "text": "👨‍💻",
+          "styled": true,
+          "rect": 41
+        },
+        {
+          "text": "👩‍🚀",
+          "styled": true,
+          "rect": 41
+        },
+        {
+          "text": "👨‍👩‍👧‍👦",
+          "styled": true,
+          "rect": 41
+        },
+        {
+          "text": "👩‍👩‍👧",
+          "styled": true,
+          "rect": 41
+        },
+        {
+          "text": "👩🏽‍💻",
+          "styled": true,
+          "rect": 41
+        },
+        {
+          "text": "👩‍🔬",
+          "styled": true,
+          "rect": 41
+        },
+        {
+          "text": "👨‍🚒",
+          "styled": true,
+          "rect": 41
+        },
+        {
+          "text": "👩‍⚕️",
+          "styled": true,
+          "rect": 40
+        },
+        {
+          "text": "👩‍🦯",
+          "styled": true,
+          "rect": 41
+        },
+        {
+          "text": "🏳️‍🌈",
+          "styled": true,
+          "rect": 40
+        },
+        {
+          "text": "👩‍⚕",
+          "styled": true,
+          "rect": 41
+        },
+        {
+          "text": "👩‍❤️‍👩",
+          "styled": true,
+          "rect": 40
+        },
+        {
+          "text": "👨‍👨‍👧‍👧",
+          "styled": true,
+          "rect": 42
+        },
+        {
+          "text": "👨‍👦",
+          "styled": true,
+          "rect": 41
+        },
+        {
+          "text": "🧑‍💻",
+          "styled": true,
+          "rect": 41
+        }
+      ],
+      "version": "HeadlessChrome/158.0.8127.0"
+    }
+  ],
+  "fingerprint": {
+    "app": "paperforma",
+    "version": "3.0.0-rc.17",
+    "profile": "production",
+    "candidateSha256": "39e87c2248ee283095fc8db419ee49ff18cad77fe6d5ec4c01e5f3175ab9fdb5",
+    "distTreeSha256": "470077dacff6709c737df08c22ba504d85f9d71b7e3c2df7a5c1b1421d2418b7",
+    "node": "v24.22.3",
+    "engines": {
+      "node": "24.22.3",
+      "npm": ">=11.6.0 <12"
+    }
+  },
+  "chunk": "joined-print-BOLsKdfd.js",
+  "chunkSha256": "1b74e22b1c9e79ab5e23f1386e96f974af165c2f4873c5881b262aeba0ac7192"
+}

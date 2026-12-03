@@ -1,0 +1,1 @@
+{"runtime":"v24.22.3","fixture":"original service worker in VM with simulated CacheStorage and HTTP","strict_install":"ASSET_MISMATCH","anonymous_files_denied":6,"baseline_install":"completed","cached_index_http_status":200,"network_calls_for_cached_index":0}

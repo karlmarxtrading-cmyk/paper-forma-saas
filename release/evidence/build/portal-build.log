@@ -1,0 +1,22 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> @paperforma/saas-portal@3.0.0-rc.17 build
+> vp build
+
+transforming...
+✓ 6 modules transformed.
+rendering chunks...
+computing gzip size...
+public/portal/build/manifest.json                                       1.47 kB │ gzip:  0.33 kB
+public/portal/build/fonts-manifest.json                                 3.25 kB │ gzip:  0.58 kB
+public/portal/build/assets/instrument-sans-400-normal-DRC__1Mx.woff2   16.86 kB
+public/portal/build/assets/instrument-sans-500-normal-Dk9ku72i.woff2   17.23 kB
+public/portal/build/assets/instrument-sans-600-normal-B7fBEWYG.woff2   17.40 kB
+public/portal/build/assets/instrument-sans-400-normal-D1W7dsQl.woff    21.24 kB
+public/portal/build/assets/instrument-sans-500-normal-Z6ESRlEs.woff    21.65 kB
+public/portal/build/assets/instrument-sans-600-normal-B9e8oLYv.woff    21.67 kB
+public/portal/build/assets/fonts-CQ0JTvbt.css                           1.01 kB │ gzip:  0.28 kB
+public/portal/build/assets/app-C_EpdicS.css                           428.65 kB │ gzip: 43.81 kB
+public/portal/build/assets/app-_PCeluMl.js                              3.77 kB │ gzip:  1.39 kB
+
+✓ built in 467ms

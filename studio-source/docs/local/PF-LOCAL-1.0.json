@@ -1,0 +1,183 @@
+{
+  "schema": "paperforma-local-architecture/1",
+  "profile_id": "PF-LOCAL-1.0",
+  "profile_kind": "LOCAL_STATIC_NO_BACKEND",
+  "date": "2026-11-30",
+  "timezone": "Asia/Bangkok",
+  "document_status": "ACTIVE_CONTRACT",
+  "applies_to": "PaperForma only; overrides incompatible server requirements from the cross-product SaaS canon.",
+  "execution": {
+    "location": "user_device",
+    "allowed_contexts": [
+      "browser_main_thread",
+      "dedicated_web_worker",
+      "same_origin_iframe",
+      "browser_service_worker_for_offline_assets",
+      "browser_os_local_save_as_pdf"
+    ],
+    "pipeline": [
+      "local_file_or_clipboard_input",
+      "local_decode_import_validation",
+      "local_parse_sanitize_integrity",
+      "local_math_and_diagram",
+      "local_preview_layout_pagination",
+      "local_html_zip_project_export",
+      "local_browser_print"
+    ],
+    "server_fallback_allowed": false,
+    "on_resource_exhaustion": "cancel safely, preserve source, report limits, allow local recovery"
+  },
+  "prohibited_application_services": [
+    "render_api",
+    "remote_headless_browser",
+    "server_tex",
+    "server_pdf_encoder",
+    "cloud_render_job_queue",
+    "cloud_worker_or_pages_function",
+    "document_upload",
+    "cloud_project_storage",
+    "cloud_sync",
+    "mandatory_online_login",
+    "mandatory_online_license_check",
+    "server_entitlement_middleware",
+    "content_telemetry_or_remote_error_payload"
+  ],
+  "document_data_boundary": {
+    "remain_local": [
+      "source_text",
+      "project_title",
+      "document_assets",
+      "project_metadata",
+      "render_payload",
+      "generated_html",
+      "generated_pdf",
+      "content_bearing_logs"
+    ],
+    "may_appear_in_remote_body_url_query_headers": false,
+    "automatic_remote_document_resources": false,
+    "allow_external_images_setting_can_override_profile": false,
+    "publication_online_allowed": false,
+    "allowed_document_resource_sources": [
+      "validated_user_selected_files",
+      "validated_project_assets",
+      "validated_data_urls",
+      "application_created_blob_urls"
+    ],
+    "remote_reference_handling": "Preserve source and reference; show a clear issue/placeholder until the user supplies a local copy. Do not silently remove source."
+  },
+  "distribution": {
+    "static_hosting_allowed_for": [
+      "initial_app_delivery",
+      "versioned_static_updates"
+    ],
+    "static_hosting_is_still_network_infrastructure": true,
+    "requires_backend_compute": false,
+    "selected_offline_target": "installed_static_browser_app_with_complete_versioned_runtime_assets",
+    "offline_installation_implemented_in_rc13": false,
+    "runtime_asset_inventory_required": true,
+    "inventory_must_cover": [
+      "editor_entry",
+      "print_html",
+      "mermaid_frame",
+      "dedicated_worker",
+      "all_dynamic_chunks",
+      "styles",
+      "all_supported_fonts"
+    ],
+    "ready_offline_only_after_complete_verified_install": true,
+    "atomic_version_coherence_required": true,
+    "cache_loss_and_storage_quota_recovery_required": true,
+    "native_file_scheme_support_claimed": false,
+    "first_use_without_ever_obtaining_app_claimed": false,
+    "browser_managed_update_checks": "Document and distinguish static platform checks from application traffic; never include document data. Prove operation with all network blocked.",
+    "absolute_zero_packet_device_claimed": false
+  },
+  "storage": {
+    "project_location": "local_browser_profile_indexeddb",
+    "portable_backup": ".pfproj",
+    "cloud_backup_allowed": false,
+    "html_pdf_is_editable_project_backup": false,
+    "claim_saved_only_after_transaction_success": true,
+    "shared_device_boundary": "Browser/OS profile; local UI namespaces are not server security isolation.",
+    "browser_storage_is_infallible_backup": false
+  },
+  "printing": {
+    "current_rc13_mechanism": "Local HTML pagination followed by window.print; user chooses local PDF destination.",
+    "afterprint_proves_pdf_saved": false,
+    "current_manifest_is_pdf_bytes_hash": false,
+    "pdf_output_must_be_observed_for_native_test_pass": true
+  },
+  "commercial": {
+    "backend_required": false,
+    "local_product_commercial_terms_selected_by_user": false,
+    "allowed_pattern": "Static sales information and manual bank/WhatsApp fulfillment outside document runtime.",
+    "duration_assumed": null,
+    "payment_channels": [
+      {
+        "bank": "BCA",
+        "account_number": "8705485387",
+        "recipient": "Malvin Gandi",
+        "amount_major": "200000",
+        "currency": "IDR"
+      },
+      {
+        "bank": "ANZ Bank",
+        "account_number": "06-0323-0820265-00",
+        "recipient": "Malvin Gandi",
+        "amount_major": "20",
+        "currency": "NZD"
+      },
+      {
+        "bank": "BCA",
+        "account_number": "553-088-7962",
+        "recipient": "Mursofi",
+        "amount_major": "200000",
+        "currency": "IDR"
+      }
+    ],
+    "contacts": [
+      {
+        "name": "Mursofi",
+        "display_phone": "+62 897-8197-222",
+        "url": "https://wa.me/628978197222"
+      },
+      {
+        "name": "Malvin",
+        "display_phone": "+64 22 307 9076",
+        "url": "https://wa.me/64223079076"
+      }
+    ],
+    "payment_or_messages_sent_by_audit": false,
+    "license_mode": "optional_not_selected_not_implemented",
+    "offline_signature_design_if_chosen": {
+      "issuer_private_key": "owner_device_only_never_public_bundle",
+      "client_material": "public_verification_key_only",
+      "online_activation_required": false,
+      "claims_not_supported": [
+        "tamper_proof_client",
+        "instant_offline_revocation",
+        "trusted_server_time",
+        "unresettable_global_quota",
+        "guaranteed_single_device_use"
+      ]
+    }
+  },
+  "build_guards": {
+    "preserve": [
+      "no_backend_routes",
+      "no_server_pdf",
+      "no_functions",
+      "no_private_signing_keys",
+      "integrity_security_regressions"
+    ],
+    "commercial_text_rule": "May be revised separately under a versioned commercial-static profile or kept outside the editor bundle; does not permit backend."
+  },
+  "existing_release_evidence": {
+    "decision": "NO_GO",
+    "PASS": 18,
+    "FAIL": 1,
+    "BLOCKED": 5,
+    "reused_not_rerun_in_full": true
+  },
+  "implementation_evidence": "evidence/local14/release.json"
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "present": [],
+    "exit_code": 1,
+    "output": "Missing or empty release lock: composer.lock\n"
+  },
+  {
+    "present": [
+      "composer.lock"
+    ],
+    "exit_code": 1,
+    "output": "Missing or empty release lock: package-lock.json\n"
+  },
+  {
+    "present": [
+      "package-lock.json"
+    ],
+    "exit_code": 1,
+    "output": "Missing or empty release lock: composer.lock\n"
+  },
+  {
+    "present": [
+      "composer.lock",
+      "package-lock.json"
+    ],
+    "exit_code": 0,
+    "output": ""
+  }
+]

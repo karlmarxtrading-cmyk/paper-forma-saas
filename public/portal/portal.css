@@ -1,0 +1,8 @@
+*{box-sizing:border-box}body{margin:0;background:#fafaf7;color:#193434;font:1rem/1.6 system-ui,sans-serif}header,main,footer{max-width:68rem;margin:auto;padding:1.25rem clamp(1rem,5vw,4rem)}header,nav{display:flex;align-items:center;justify-content:space-between;gap:1rem}header>a{font: bold 1.6rem Georgia;color:#183a35;text-decoration:none}main{min-height:55vh}h1,h2{font-family:Georgia,serif;line-height:1.1}h1{font-size:clamp(2.4rem,6vw,4.5rem);max-width:17ch}h2{font-size:2rem}a{color:#145b4f}article,aside{padding:1.5rem;background:white;border:1px solid #cbd7cd;border-radius:.5rem;margin:1rem 0}button,.cta{border:0;padding:.65rem 1rem;background:#155c4e;color:white;border-radius:.3rem;cursor:pointer;text-decoration:none;font:inherit}input,select,textarea{padding:.5rem;font:inherit;max-width:100%}label{display:grid;gap:.3rem;margin:.6rem 0}footer{border-top:1px solid #cad6ca}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #985711;outline-offset:3px}p{max-width:65ch}
+
+header, header nav {flex-wrap:wrap;gap:.75rem}
+
+/* Form controls must shrink inside narrow payment-review cards. */
+label{min-width:0;grid-template-columns:minmax(0,1fr)}
+input,select,textarea{min-width:0;width:100%}
+textarea:focus-visible{outline:3px solid #985711;outline-offset:3px}

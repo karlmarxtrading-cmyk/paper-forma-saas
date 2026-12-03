@@ -1,0 +1,19 @@
+✔ saveProfile clears local secrets after success (2.214505ms)
+✔ savePassword clears local secrets after success (0.253822ms)
+✔ deleteAccount clears local secrets after success (0.143786ms)
+✔ confirmMfa clears local code after success (0.191347ms)
+✔ saveProfile clears local secrets after rejection (0.468403ms)
+✔ savePassword clears local secrets after rejection (0.155633ms)
+✔ deleteAccount clears local secrets after rejection (0.358618ms)
+✔ confirmMfa clears local code after rejection (0.285779ms)
+✔ duplicate clicks do not submit a second credential request (0.344417ms)
+✔ verification uses root routes when Alpine changes $el to the clicked button (2.949009ms)
+✔ registration uses the root login URL after the button initiates WebAuthn (0.558999ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.53187

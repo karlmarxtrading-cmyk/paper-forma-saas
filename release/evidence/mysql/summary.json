@@ -1,0 +1,268 @@
+{
+  "result": "PASS",
+  "scope": "new disposable MySQL instance; no externally supplied target",
+  "suite": "all",
+  "requested_race_repetitions": 20,
+  "steps": [
+    {
+      "step": "initialize",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/contract-work/mysql-runtime/bin/mysqld",
+        "--no-defaults",
+        "--basedir=/workspace/scratch/c9c17ce3a180/contract-work/mysql-runtime/mysql/mysql-8.4.13.1-minimal",
+        "--datadir=/tmp/pf-disposable-mysql-g7hf7r3l/data",
+        "--socket=",
+        "--mysqlx=OFF",
+        "--skip-log-bin",
+        "--initialize-insecure"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 3.543,
+      "log": "initialize.log"
+    },
+    {
+      "step": "create-scoped-fixture",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/contract-work/mysql-runtime/bin/mysql",
+        "--defaults-file=/tmp/pf-disposable-mysql-g7hf7r3l/root-client.cnf",
+        "--batch",
+        "--skip-column-names"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.038,
+      "log": "create-scoped-fixture.log"
+    },
+    {
+      "step": "effective-target",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/tasks/runtime/bin/php",
+        "-r",
+        "require 'vendor/autoload.php'; $app=require 'bootstrap/app.php'; $app->make(Illuminate\\Contracts\\Console\\Kernel::class)->bootstrap(); $c=Illuminate\\Support\\Facades\\DB::connection(); $r=$c->selectOne('SELECT DATABASE() AS db, VERSION() AS version, @@default_storage_engine AS engine'); if (!app()->environment('testing') || $c->getDriverName()!=='mysql' || $r->db!=='paperforma_test' || !str_starts_with($r->version,'8.4.') || strtolower($r->engine)!=='innodb') {throw new RuntimeException('Unsafe or incompatible effective test target');} echo json_encode(['driver'=>$c->getDriverName(),'database'=>$r->db,'version'=>$r->version,'engine'=>$r->engine,'host'=>$c->getConfig('host')], JSON_THROW_ON_ERROR), PHP_EOL;"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.324,
+      "log": "effective-target.log"
+    },
+    {
+      "step": "phpunit-mysql",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/tasks/runtime/bin/php",
+        "vendor/bin/phpunit",
+        "-c",
+        "/tmp/pf-disposable-mysql-g7hf7r3l/phpunit.mysql.xml",
+        "--colors=never",
+        "--log-junit",
+        "/workspace/scratch/c9c17ce3a180/contract-work/log/canonical-mysql/phpunit.junit.xml"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 18.127,
+      "log": "phpunit-mysql.log"
+    },
+    {
+      "step": "migrate",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/tasks/runtime/bin/php",
+        "artisan",
+        "migrate",
+        "--env=testing",
+        "--no-interaction"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.228,
+      "log": "migrate.log"
+    },
+    {
+      "step": "http-kernel-race",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/tasks/runtime/bin/php",
+        "tools/mysql-race.php",
+        "--runs=20"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 15.12,
+      "log": "http-kernel-race.log"
+    },
+    {
+      "step": "owner-race",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/tasks/runtime/bin/php",
+        "tools/owner_race.php"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.927,
+      "log": "owner-race.log"
+    },
+    {
+      "step": "fingerprint-original-before",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/tasks/runtime/bin/php",
+        "tools/database_fingerprint.php"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.082,
+      "log": "fingerprint-original-before.log"
+    },
+    {
+      "step": "reconcile-original",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/tasks/runtime/bin/php",
+        "artisan",
+        "paperforma:reconcile",
+        "--json"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.18,
+      "log": "reconcile-original.log"
+    },
+    {
+      "step": "backup",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/contract-work/mysql-runtime/bin/mysqldump",
+        "--defaults-file=/tmp/pf-disposable-mysql-g7hf7r3l/source-client.cnf",
+        "--single-transaction",
+        "--no-tablespaces",
+        "--set-gtid-purged=OFF",
+        "--column-statistics=0",
+        "--skip-comments",
+        "--hex-blob",
+        "paperforma_test"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.115,
+      "log": "backup.log"
+    },
+    {
+      "step": "create-separate-restore-target",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/contract-work/mysql-runtime/bin/mysql",
+        "--defaults-file=/tmp/pf-disposable-mysql-g7hf7r3l/root-client.cnf",
+        "--batch",
+        "--skip-column-names"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.026,
+      "log": "create-separate-restore-target.log"
+    },
+    {
+      "step": "restore-separate-target",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/contract-work/mysql-runtime/bin/mysql",
+        "--defaults-file=/tmp/pf-disposable-mysql-g7hf7r3l/restore-client.cnf",
+        "--database=paperforma_restore_test"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.608,
+      "log": "restore-separate-target.log"
+    },
+    {
+      "step": "fingerprint-restored",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/tasks/runtime/bin/php",
+        "tools/database_fingerprint.php"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.101,
+      "log": "fingerprint-restored.log"
+    },
+    {
+      "step": "reconcile-restored",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/tasks/runtime/bin/php",
+        "artisan",
+        "paperforma:reconcile",
+        "--json"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.244,
+      "log": "reconcile-restored.log"
+    },
+    {
+      "step": "prior-code-readonly-compatibility",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/tasks/runtime/bin/php",
+        "tools/rollback_readonly_smoke.php",
+        "/tmp/pf-disposable-mysql-g7hf7r3l/prior-source/app"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.195,
+      "log": "prior-code-readonly-compatibility.log"
+    },
+    {
+      "step": "fingerprint-original-after",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/tasks/runtime/bin/php",
+        "tools/database_fingerprint.php"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.077,
+      "log": "fingerprint-original-after.log"
+    },
+    {
+      "step": "fingerprint-restored-after",
+      "command": [
+        "/workspace/scratch/c9c17ce3a180/tasks/runtime/bin/php",
+        "tools/database_fingerprint.php"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.08,
+      "log": "fingerprint-restored-after.log"
+    }
+  ],
+  "started_utc": "20261203T150628Z",
+  "source_fingerprint_before": "533bbffd62d8f45e2dd94b82c357a9b0fae1b540720cf9e05874501b34d18d54",
+  "server": {
+    "bind": "127.0.0.1",
+    "port": 46647,
+    "unix_socket": false,
+    "mysqlx": false,
+    "externally_supplied_target": false
+  },
+  "payment_race": {
+    "result": "PASS",
+    "mysql_version": "8.4.13",
+    "renewal_repetitions": 20,
+    "revocation_cases": 3,
+    "owner_suspension_cases": 1,
+    "concurrent_replay_attempts": 100,
+    "concurrent_duplicate_settlement_cases": 1,
+    "scope": "independent PHP processes, HTTP kernel/auth/CSRF/session middleware, real MySQL; no network/TLS/browser claim"
+  },
+  "owner_race": {
+    "grants": [
+      "created",
+      "noop"
+    ],
+    "outcomes": [
+      "protected",
+      "suspended"
+    ],
+    "active": 1,
+    "events": 2
+  },
+  "backup_restore": {
+    "result": "PASS",
+    "schema_and_ordered_rows_equal": true,
+    "ledger_invariants_equal": true,
+    "table_count": 19,
+    "dump_bytes": 227938,
+    "raw_dump_retained": false,
+    "restore_target": "paperforma_restore_test",
+    "source_target": "paperforma_test",
+    "schema_comparison": "Information-schema metadata including charset/collation; SHOW CREATE may spell inherited CHARACTER SET explicitly after restore.",
+    "original_preserved": true,
+    "restored_preserved_after_readonly_smoke": true
+  },
+  "rollback_compatibility": {
+    "result": "PASS_READONLY_COMPATIBILITY",
+    "scope": "Prior application boot/account/order read paths on current dependency graph and expanded restored schema; SELECT-only credentials; no routing/browser/writable rollback claim",
+    "schema_down_migrations": false,
+    "controller_sha256": "1fd601d4cb5fd179acf6c10a1bf0faae8fa2a9992473347e4e96ff8955e0cd8a",
+    "prior_source_sha256": "cc4f7e625fada5099c1e5a1f819d1e3c54111479da9c73e8d0eb1399ca23881b",
+    "writable_rollback": "NOT_QUALIFIED: prior code lacks the new review pause and settlement identity enforcement"
+  },
+  "server_exit_code": 0,
+  "duration_seconds": 43.327,
+  "credentials_persisted": false,
+  "source_fingerprint_after": "533bbffd62d8f45e2dd94b82c357a9b0fae1b540720cf9e05874501b34d18d54",
+  "source_changed_during_run": []
+}

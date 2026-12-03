@@ -1,0 +1,16 @@
+node_modules
+dist
+dist-qa
+*.build-manifest.json
+*.log
+.env*
+.dev.vars
+.gate-tmp
+
+# bukti rilis disimpan di repository
+!evidence/*.log
+!evidence/**/*.log
+
+# Local Python verifier bytecode
+__pycache__/
+*.py[cod]
