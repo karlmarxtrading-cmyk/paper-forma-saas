@@ -80,7 +80,7 @@ jobs:
           npm ci --include=dev --no-fund
           npm audit --json > evidence/ci/npm-audit.json
           npm run build
-          (cd studio-source && npm ci && npm test && npm run test:acceptance && npm run build)
+          (cd studio-source && npm ci && npm run build && npm test && node scripts/toolchain/qualified-run.mjs acceptance-tests)
           php tools/catalog-public-studio.php --check
           test -s public/portal/build/manifest.json
           python3 tools/verify_core.py
