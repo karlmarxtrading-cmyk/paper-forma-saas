@@ -47,6 +47,11 @@ class DynancaContractTest extends TestCase
         DB::table('premium_access')->insert(['user_id' => $u->id, 'starts_at' => now(), 'expires_at' => now()->addMinute()]);
         $this->get('/workspace/premium')->assertOk()->assertSee('paid-session.js', false)->assertSee('interaction-guard-v2.js', false);
         $this->get('/studio/print.html')->assertOk();
+        $head = $this->head('/studio/print.html')->assertOk()
+            ->assertHeader('CDN-Cache-Control', 'no-store')
+            ->assertHeader('Content-Length', (string) filesize(base_path('studio-source/dist/print.html')))
+            ->assertContent('');
+        $this->assertStringContainsString('no-store', $head->headers->get('Cache-Control'));
         $this->get('/studio/offline-inventory.json')->assertNotFound();
         $this->get('/workspace/access')->assertNoContent();
         $response = $this->post('/launch')->assertOk();

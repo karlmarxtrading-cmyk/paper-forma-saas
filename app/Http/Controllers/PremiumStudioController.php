@@ -67,12 +67,22 @@ final class PremiumStudioController extends Controller
         abort_unless(realpath($path) === $path && is_file($path), 404);
         $headers = $catalog['files'][$file]['headers'];
         $headers['Cache-Control'] = 'private, no-store, no-transform';
+        $headers['CDN-Cache-Control'] = 'no-store';
         unset($headers['Service-Worker-Allowed']);
         if ($file === 'index.html') {
             $html = str_replace('<section data-offline-panel></section>', '<section data-online-access><p lang="id">Studio Premium dibuka saat terhubung. Simpan salinan .pfproj di perangkat Anda.</p><p lang="en">Open Premium Studio online. Keep a .pfproj backup on your device.</p></section>', File::get($path));
             $html = str_replace('</head>', '<link rel="stylesheet" href="/portal/studio-access.css"><script defer src="/portal/interaction-guard-v2.js"></script><script defer src="/portal/paid-session.js"></script></head>', $html);
 
             return response($html, 200, $headers);
+        }
+
+        if ($request->isMethod('HEAD')) {
+            // Keep HEAD on the application response path so the edge receives the private cache policy.
+            $headers['Content-Length'] = (string) File::size($path);
+            $response = response('', 200, $headers);
+            $response->setLastModified(new \DateTimeImmutable('@'.File::lastModified($path)));
+
+            return $response;
         }
 
         return response()->file($path, $headers);
