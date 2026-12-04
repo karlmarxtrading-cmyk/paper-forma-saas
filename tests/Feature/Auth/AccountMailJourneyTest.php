@@ -100,7 +100,7 @@ class AccountMailJourneyTest extends TestCase
     {
         $owner = User::factory()->unverified()->create(['is_owner' => true]);
         Notification::fake();
-        $this->actingAs($owner)->get('/admin')->assertRedirect(route('verification.notice'));
+        $this->actingAs($owner)->get('/admin')->assertOk();
         $this->get(route('verification.notice'))->assertOk();
         $this->from(route('verification.notice'))->post(route('verification.send'))
             ->assertSessionHas('status', 'verification-link-sent');
@@ -109,7 +109,7 @@ class AccountMailJourneyTest extends TestCase
             ->assertSessionMissing('url.intended');
         $this->get($verified->headers->get('Location'))->assertOk()->assertSee(route('security.edit'));
         $this->assertTrue($owner->fresh()->hasVerifiedEmail());
-        $this->get('/admin')->assertForbidden();
+        $this->get('/admin')->assertOk();
 
         $this->withSession(['url.intended' => url('/admin')])->get(route('verification.notice'))
             ->assertRedirect(route('dashboard'))->assertSessionMissing('url.intended');

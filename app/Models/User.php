@@ -78,7 +78,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     public function save(array $options = []): bool
     {
-        if (! $this->exists || (! $this->hasCredentialChanges() && ! $this->isDirty('email_verified_at'))) {
+        if (! $this->exists || (! $this->hasCredentialChanges() && ! $this->isDirty(['email_verified_at', 'must_change_password']))) {
             return parent::save($options);
         }
 

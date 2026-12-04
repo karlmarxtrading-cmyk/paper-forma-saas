@@ -20,7 +20,7 @@
 @endisset
 @isset($decisions)
 @if(session('decision_status'))<p role="status">{{ session('decision_status') }}</p>@endif
-<form action="{{ route('pf.decisions') }}" method="post">@csrf
+<form action="{{ route('filament.staff.decisions') }}" method="post">@csrf
 <label>{{ __('User ID') }}<input type="number" min="1" name="user_id" required></label>
 <label>{{ __('Payment review permission') }}<select name="permission"><option value="grant">{{ __('Grant') }}</option><option value="revoke">{{ __('Revoke') }}</option></select></label>
 <label>{{ __('Reason') }}<textarea name="reason" required maxlength="500"></textarea></label><label><input type="checkbox" name="confirm" value="1" required> {{ __('I have checked the account and permission.') }}</label>

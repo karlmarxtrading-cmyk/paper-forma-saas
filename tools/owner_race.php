@@ -95,7 +95,7 @@ $grants = compete('grant', [$email, $email]);
 $first = User::where('email', $email)->sole();
 $second = User::factory()->create();
 foreach ([$first, $second] as $user) {
-    $user->forceFill(['is_owner' => true, 'email_verified_at' => now(), 'two_factor_secret' => encrypt(Str::random(32)), 'two_factor_confirmed_at' => now()])->save();
+    $user->forceFill(['is_owner' => true, 'email_verified_at' => null])->save();
 }
 $outcomes = compete('suspend', [$first->id, $second->id]);
 $active = User::where('is_owner', true)->where('suspended', false)->count();

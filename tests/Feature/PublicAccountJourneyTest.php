@@ -37,13 +37,13 @@ class PublicAccountJourneyTest extends TestCase
         $this->post('/register', ['name' => 'First Writer', 'password_confirmation' => $credentials['password']] + $credentials)
             ->assertRedirect(route('dashboard'));
         $account = $this->get('/dashboard')->assertSeeText($credentials['email'])->assertSeeText('Verify email')
-            ->assertDontSeeText('Payment history')->assertSee('href="/upgrade"', false);
+            ->assertSeeText('Premium requests')->assertSee(route('pf.premium'), false);
         $this->followStudio($account);
         $user = User::query()->where('email', $credentials['email'])->firstOrFail();
         $originalHash = $user->password;
         $this->assertNull($user->email_verified_at);
         $this->assertTrue(Hash::check($credentials['password'], $originalHash));
-        $this->get('/upgrade')->assertRedirect(route('verification.notice'));
+        $this->get('/upgrade')->assertOk();
         $this->post('/logout')->assertRedirect('/en');
         $this->assertGuest();
         $this->get('/account')->assertRedirect(route('login'));
@@ -77,7 +77,7 @@ class PublicAccountJourneyTest extends TestCase
         }
         $this->post($origin.'/login', ['email' => $user->email, 'password' => 'password'])->assertRedirect(route('dashboard'));
         foreach (['/account', '/dashboard'] as $url) {
-            $this->followStudio($this->get($origin.$url)->assertSeeText($premium ? 'Premium aktif' : 'Premium tidak aktif')
+            $this->followStudio($this->get($origin.$url)->assertSeeText($premium ? 'Premium aktif' : 'Free')
                 ->assertDontSee('action="/orders"', false), $premium);
         }
         $this->get($origin.'/launch')->assertRedirect('/account');
@@ -104,7 +104,7 @@ class PublicAccountJourneyTest extends TestCase
 
     public static function inaccessibleDestinations(): array
     {
-        return [['/upgrade', false], ['/admin', false], ['/admin', true]];
+        return [['/admin', false], ['/admin', true]];
     }
 
     #[DataProvider('inaccessibleDestinations')]
@@ -117,14 +117,12 @@ class PublicAccountJourneyTest extends TestCase
         $this->assertSame($verified, $user->fresh()->hasVerifiedEmail());
     }
 
-    public function test_newly_verified_owner_is_guided_to_set_up_mfa_before_entering_admin(): void
+    public function test_owner_without_enrolled_mfa_uses_the_same_login_for_the_panel(): void
     {
-        $owner = User::factory()->create(['is_owner' => true]);
+        $owner = User::factory()->unverified()->create(['is_owner' => true]);
         $this->get('/admin')->assertRedirect(route('login'));
-        $this->post('/login', ['email' => $owner->email, 'password' => 'password'])->assertRedirect(route('dashboard'));
-        $this->get('/dashboard')->assertOk()->assertSeeText(trans('account.enable_mfa'))
-            ->assertSee(route('security.edit'))->assertDontSee('href="'.route('pf.dashboard').'"', false);
-        $this->get('/admin')->assertForbidden();
+        $this->post('/login', ['email' => $owner->email, 'password' => 'password'])->assertRedirect(url('/admin'));
+        $this->get('/admin')->assertOk();
     }
 
     public function test_signed_verification_link_after_login_reaches_the_original_action(): void

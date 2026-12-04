@@ -15,7 +15,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 
 class PaperFormaController extends Controller
 {
@@ -44,6 +43,13 @@ class PaperFormaController extends Controller
         ]);
     }
 
+    public function premium(Request $request): View
+    {
+        $order = DB::table('payment_orders')->where('user_id', $request->user()->id)->latest()->orderByDesc('id')->first();
+
+        return view('paperforma.upgrade', compact('order'));
+    }
+
     public function create(Request $r): RedirectResponse
     {
         $terms = config('paperforma.terms');
@@ -51,7 +57,8 @@ class PaperFormaController extends Controller
         abort_if(app()->isProduction() && (config('paperforma.business_approved') !== true || blank(config('paperforma.fee_policy')) || in_array(config('paperforma.policy_version'), [null, '', 'review'], true)), 503);
         $methods = config('paperforma.methods');
         $data = $r->validate(['method' => ['required', Rule::in(array_keys($methods))], 'request_key' => 'required|uuid']);
-        $id = DB::transaction(function () use ($r, $data, $methods, $terms) {
+        $status = $r->routeIs('pf.request') ? 'PENDING_REVIEW' : 'CREATED';
+        $id = DB::transaction(function () use ($r, $data, $methods, $terms, $status) {
             $user = DB::table('users')->where('id', $r->user()->id)->lockForUpdate()->first();
             abort_if($user->suspended, 403);
             $old = DB::table('payment_orders')->where(['user_id' => $user->id, 'request_key' => $data['request_key']])->first();
@@ -60,11 +67,18 @@ class PaperFormaController extends Controller
 
                 return $old->id;
             }
+            if ($status === 'PENDING_REVIEW') {
+                $pending = DB::table('payment_orders')->where('user_id', $user->id)->where('method', $data['method'])
+                    ->where('status', 'PENDING_REVIEW')->latest()->first();
+                if ($pending) {
+                    return $pending->id;
+                }
+            }
             $snapshot = $methods[$data['method']] + ['plan' => 'paperforma-premium-370', 'version' => 2, 'days' => 370, 'policy_version' => config('paperforma.policy_version'), 'fee_policy' => config('paperforma.fee_policy'), 'issued_at_utc' => now('UTC')->toIso8601String(), 'amount_scale' => 2, 'terms' => $terms];
             $id = (string) Str::uuid();
             DB::table('payment_orders')->insert($data + ['id' => $id, 'user_id' => $user->id, 'snapshot' => json_encode($snapshot, JSON_THROW_ON_ERROR),
-                'status' => 'CREATED', 'created_at' => now(), 'updated_at' => now(), 'instruction_expires_at' => now()->addDay()]);
-            $this->event($id, $user->id, null, 'CREATED');
+                'status' => $status, 'created_at' => now(), 'updated_at' => now(), 'instruction_expires_at' => now()->addDay()]);
+            $this->event($id, $user->id, null, $status);
 
             return $id;
         }, 3);
@@ -104,44 +118,38 @@ class PaperFormaController extends Controller
         return redirect()->route('pf.order', $id);
     }
 
-    public function verifyAdmin(Request $r): RedirectResponse
-    {
-        $code = $r->validate(['code' => 'required|digits:6'])['code'];
-        DB::transaction(function () use ($r, $code) {
-            $actor = User::query()->whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
-            $authorization = app(PaymentReviewAuthorization::class);
-            $authorization->assertActor($r, $actor);
-            $authorization->assertPassword($r);
-            $provider = app(TwoFactorAuthenticationProvider::class);
-            abort_unless($provider->verify(decrypt($actor->two_factor_secret), $code), 403);
-            $authorization->recordFactor($r, $actor);
-        }, 3);
-
-        return redirect()->route('pf.admin');
-    }
-
     public function users(Request $r): View
     {
-        $filter = $r->validate(['email' => 'nullable|email|max:254', 'role' => 'nullable|in:user,admin,owner', 'status' => 'nullable|in:active,suspended', 'tier' => 'nullable|in:premium,free']);
+        $filter = $r->validate(['email' => 'nullable|string|max:254', 'sort' => 'nullable|in:newest,oldest,name', 'role' => 'nullable|in:user,admin,owner', 'status' => 'nullable|in:active,suspended', 'tier' => 'nullable|in:premium,free']);
         $email = $filter['email'] ?? null;
         $users = DB::table('users')->leftJoin('premium_access', 'users.id', '=', 'premium_access.user_id')
-            ->select('users.id', 'users.email', 'users.suspended', 'users.role', 'users.account_status', 'premium_access.expires_at')
+            ->select('users.id', 'users.email', 'users.name', 'users.suspended', 'users.role', 'users.account_status', 'premium_access.expires_at')
             ->when(($filter['tier'] ?? null) === 'premium', fn ($q) => $q->where('users.suspended', false)->where('starts_at', '<=', now('UTC'))->where('expires_at', '>', now('UTC')))
             ->when(($filter['tier'] ?? null) === 'free', fn ($q) => $q->where(fn ($w) => $w->whereNull('expires_at')->orWhere('starts_at', '>', now('UTC'))->orWhere('expires_at', '<=', now('UTC'))->orWhere('users.suspended', true)))
             ->addSelect(['session_count' => DB::table('sessions')->selectRaw('count(*)')->whereColumn('sessions.user_id', 'users.id'),
                 'order_count' => DB::table('payment_orders')->selectRaw('count(*)')->whereColumn('payment_orders.user_id', 'users.id')])
             ->when($filter['role'] ?? null, fn ($q, $role) => $q->where('role', $role))
             ->when($filter['status'] ?? null, fn ($q, $status) => $q->where('account_status', $status))
-            ->when($email, fn ($q) => $q->where('users.email', $email))->orderBy('users.id')->paginate(20);
+            ->when($email, fn ($q) => $q->where(fn ($w) => $w->whereLike('users.email', '%'.$email.'%')->orWhereLike('users.name', '%'.$email.'%')))->when(($filter['sort'] ?? '') === 'name', fn ($q) => $q->orderBy('users.name'))
+            ->orderBy('users.id', ($filter['sort'] ?? 'newest') === 'newest' ? 'desc' : 'asc')->paginate(20);
 
         return view('paperforma.users', compact('users'));
     }
 
     public function admin(Request $r): View
     {
+        $filter = $r->validate(['status' => 'sometimes|in:all,PENDING_REVIEW,CREATED,APPROVED,REJECTED,NEEDS_CLARIFICATION',
+            'q' => 'nullable|string|max:254', 'sort' => 'sometimes|in:newest,oldest']);
+        $status = $filter['status'] ?? 'PENDING_REVIEW';
+        $orders = DB::table('payment_orders as o')->leftJoin('users as u', 'u.id', '=', 'o.user_id')
+            ->select('o.*', 'u.email')->when($status !== 'all', fn ($q) => $q->where('o.status', $status))
+            ->when($filter['q'] ?? null, fn ($q, $search) => $q->where(fn ($clause) => $clause
+                ->whereLike('u.email', '%'.$search.'%')->orWhereLike('o.id', '%'.$search.'%')))
+            ->orderBy('o.created_at', ($filter['sort'] ?? 'newest') === 'newest' ? 'desc' : 'asc')
+            ->orderBy('o.id')->paginate(15)->withQueryString();
+
         return view('paperforma.admin', [
-            'orders' => DB::table('payment_orders')->where('status', 'PENDING_REVIEW')->oldest()->paginate(20),
-            'events' => DB::table('payment_events')->latest('id')->limit(50)->get(),
+            'orders' => $orders,
             'settlementAccounts' => app(SettlementIdentity::class)->accounts(),
         ]);
     }
@@ -152,7 +160,11 @@ class PaperFormaController extends Controller
             'Pemeriksaan pembayaran sedang dijeda. Klaim dan riwayat tetap tersedia.');
         $settlements = app(SettlementIdentity::class);
         $data = $r->validate(['status' => ['required', Rule::in(['APPROVED', 'NEEDS_CLARIFICATION', 'REJECTED'])],
-            'reason' => 'required|string|max:500', 'statement_ref' => 'nullable|required_if:status,APPROVED|string|max:128',
+            'reason' => 'required|string|max:500',
+            'credited_amount' => ['nullable', 'required_if:status,APPROVED', 'regex:/^\d{1,10}(?:\.\d{1,2})?$/D'],
+            'credited_currency' => 'nullable|required_if:status,APPROVED|in:NZD,IDR',
+            'credited_date' => 'nullable|required_if:status,APPROVED|date_format:Y-m-d|before_or_equal:today',
+            'statement_ref' => 'nullable|required_if:status,APPROVED|string|max:128',
             'settlement_account' => ['nullable', 'required_if:status,APPROVED', 'string', Rule::in(array_keys($settlements->accounts()))],
         ]);
         $actorId = (int) $r->user()->id;
@@ -182,6 +194,11 @@ class PaperFormaController extends Controller
             $referenceHash = null;
             if ($data['status'] === 'APPROVED') {
                 $account = $settlements->accountForSnapshot($snapshot);
+                $parts = explode('.', $data['credited_amount']);
+                $minor = (int) $parts[0] * 100 + (int) str_pad($parts[1] ?? '', 2, '0');
+                abort_unless($minor === ($snapshot['amount'] ?? null) && $data['credited_currency'] === $snapshot['currency'], 409);
+                $claim = json_decode($o->claim ?? '{}', true);
+                abort_if(isset($claim['transfer_date']) && $claim['transfer_date'] !== $data['credited_date'], 409);
                 abort_unless($account === $data['settlement_account'], 409,
                     'Rekening yang menerima dana tidak sesuai instruksi pesanan. Minta klarifikasi.');
                 $referenceHash = $settlements->referenceHash($reference);
@@ -217,7 +234,11 @@ class PaperFormaController extends Controller
                 }
             }
             $query->update(['status' => $data['status'], 'review_note' => $data['reason'], 'updated_at' => now()]);
-            $this->event($id, $actorId, $o->status, $data['status'], $data['reason']);
+            $auditReason = $data['reason'];
+            if ($data['status'] === 'APPROVED') {
+                $auditReason .= ' | '.$data['credited_date'].' · '.$data['credited_amount'].' '.$data['credited_currency'];
+            }
+            $this->event($id, $actorId, $o->status, $data['status'], $auditReason);
             $queue = config('queue.connections.database');
             abort_unless($queue['driver'] === 'database' &&
                 ($queue['connection'] ?? config('database.default')) === config('database.default'), 503);
@@ -226,7 +247,7 @@ class PaperFormaController extends Controller
             $owner->notify($notification);
         }, 3);
 
-        return redirect()->route('pf.admin')->with('payment_reviewed', $reference === null
+        return redirect()->route('filament.staff.resources.payments.index')->with('payment_reviewed', $reference === null
             ? 'Keputusan pemeriksaan tersimpan.'
             : 'Approval tersimpan. Referensi mutasi: '.$reference);
     }

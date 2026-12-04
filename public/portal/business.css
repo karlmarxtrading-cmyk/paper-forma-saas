@@ -1,0 +1,20 @@
+.business{--surface:#fff;--border:#cad3cd;--accent:#175742;--wash:#eaf1e9;--ink:#192d26;background:#f6f7f3;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+html[data-pf-theme=dark] .business{--surface:#222c26;--border:#58685e;--accent:#b5dfbe;--wash:#303e34;--ink:#f0f4ee;background:#171e19;color:var(--ink)}
+.business header,.business footer,.business main{max-width:84rem;padding:1.2rem clamp(1rem,4vw,3rem)}
+.business header{border-bottom:1px solid var(--border)}.business header nav{justify-content:flex-start;gap:.85rem}
+.business h1{font:600 clamp(2rem,4vw,3.5rem)/1.12 Georgia,serif;margin:1.3rem 0 1rem;max-width:none}
+.business section h2,.business article h2,.business dialog h2{font:600 1.35rem/1.25 system-ui,sans-serif;letter-spacing:-.025em;margin:0 0 1rem}
+.business .lede{font-size:1.12rem;margin-bottom:2rem}
+.business .cards{display:grid;gap:1rem;margin:1rem 0 2rem}.account-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cards section,.business .user-row{padding:clamp(1rem,2vw,1.65rem);border:1px solid var(--border);border-radius:.8rem;background:var(--surface)}
+.business .plan{font-size:1.55rem;font-weight:650}.business a{color:var(--accent)}.business button,.business .cta{background:var(--accent);color:var(--surface);font-size:1rem;border-radius:.45rem;display:inline-block}
+.business .steps h2 span,.business .staff-nav span,.business .status{display:inline-block;padding:.18rem .55rem;border-radius:.4rem;background:var(--wash);color:var(--ink);font:600 .84rem/1.4 system-ui,sans-serif}
+.business .bank{display:flex;align-items:start;gap:.65rem;padding:.65rem;border:1px solid var(--border);border-radius:.4rem;font-size:.94rem}.business fieldset{margin:0;border:0;padding:0;min-width:0}.business .bank input{width:1rem;min-height:1rem;accent-color:var(--accent);margin:.28rem 0 0}
+.business .bank-number,.business .ref{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.business .whatsapp{display:grid;gap:.5rem}
+.business .panel-grid{max-width:92rem;margin:auto;display:grid;grid-template-columns:14rem minmax(0,1fr);min-height:65vh}.panel-grid main{width:100%;min-width:0}.business .staff-nav{display:flex;align-self:start;align-items:stretch;flex-direction:column;gap:.2rem;padding:1.5rem .8rem;border-right:1px solid var(--border)}
+.business .staff-nav a{padding:.55rem .75rem;text-decoration:none;border-radius:.4rem;color:var(--ink);font-weight:550}.business .staff-nav a[aria-current],.business .staff-nav a:hover{background:var(--wash);color:var(--accent)}
+.business .filters{display:flex;align-items:end;flex-wrap:wrap;gap:.65rem;padding:.8rem 0}.business .filters label{margin:0;flex:1 1 8rem}.business :is(input,select,textarea){border:1px solid var(--border);border-radius:.35rem;font:inherit;padding:.55rem}
+.business .table-wrap{overflow-x:auto;border:1px solid var(--border);background:var(--surface);border-radius:.65rem}.business table{width:100%;border-collapse:collapse;font-size:.88rem}.business :is(td,th){padding:.75rem;text-align:start;vertical-align:top;border-bottom:1px solid var(--border)}.business td.ref{min-width:8rem}.business th{background:var(--wash);white-space:nowrap}
+.business summary{color:var(--accent);cursor:pointer}.business dialog{color:var(--ink);background:var(--surface);border:1px solid var(--border)}.business dialog form{margin:0 0 1rem}.business footer{margin-top:1.5rem}
+@media(max-width:52rem){.business .panel-grid{display:block}.business .staff-nav{display:flex;flex-direction:row;flex-wrap:wrap;padding:.6rem;border:0}.business .steps{grid-template-columns:1fr}.business .staff-nav a{font-size:.87rem}.business .filters label{flex:1 1 7.5rem}}
+@media(max-width:37rem){.business .account-cards{grid-template-columns:1fr}.business header nav{gap:.5rem}.business header{align-items:start}.business footer,.business main,.business header{padding:1rem}.business header nav a,.business header nav button{font-size:.9rem}}

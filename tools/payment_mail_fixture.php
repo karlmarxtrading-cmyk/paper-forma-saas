@@ -76,9 +76,7 @@ $send('POST', '/logout', [], [204, 302]);
 $send('GET', '/login', [], [200]);
 $send('POST', '/login', ['email' => $admin->email, 'password' => $password], [200]);
 $send('POST', '/two-factor-challenge', ['recovery_code' => $recovery], [200, 204]);
-$send('POST', '/user/confirm-password', ['password' => $password], [200, 201, 204]);
-$send('POST', '/admin/verify', ['code' => (new Google2FA)->getCurrentOtp($secret)], [302]);
-$review = ['status' => 'APPROVED', 'reason' => 'Synthetic SMTP fixture only', 'statement_ref' => $orderId,
+$review = ['status' => 'APPROVED', 'reason' => 'Synthetic SMTP fixture only', 'credited_currency' => 'NZD', 'credited_amount' => '20', 'credited_date' => now('UTC')->toDateString(), 'statement_ref' => $orderId,
     'settlement_account' => config('paperforma.methods.anz-malvin.settlement_account')];
 $send('POST', '/admin/payments/'.$orderId, $review, [302]);
 $job = $db::table('jobs')->latest('id')->first();

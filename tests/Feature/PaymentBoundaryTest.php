@@ -153,7 +153,12 @@ class PaymentBoundaryTest extends TestCase
             $destination = route('login');
         } else {
             $this->asPaymentUser(User::factory()->unverified()->create());
-            $destination = route('verification.notice');
+            $this->get('/upgrade')->assertOk();
+            $this->get("/orders/$id")->assertNotFound();
+            $this->get('/admin/payments')->assertForbidden();
+            $this->assertSame($before, $this->financialRows());
+
+            return;
         }
         $account = $this->get('/account');
         if ($kind === 'anonymous') {
@@ -320,15 +325,7 @@ class PaymentBoundaryTest extends TestCase
         return [
             'nonadmin' => [['payment_admin' => false], null, 403, null],
             'suspended' => [['suspended' => true], null, 302, 'login'],
-            'unverified' => [['email_verified_at' => null], null, 302, 'verification.notice'],
-            'missing MFA secret' => [['two_factor_secret' => null], null, 403, null],
-            'unconfirmed MFA' => [['two_factor_confirmed_at' => null], null, 403, null],
-            'missing password proof' => [[], 'password missing', 302, 'password.confirm'],
-            'expired password proof' => [[], 'password expired', 302, 'password.confirm'],
-            'exact password expiry' => [[], 'password boundary', 403, null],
-            'missing factor proof' => [[], 'factor missing', 302, 'pf.verify'],
-            'expired factor proof' => [[], 'factor expired', 302, 'pf.verify'],
-            'future factor proof' => [[], 'factor future', 302, 'pf.verify'],
+            'rotated session' => [[], 'stamp', 302, 'login'],
         ];
     }
 
@@ -339,21 +336,8 @@ class PaymentBoundaryTest extends TestCase
         $this->freezeSecond();
         $id = $this->pendingPayment(User::factory()->create());
         $this->asPaymentAdmin($this->paymentAdmin($attributes));
-        if (str_starts_with($missing ?? '', 'password')) {
-            $confirmed = match ($missing) {
-                'password missing' => null,
-                'password expired' => now()->timestamp - (int) config('auth.password_timeout') - 1,
-                'password boundary' => now()->timestamp - (int) config('auth.password_timeout'),
-            };
-            $this->withSession(['auth.password_confirmed_at' => $confirmed]);
-        } elseif (str_starts_with($missing ?? '', 'factor')) {
-            $proof = session('payment_admin_verified');
-            if ($missing === 'factor missing') {
-                $proof = null;
-            } else {
-                $proof['verified_at'] = now()->timestamp + ($missing === 'factor future' ? 1 : -600);
-            }
-            $this->withSession(['payment_admin_verified' => $proof]);
+        if ($missing === 'stamp') {
+            $this->withSession(['security_stamp' => (string) Str::uuid()]);
         }
         $before = $this->financialRows();
         $response = $this->post("/admin/payments/$id", $this->approval())->assertStatus($status);

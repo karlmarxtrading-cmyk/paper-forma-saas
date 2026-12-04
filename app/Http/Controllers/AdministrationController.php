@@ -77,6 +77,6 @@ class AdministrationController extends Controller
             ]);
         }, 3);
 
-        return redirect()->route('pf.decisions')->with('decision_status', __('Decision recorded.'));
+        return redirect()->route('filament.staff.decisions')->with('decision_status', __('Decision recorded.'));
     }
 }

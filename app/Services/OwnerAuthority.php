@@ -21,22 +21,15 @@ class OwnerAuthority
         if (! $current->is_owner || $current->suspended) {
             return;
         }
-        $removesRole = ! $next || ! $next->is_owner || $next->suspended || ($next->must_change_password && ! $current->must_change_password);
-        if ((! $removesRole && ! $this->usable($current)) || ($next && $this->usable($next) && ! $next->isDirty('email'))) {
+        if ($next && $next->is_owner && ! $next->suspended
+            && (! $next->must_change_password || $current->must_change_password)) {
             return;
         }
         $other = User::query()->where('id', '<>', $current->id)->where('is_owner', true)
-            ->where('suspended', false)->where('must_change_password', false)->whereNotNull('email_verified_at')->whereNotNull('two_factor_confirmed_at')
-            ->whereNotNull('two_factor_secret')->where('two_factor_secret', '<>', '')->lockForUpdate()->first(['id']);
+            ->where('suspended', false)->where('must_change_password', false)->lockForUpdate()->first(['id']);
         if (! $other) {
-            throw ValidationException::withMessages(['owner' => 'Verify another active owner with MFA before changing the last active owner.']);
+            throw ValidationException::withMessages(['owner' => __('Keep at least one active owner with a usable password.')]);
         }
-    }
-
-    private function usable(User $user): bool
-    {
-        return $user->is_owner && ! $user->must_change_password && ! $user->suspended && $user->hasVerifiedEmail()
-            && $user->two_factor_confirmed_at && filled($user->two_factor_secret);
     }
 
     public function find(string $email, bool $lock = false): ?User

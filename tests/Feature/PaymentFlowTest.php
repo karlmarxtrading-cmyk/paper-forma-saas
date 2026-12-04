@@ -6,7 +6,6 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
 use Tests\Concerns\InteractsWithPayments;
 use Tests\TestCase;
 
@@ -30,17 +29,11 @@ class PaymentFlowTest extends TestCase
         $this->assertDatabaseCount('payment_orders', 0);
     }
 
-    public function test_payment_admin_must_complete_recent_factor_challenge(): void
+    public function test_staff_requests_use_the_normal_session(): void
     {
-        $admin = User::factory()->create(['payment_admin' => true, 'two_factor_confirmed_at' => now(), 'two_factor_secret' => encrypt('TESTSECRET')]);
-        $this->asPaymentUser($admin)->withSession(['auth.password_confirmed_at' => now()->timestamp])
-            ->get('/admin/payments')->assertRedirect(route('pf.verify'));
-        $provider = $this->mock(TwoFactorAuthenticationProvider::class);
-        $provider->shouldReceive('verify')->once()->with('TESTSECRET', '000000')->andReturn(false);
-        $provider->shouldReceive('verify')->once()->with('TESTSECRET', '123456')->andReturn(true);
-        $this->post('/admin/verify', ['code' => '000000'])->assertForbidden();
-        $this->post('/admin/verify', ['code' => '123456'])->assertRedirect(route('pf.admin'));
-        $this->get('/admin/payments')->assertOk();
+        $admin = User::factory()->unverified()->create(['payment_admin' => true]);
+        $this->asPaymentUser($admin)->get('/admin/payments')->assertOk();
+        $this->asPaymentUser(User::factory()->create())->get('/admin/payments')->assertForbidden();
     }
 
     public function test_duplicate_statement_rolls_back_second_order(): void
@@ -57,8 +50,8 @@ class PaymentFlowTest extends TestCase
             $ids[] = $id;
         }
         $this->asPaymentAdmin($admin);
-        $decision = $this->approval('BANK-ONE');
-        $this->post("/admin/payments/{$ids[0]}", $decision)->assertRedirect(route('pf.admin'));
+        $decision = array_merge($this->approval('BANK-ONE'), ['credited_date' => '2026-11-30']);
+        $this->post("/admin/payments/{$ids[0]}", $decision)->assertRedirect(route('filament.staff.resources.payments.index'));
         $expiry = DB::table('premium_access')->where('user_id', $customer->id)->value('expires_at');
         $this->post("/admin/payments/{$ids[1]}", $decision)->assertStatus(409);
         $this->assertDatabaseHas('payment_orders', ['id' => $ids[1], 'status' => 'PENDING_REVIEW']);
@@ -92,11 +85,11 @@ class PaymentFlowTest extends TestCase
         $this->post("/orders/$id/claim", ['transfer_date' => '2026-11-30', 'sender' => 'Fixture'])->assertRedirect();
         $this->assertDatabaseCount('access_grants', 0);
         $this->get('/launch')->assertRedirect('/account');
-        $decision = $this->approval('FIXTURE-17', 'anz-malvin');
+        $decision = array_merge($this->approval('FIXTURE-17', 'anz-malvin'), ['credited_date' => '2026-11-30']);
         $this->post("/admin/payments/$id", $decision)->assertForbidden();
         $this->asPaymentAdmin($admin);
-        $this->post("/admin/payments/$id", $decision)->assertRedirect(route('pf.admin'));
-        $this->post("/admin/payments/$id", $decision)->assertRedirect(route('pf.admin'));
+        $this->post("/admin/payments/$id", $decision)->assertRedirect(route('filament.staff.resources.payments.index'));
+        $this->post("/admin/payments/$id", $decision)->assertRedirect(route('filament.staff.resources.payments.index'));
         $this->assertDatabaseCount('access_grants', 1);
         $period = DB::table('premium_access')->first();
         $this->assertSame(31968000, strtotime($period->expires_at.' UTC') - strtotime($period->starts_at.' UTC'));

@@ -8,7 +8,6 @@ use App\Services\StudioAccess;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use PragmaRX\Google2FA\Google2FA;
 
 $root = dirname(__DIR__, 3);
 require $root.'/vendor/autoload.php';
@@ -29,17 +28,10 @@ if ($input['action'] === 'seed') {
     if ($input['premium'] ?? false) {
         DB::table('premium_access')->insert(['user_id' => $user->id, 'starts_at' => now()->subDays(2), 'expires_at' => now()->addDays(368)]);
     }
-} elseif ($input['action'] === 'staff-factor') {
+} elseif ($input['action'] === 'staff-role') {
     $user = User::whereEmail($email)->firstOrFail();
-    $rec = bin2hex(random_bytes(24));
-    $user->forceFill(['is_owner' => true, 'two_factor_secret' => encrypt((new Google2FA)->generateSecretKey()),
-        'two_factor_recovery_codes' => encrypt(json_encode([$rec])), 'two_factor_confirmed_at' => now()])->save();
-    echo json_encode(['recovery' => $rec]);
-
-    return;
-} elseif ($input['action'] === 'staff-otp') {
-    $user = User::whereEmail($email)->firstOrFail();
-    echo json_encode(['otp' => (new Google2FA)->getCurrentOtp(decrypt($user->two_factor_secret))]);
+    $user->forceFill(['is_owner' => true, 'email_verified_at' => null])->save();
+    echo json_encode(['role' => $user->role]);
 
     return;
 } elseif ($input['action'] !== 'read') {

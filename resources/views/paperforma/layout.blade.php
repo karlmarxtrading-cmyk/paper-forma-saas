@@ -7,9 +7,10 @@
     <link rel="stylesheet" href="/portal/portal.css">
     <link rel="stylesheet" href="/portal/reading.css">
     
+    <link rel="stylesheet" href="/portal/business.css">
     <script defer src="/portal/theme.js"></script>
 </head>
-<body>
+<body class="business {{ request()->is('admin', 'admin/*') ? 'staff' : 'customer' }}">
 <header>
     <a href="{{ route(app()->getLocale() === 'en' ? 'home.en' : 'home') }}">PaperForma</a>
     <nav aria-label="{{ __('homepage.a11y.navigation') }}">
@@ -20,12 +21,9 @@
         <a href="/support">{{ __('Bantuan') }}</a>
         @auth
             <a href="/account">{{ __('Akun') }}</a>
-            <a href="{{ route('profile.edit') }}">{{ __('Profil') }}</a>
-            @if(auth()->user()->hasVerifiedEmail())
-                <a href="{{ route('security.edit') }}">{{ __('Keamanan') }}</a>
-            @endif
+            <a href="/premium">Premium</a>
             @if(app(\App\Services\PaymentReviewAuthorization::class)->canEnterAdmin(auth()->user()))
-                <a href="{{ route('pf.dashboard') }}">Admin</a>
+                <a href="{{ route('filament.staff.dashboard') }}">Admin</a>
             @endif
             <form method="post" action="/logout">@csrf<button>{{ __('Keluar') }}</button></form>
         @else
@@ -33,13 +31,14 @@
         @endauth
     </nav>
 </header>
-<main>
+@if(request()->is('admin', 'admin/*'))
+<div class="panel-grid">@include('paperforma.admin-nav')
+@endif
+<main id="content">
     @if ($errors->any())<aside role="alert">{{ $errors->first() }}</aside>@endif
-    @if(request()->is('admin', 'admin/*') && !request()->is('admin/verify'))
-        @include('paperforma.admin-nav')
-    @endif
     @yield('content')
 </main>
+@if(request()->is('admin', 'admin/*'))</div>@endif
 <footer>
     <p>{{ __('Bantuan pembayaran') }}</p>
     <a href="https://wa.me/628978197222">Mursofi · +62 897-8197-222</a> ·

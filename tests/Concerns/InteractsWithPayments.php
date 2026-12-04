@@ -3,8 +3,6 @@
 namespace Tests\Concerns;
 
 use App\Models\User;
-use App\Services\PaymentReviewAuthorization;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -32,15 +30,7 @@ trait InteractsWithPayments
 
     protected function asPaymentAdmin(User $admin): static
     {
-        $this->asPaymentUser($admin)->withSession(['auth.password_confirmed_at' => now()->timestamp]);
-        // Controlled feature-test proof. The challenge endpoint has separate tests;
-        // the MySQL HTTP harness uses actual login, password and TOTP endpoints.
-        $request = Request::create('/admin/payments', 'GET');
-        $request->setLaravelSession(app('session')->driver());
-        $request->setUserResolver(fn () => $admin);
-        app(PaymentReviewAuthorization::class)->recordFactor($request, $admin);
-
-        return $this;
+        return $this->asPaymentUser($admin);
     }
 
     protected function pendingPayment(User $owner, string $method = 'bca-malvin'): string
@@ -60,6 +50,9 @@ trait InteractsWithPayments
     {
         return [
             'status' => 'APPROVED',
+            'credited_currency' => config("paperforma.methods.$method.currency"),
+            'credited_amount' => (string) (config("paperforma.methods.$method.amount") / 100),
+            'credited_date' => now('UTC')->toDateString(),
             'reason' => 'Statement matched in isolated fixture',
             'statement_ref' => $reference,
             'settlement_account' => config("paperforma.methods.$method.settlement_account"),

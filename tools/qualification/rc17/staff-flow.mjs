@@ -4,36 +4,27 @@ export async function staffFlow({browser,pageFor,go,postUser,submit,workspace,fi
     assert.equal(new URL(base).hostname,'127.0.0.1');
     const member='member-'+runId+'@example.test', owner='owner-'+runId+'@example.test';
     fixture('seed',member);fixture('seed',owner);
-    const recovery=fixture('staff-factor',owner).recovery;
+    fixture('staff-role',owner);
     const mc=await browser.createBrowserContext(), sc=await browser.createBrowserContext();
     try {
         const memberPage=await pageFor(mc), staff=await pageFor(sc);
         await go(memberPage,'/login');await postUser(memberPage,'/login',{email:member,password});
-        await go(memberPage,'/upgrade');await memberPage.select('select[name=method]','anz-malvin');await submit(memberPage,'/orders');
+        await go(memberPage,'/upgrade');await memberPage.click('input[value=anz-malvin]');await submit(memberPage,'/premium/requests');
         const order=new URL(memberPage.url()).pathname;
         assert.match(order,/^\/orders\/[\da-f-]{36}$/);
         assert.ok((await memberPage.$eval('main',e=>e.innerText)).includes('06-0323-0820265-00'));
-        await memberPage.$eval('input[name=transfer_date]',e=>{e.value=new Date().toISOString().slice(0,10);});
-        await memberPage.type('[name=sender]','Synthetic Sender');await submit(memberPage,order+'/claim');
         assert.equal(await go(memberPage,'/workspace/access'),403);observed('claimRemainsFree');
         await go(staff,'/login');await postUser(staff,'/login',{email:owner,password});
-        const verifiedPost=async(path,fields)=>{
-            const result=await staff.evaluate(async(path,fields)=>{
-                const csrf=document.querySelector('input[name=_token]').value;
-                const res=await fetch(path,{method:'POST',credentials:'same-origin',headers:{Accept:'application/json'},
-                    body:new URLSearchParams({_token:csrf,...fields})});
-                return {status:res.status,path:new URL(res.url).pathname};
-            },path,fields);
-            assert.ok([200,201,204].includes(result.status),path+' returned '+result.status);
-        };
-        await verifiedPost('/two-factor-challenge',{recovery_code:recovery});
-        await go(staff,'/account');await verifiedPost('/user/confirm-password',{password});
-        await go(staff,'/admin/verify');
-        await staff.type('[name=code]',fixture('staff-otp',owner).otp);await submit(staff,'/admin/verify');
         assert.equal(await go(staff,'/admin/payments'),200);
-        await staff.select('[name=status]','APPROVED');await staff.select('[name=settlement_account]','anz-060323082026500');
-        await staff.type('[name=statement_ref]','SIM-'+runId);await staff.type('[name=reason]','Matched simulated settlement');
-        await submit(staff,'/admin/payments/'+order.split('/').at(-1));
+        await staff.click('tbody details:first-of-type summary');
+        const review='dialog[open]';
+        await staff.select(review+' [name=settlement_account]','anz-060323082026500');
+        await staff.type(review+' [name=statement_ref]','SIM-'+runId);
+        await staff.type(review+' [name=credited_amount]','20');
+        await staff.select(review+' [name=credited_currency]','NZD');
+        await staff.$eval(review+' [name=credited_date]',el=>{el.value=new Date().toISOString().slice(0,10);});
+        await staff.type(review+' [name=reason]','Matched simulated settlement');
+        await Promise.all([staff.waitForNavigation(),staff.click(review+' form button')]);
         await go(memberPage,'/account');await workspace(memberPage,'settledMemberStudio');
         await go(staff,'/admin/users?email='+encodeURIComponent(member));
         await staff.setViewport({width:320,height:760});

@@ -84,7 +84,7 @@ class ProvisionOwner extends Command
             if ($owner && ! $owner->hasVerifiedEmail()) {
                 $this->info('Email is unverified. This command sends no email. Sign in and request a verification link at /email/verify.');
             }
-            $this->info('After verification, enroll MFA in /settings/security. Open /admin and confirm your password and authenticator code.');
+            $this->info('Sign in to open /admin. Optional two-factor authentication is available in /settings/security.');
 
             return self::SUCCESS;
         }

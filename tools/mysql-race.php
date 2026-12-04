@@ -11,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use PragmaRX\Google2FA\Google2FA;
 use Symfony\Component\Process\Process;
 
 $childMode = ($argv[1] ?? '') === 'child';
@@ -87,13 +86,6 @@ if ($childMode) {
     };
     $requireStatus($send('GET', '/login'), [200], 'Session bootstrap');
     $requireStatus($send('POST', '/login', ['email' => $fixture['email'], 'password' => $fixture['password']]), [200], 'Password login');
-    // A real recovery code avoids reusing the same TOTP for login and the separate
-    // payment challenge. Fortify rejects replayed OTPs; the cache is never cleared.
-    $requireStatus($send('POST', '/two-factor-challenge', ['recovery_code' => $fixture['recovery']]), [200, 204], 'Recovery factor login');
-    $requireStatus($send('POST', '/user/confirm-password', ['password' => $fixture['password']]), [200, 201, 204], 'Password confirmation');
-    $code = (new Google2FA)->getCurrentOtp($fixture['secret']);
-    $requireStatus($send('POST', '/admin/verify', ['code' => $code]), [302], 'Payment TOTP');
-
     $armed = true;
     DB::listen(function ($query) use (&$armed, $fixture) {
         if ($armed && str_starts_with(strtolower($query->sql), 'select') && str_contains($query->sql, 'payment_orders')) {
@@ -114,6 +106,7 @@ if ($childMode) {
     for ($attempt = 0; $attempt < $fixture['attempts']; $attempt++) {
         $response = $send('POST', '/admin/payments/'.$fixture['order'], [
             'status' => 'APPROVED', 'reason' => 'Isolated MySQL statement fixture',
+            'credited_currency' => 'NZD', 'credited_amount' => '20', 'credited_date' => now('UTC')->toDateString(),
             'statement_ref' => $fixture['statement_ref'], 'settlement_account' => config('paperforma.methods.anz-malvin.settlement_account'),
         ]);
         $allowed = $fixture['attempts'] > 1 ? [302, 429] : (array) $fixture['expected_status'];
@@ -146,13 +139,7 @@ $results = [];
 $makeChild = function (User $owner, string $tag, ?string $release = null, int|array $expectedStatus = 302,
     ?string $existingOrder = null, int $attempts = 1, ?string $statementReference = null) use ($dir, &$children) {
     $password = Str::random(40);
-    $secret = (new Google2FA)->generateSecretKey();
-    $recovery = Str::random(10).'-'.Str::random(10);
-    $admin = User::factory()->create([
-        'payment_admin' => true, 'password' => $password,
-        'two_factor_secret' => encrypt($secret), 'two_factor_confirmed_at' => now(),
-        'two_factor_recovery_codes' => encrypt(json_encode([$recovery], JSON_THROW_ON_ERROR)),
-    ]);
+    $admin = User::factory()->unverified()->create(['payment_admin' => true, 'password' => $password]);
     $id = $existingOrder ?? (string) Str::uuid();
     $snapshot = config('paperforma.methods.anz-malvin') + [
         'plan' => 'paperforma-premium-370', 'version' => 1, 'days' => 370,
@@ -167,7 +154,7 @@ $makeChild = function (User $owner, string $tag, ?string $release = null, int|ar
         ]);
     }
     $fixture = [
-        'email' => $admin->email, 'password' => $password, 'secret' => $secret, 'recovery' => $recovery,
+        'email' => $admin->email, 'password' => $password,
         'order' => $id, 'queue' => 'pf-race-'.$owner->id, 'ready' => "$dir/$tag.ready", 'release' => $release,
         'expected_status' => $expectedStatus, 'attempts' => $attempts, 'statement_ref' => $statementReference ?? $id,
     ];

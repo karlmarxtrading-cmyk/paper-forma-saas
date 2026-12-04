@@ -48,8 +48,6 @@ with tempfile.TemporaryDirectory(prefix='pf-management-') as tmp:
                     if resp.status not in (200,201,204,302): raise RuntimeError(f'{path} HTTP {resp.status}')
                 post('/login',{'email':'studio-browser@example.test','password':password})
                 p.goto(url+'/two-factor-challenge');post('/two-factor-challenge',{'recovery_code':recovery})
-                p.goto(url+'/account');post('/user/confirm-password',{'password':password})
-                p.goto(url+'/admin/verify');post('/admin/verify',{'code':fixture('totp')['code']})
                 for path in ('/account','/upgrade','/admin','/admin/users','/admin/audit','/admin/decisions','/admin/payments','/admin/entitlements'):
                     for lang,theme,width in [('id','light',1440),('en','dark',320)]:
                         p.set_viewport_size({'width':width,'height':900})

@@ -29,9 +29,6 @@ class PaymentAuthorizationTest extends TestCase
         return [
             'role' => ['payment_admin', false],
             'suspension' => ['suspended', true],
-            'email verification' => ['email_verified_at', null],
-            'MFA confirmation' => ['two_factor_confirmed_at', null],
-            'MFA secret without observer' => ['two_factor_secret', 'changed encrypted secret'],
             'security stamp' => ['security_stamp', 'f1b83248-f158-431e-84ca-f68ff5157e46'],
         ];
     }
@@ -71,37 +68,15 @@ class PaymentAuthorizationTest extends TestCase
         $this->assertDatabaseCount('jobs', 0);
     }
 
-    public function test_old_or_foreign_factor_proof_is_not_accepted(): void
+    public function test_unverified_staff_without_mfa_can_review_after_ten_minutes(): void
     {
         $id = $this->pendingPayment(User::factory()->create());
-        $admin = $this->paymentAdmin();
-        $this->asPaymentAdmin($admin)->withSession(['payment_admin_verified' => [$admin->id, now()->timestamp]])
-            ->post("/admin/payments/$id", $this->approval())->assertRedirect(route('pf.verify'));
-        $this->asPaymentAdmin($admin);
-        $proof = session('payment_admin_verified');
-        $proof['security_stamp'] = (string) Str::uuid();
-        $this->withSession(['payment_admin_verified' => $proof])
-            ->post("/admin/payments/$id", $this->approval())->assertRedirect(route('pf.verify'));
-        $this->assertDatabaseCount('access_grants', 0);
-    }
-
-    public function test_factor_expires_at_the_exact_ten_minute_boundary(): void
-    {
-        $id = $this->pendingPayment(User::factory()->create());
-        $admin = $this->paymentAdmin();
-        $this->asPaymentAdmin($admin);
-        $this->travel(600)->seconds();
-        $this->post("/admin/payments/$id", $this->approval())->assertRedirect(route('pf.verify'));
-        $this->assertDatabaseCount('access_grants', 0);
-    }
-
-    public function test_future_password_confirmation_cannot_bypass_transaction_check(): void
-    {
-        $id = $this->pendingPayment(User::factory()->create());
-        $admin = $this->paymentAdmin();
-        $this->asPaymentAdmin($admin)->withSession(['auth.password_confirmed_at' => now()->timestamp + 3600])
-            ->post("/admin/payments/$id", $this->approval())->assertForbidden();
-        $this->assertDatabaseCount('access_grants', 0);
+        $admin = $this->paymentAdmin(['email_verified_at' => null, 'two_factor_secret' => null, 'two_factor_confirmed_at' => null]);
+        $this->asPaymentUser($admin);
+        $this->travel(11)->minutes();
+        $this->get('/admin/payments')->assertOk();
+        $this->post("/admin/payments/$id", $this->approval())->assertRedirect();
+        $this->assertDatabaseCount('access_grants', 1);
     }
 
     public function test_direct_review_call_requires_the_same_session_security_context(): void
@@ -145,7 +120,7 @@ class PaymentAuthorizationTest extends TestCase
         $this->assertDatabaseCount('jobs', 0);
 
         config(['paperforma.review_enabled' => true]);
-        $this->post("/admin/payments/$id", $this->approval())->assertRedirect(route('pf.admin'));
+        $this->post("/admin/payments/$id", array_merge($this->approval(), ['credited_date' => now('UTC')->subDay()->toDateString()]))->assertRedirect(route('filament.staff.resources.payments.index'));
         $this->assertDatabaseCount('access_grants', 1);
         $this->assertDatabaseCount('jobs', 1);
     }

@@ -126,7 +126,7 @@ class PaymentSettlementTest extends TestCase
         $this->assertSame(63936000, CarbonImmutable::parse($access->expires_at, 'UTC')->timestamp
             - CarbonImmutable::parse($access->starts_at, 'UTC')->timestamp);
         $this->travelTo(CarbonImmutable::parse($access->expires_at, 'UTC'));
-        $this->asPaymentAdmin($admin)->post("/admin/payments/$third", $this->approval($third))->assertRedirect();
+        $this->asPaymentAdmin($admin)->post("/admin/payments/$third", array_merge($this->approval($third), ['credited_date' => '2026-03-29']))->assertRedirect();
         $renewed = DB::table('premium_access')->where('user_id', $owner->id)->first();
         $this->assertSame(now('UTC')->toDateTimeString(), $renewed->starts_at);
         $this->assertSame(31968000, CarbonImmutable::parse($renewed->expires_at, 'UTC')->timestamp

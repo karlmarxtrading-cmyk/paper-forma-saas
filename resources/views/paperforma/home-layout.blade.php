@@ -38,6 +38,7 @@
 <nav aria-label="{{ __('homepage.a11y.navigation') }}">
 <a href="#examples">{{ __('homepage.nav.examples') }}</a>
 <a href="#workflow">{{ __('homepage.nav.workflow') }}</a>
+<a href="/premium?lang={{ $locale }}">Premium</a>
 <a href="#studio">{{ __('homepage.studio.label') }}</a></nav>
 <div class="header-actions">
 @include('paperforma.theme')

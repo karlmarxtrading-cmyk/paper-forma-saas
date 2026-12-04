@@ -13,7 +13,7 @@ final class AccountDestination
     public static function afterLogin(Request $request): string
     {
         $target = $request->session()->pull('url.intended');
-        $fallback = route('dashboard');
+        $fallback = $request->user()?->can('payment-admin') ? url('/admin') : route('dashboard');
         // Laravel stores previous guest destinations as absolute URLs from GET requests.
         if (! is_string($target) || ! str_starts_with($target, $request->getSchemeAndHttpHost().'/')
             || str_contains($target, '\\') || preg_match('/[\x00-\x20\x7f]/', $target)) {
