@@ -1,4 +1,4 @@
-// Synthetic requests use one private asset on our disposable loopback portal.
+// Synthetic requests use one public asset on our disposable loopback portal.
 import assert from 'node:assert/strict';
 
 export async function sampleAssetTiming(page) {
@@ -33,7 +33,7 @@ export async function sampleAssetTiming(page) {
         for (const row of [sample.cold,sample.repeat,...sample.concurrent.flat()]) {
             assert.equal(row.status,200);
             assert.equal(row.bytes,sample.cold.bytes);
-            assert.match(row.cache,/no-store/);
+            assert.doesNotMatch(row.cache ?? '',/private|no-store/);
         }
         return sample;
     } finally { await client.detach(); }

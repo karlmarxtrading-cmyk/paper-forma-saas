@@ -14,7 +14,7 @@
     </section>
     <section><h2>{{ __('Your plan') }}</h2><p class="plan">{{ $active ? __('Premium aktif') : ($access ? __('Premium expired') : __('Free')) }}</p>
         @if($access)<p>{{ __('Akhir periode') }} · {{ \Carbon\CarbonImmutable::parse($access->expires_at, 'UTC')->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</p>@endif
-        @if($active)<form action="{{ route('studio.launch') }}" method="post">@csrf<button>{{ __('Buka Studio') }}</button></form>@endif
+        @if($active)<a class="cta" href="{{ route('studio.shell') }}#/workspace">{{ __('Buka Studio') }}</a>@endif
         <a class="{{ $active ? '' : 'cta' }}" href="{{ route('pf.premium') }}">{{ $active ? __('Perpanjang') : __('Activate Premium') }}</a>
     </section>
     <section><h2>{{ __('Premium requests') }}</h2>

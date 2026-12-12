@@ -84,7 +84,7 @@ class PaymentFlowTest extends TestCase
         $this->assertDatabaseCount('payment_orders', 1);
         $this->post("/orders/$id/claim", ['transfer_date' => '2026-11-30', 'sender' => 'Fixture'])->assertRedirect();
         $this->assertDatabaseCount('access_grants', 0);
-        $this->get('/launch')->assertRedirect('/account');
+        $this->get('/launch')->assertRedirect('/workspace/premium#/workspace');
         $decision = array_merge($this->approval('FIXTURE-17', 'anz-malvin'), ['credited_date' => '2026-11-30']);
         $this->post("/admin/payments/$id", $decision)->assertForbidden();
         $this->asPaymentAdmin($admin);
@@ -93,6 +93,6 @@ class PaymentFlowTest extends TestCase
         $this->assertDatabaseCount('access_grants', 1);
         $period = DB::table('premium_access')->first();
         $this->assertSame(31968000, strtotime($period->expires_at.' UTC') - strtotime($period->starts_at.' UTC'));
-        $this->asPaymentUser($customer)->get('/launch')->assertRedirect('/account');
+        $this->asPaymentUser($customer)->get('/launch')->assertRedirect('/workspace/premium#/workspace');
     }
 }

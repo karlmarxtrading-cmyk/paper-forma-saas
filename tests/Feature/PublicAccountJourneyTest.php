@@ -22,10 +22,10 @@ class PublicAccountJourneyTest extends TestCase
     {
         $page->assertOk()->assertDontSee('href="/studio/#/workspace"', false);
         if ($paid) {
-            $page->assertSee(route('studio.launch'), false);
+            $page->assertSee(route('studio.shell').'#/workspace', false);
             $this->get(route('studio.shell'))->assertOk()->assertSee('paid-session.js', false);
         } else {
-            $this->get(route('studio.shell'))->assertForbidden();
+            $this->get(route('studio.shell'))->assertRedirect(route('pf.premium'));
         }
     }
 
@@ -80,9 +80,9 @@ class PublicAccountJourneyTest extends TestCase
             $this->followStudio($this->get($origin.$url)->assertSeeText($premium ? 'Premium aktif' : 'Free')
                 ->assertDontSee('action="/orders"', false), $premium);
         }
-        $this->get($origin.'/launch')->assertRedirect('/account');
-        $this->post($origin.'/launch')->assertStatus($premium ? 200 : 403);
-        $this->assertDatabaseCount('studio_credentials', $premium ? 1 : 0);
+        $this->get($origin.'/launch')->assertRedirect('/workspace/premium#/workspace');
+        $this->post($origin.'/launch')->assertRedirect('/workspace/premium#/workspace');
+        $this->assertDatabaseCount('studio_credentials', 0);
         $this->assertDatabaseCount('premium_access', $premium ? 1 : 0);
     }
 

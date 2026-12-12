@@ -22,50 +22,30 @@ class DynancaContractTest extends TestCase
         config(['paperforma.checkout_enabled' => true, 'paperforma.review_enabled' => true, 'paperforma.terms' => 'Synthetic terms']);
     }
 
-    public function test_guests_free_users_and_unentitled_staff_receive_no_editor_asset(): void
+    public function test_guest_free_and_unentitled_staff_cannot_enter_the_editor(): void
     {
-        $catalog = json_decode(file_get_contents(base_path('studio-source/http-manifest.json')), true)['files'];
-        foreach (array_keys($catalog) as $name) {
-            if ($name !== 'sw.js') {
-                $this->get('/studio/'.$name)->assertUnauthorized();
-            }
-        }
+        $this->get('/workspace/premium')->assertRedirect(route('login'));
+        $this->getJson('/workspace/access')->assertUnauthorized();
         foreach ([User::factory()->create(), $this->paymentAdmin(), $this->paymentAdmin(['is_owner' => true])] as $actor) {
             $this->asPaymentUser($actor);
-            foreach (['/studio/', '/studio/index.html', '/studio/print.html', '/workspace/premium', '/workspace/access'] as $path) {
-                $this->get($path)->assertForbidden();
-                $this->head($path, ['Range' => 'bytes=0-20', 'If-None-Match' => '*'])->assertForbidden();
-            }
-            $this->post('/launch')->assertForbidden();
+            $this->get('/workspace/premium')->assertRedirect(route('pf.premium'));
+            $this->getJson('/workspace/access')->assertForbidden();
+            $this->head('/workspace/premium', ['Range' => 'bytes=0-20'])->assertRedirect(route('pf.premium'));
         }
     }
 
-    public function test_premium_assets_tickets_and_utc_expiry(): void
+    public function test_premium_shell_uses_session_and_authoritative_utc_expiry(): void
     {
-        $u = User::factory()->create();
-        $this->asPaymentUser($u);
-        DB::table('premium_access')->insert(['user_id' => $u->id, 'starts_at' => now(), 'expires_at' => now()->addMinute()]);
-        $this->get('/workspace/premium')->assertOk()->assertSee('paid-session.js', false)->assertSee('interaction-guard-v2.js', false);
-        $this->get('/studio/print.html')->assertOk();
-        $head = $this->head('/studio/print.html')->assertOk()
-            ->assertHeader('CDN-Cache-Control', 'no-store')
-            ->assertHeader('Content-Length', (string) filesize(base_path('studio-source/dist/print.html')))
-            ->assertContent('');
-        $this->assertStringContainsString('no-store', $head->headers->get('Cache-Control'));
-        $this->get('/studio/offline-inventory.json')->assertNotFound();
-        $this->get('/workspace/access')->assertNoContent();
-        $response = $this->post('/launch')->assertOk();
-        $cookie = config('session.cookie');
-        $this->withCookie($cookie, $response->getCookie($cookie)->getValue());
-        $ticket = $response->viewData('ticket');
-        $this->assertDatabaseHas('studio_credentials', ['digest' => hash('sha256', $ticket)]);
-        $this->post('/workspace/enter', ['ticket' => $ticket])->assertRedirect('/workspace/premium#/workspace');
-        $this->post('/workspace/enter', ['ticket' => $ticket])->assertForbidden();
-        $ticket = $this->post('/launch')->viewData('ticket');
-        $this->travel(30)->seconds();
-        $this->post('/workspace/enter', ['ticket' => $ticket])->assertForbidden();
-        $this->travel(30)->seconds();
-        $this->get('/studio/index.html')->assertForbidden();
+        $user = User::factory()->create();
+        $this->asPaymentUser($user);
+        DB::table('premium_access')->insert(['user_id' => $user->id, 'starts_at' => now(), 'expires_at' => now()->addMinute()]);
+        $response = $this->get('/workspace/premium')->assertOk()->assertSee('paid-session.js', false)->assertSee('interaction-guard-v2.js', false);
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+        $this->getJson('/workspace/access')->assertNoContent();
+        $this->assertDatabaseCount('studio_credentials', 0);
+        $this->travel(60)->seconds();
+        $this->get('/workspace/premium')->assertRedirect(route('pf.premium'));
+        $this->getJson('/workspace/access')->assertForbidden();
     }
 
     public function test_settlement_suspension_reactivation_compensation_and_hard_delete_preserve_ledger(): void
@@ -79,7 +59,7 @@ class DynancaContractTest extends TestCase
         $this->asPaymentAdmin($admin)->post('/admin/payments/'.$first, $this->approval('isolated-one'))->assertRedirect();
         $this->post('/admin/payments/'.$second, $this->approval('isolated-two'))->assertRedirect();
         $this->assertSame('PASS', app(PaymentReconciliation::class)->report()['result']);
-        $this->asPaymentUser($u)->post('/launch')->assertOk();
+        $this->asPaymentUser($u)->get('/workspace/premium')->assertOk();
         $old = $u->security_stamp;
         $data = ['reason' => 'Synthetic account lifecycle test', 'confirm' => '1'];
         $url = '/admin/users/'.$u->id.'/';
@@ -134,22 +114,13 @@ class DynancaContractTest extends TestCase
         $this->get('/admin/users?role=admin')->assertOk()->assertSeeText($user->email);
     }
 
-    public function test_handoff_rejects_another_account_origin_and_session(): void
+    public function test_old_entry_does_not_issue_or_accept_a_handoff(): void
     {
-        $first = User::factory()->create();
-        $other = User::factory()->create();
-        foreach ([$first, $other] as $member) {
-            DB::table('premium_access')->insert(['user_id' => $member->id, 'starts_at' => now(), 'expires_at' => now()->addDay()]);
-        }
-        $page = $this->asPaymentUser($first)->post('/launch')->assertOk();
-        $ticket = $page->viewData('ticket');
-        $cookie = config('session.cookie');
-        $this->withCookie($cookie, $page->getCookie($cookie)->getValue());
-        $this->post('/workspace/enter', ['ticket' => $ticket], ['Origin' => 'https://other.example.test'])->assertForbidden();
-        $this->asPaymentUser($other)->post('/workspace/enter', ['ticket' => $ticket])->assertForbidden();
-        $this->assertDatabaseHas('studio_credentials', ['digest' => hash('sha256', $ticket), 'user_id' => $first->id]);
-        $this->asPaymentUser($first)->withCookie($cookie, Str::random(40))->post('/workspace/enter', ['ticket' => $ticket])->assertForbidden();
-        $this->get('https://alternate.example.test/studio/index.html')->assertStatus(421);
+        $this->asPaymentUser(User::factory()->create());
+        $this->post('/launch')->assertRedirect('/workspace/premium#/workspace');
+        $this->post('/workspace/enter', ['ticket' => Str::random(64)])->assertNotFound();
+        $this->assertDatabaseCount('studio_credentials', 0);
+        $this->get('https://alternate.example.test/workspace/premium')->assertStatus(421);
     }
 
     public function test_owner_creates_each_role_and_suspended_password_login_is_denied(): void

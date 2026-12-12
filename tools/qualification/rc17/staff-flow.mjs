@@ -48,7 +48,7 @@ export async function staffFlow({browser,pageFor,go,postUser,submit,workspace,fi
         observed('deniedRestoredTabPreservesDraft');
         const revoked=await pageFor(mc);
         assert.equal(await go(revoked,'/workspace/access'),401);
-        assert.equal(await go(revoked,'/workspace/premium'),401);
+        await go(revoked,'/workspace/premium');assert.equal(new URL(revoked.url()).pathname,'/login');
         await go(staff,'/admin/users?email='+encodeURIComponent(member));await operation('unsuspend');
         await go(revoked,'/login');await postUser(revoked,'/login',{email:member,password});
         assert.equal(await go(revoked,'/workspace/access'),403);observed('suspendEndsSessionUnsuspendFree');

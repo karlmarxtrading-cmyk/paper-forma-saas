@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Http\Middleware\StudioOrigin;
 use Illuminate\Filesystem\Filesystem;
 use ReflectionMethod;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Tests\Fixtures\StudioOrigin;
 use Tests\TestCase;
 
 class StudioAssetFilesystemTest extends TestCase
@@ -14,12 +14,12 @@ class StudioAssetFilesystemTest extends TestCase
     {
         // All filesystem mutations are in an isolated fixture, never frozen dist.
         $fixture = sys_get_temp_dir().'/paperforma-path-test-'.bin2hex(random_bytes(8));
-        mkdir($fixture.'/private/dist', 0700, true);
+        mkdir($fixture.'/tests/Fixtures/LegacyStudio', 0700, true);
         mkdir($fixture.'/outside', 0700);
-        file_put_contents($fixture.'/private/dist/safe.svg', '<svg/>');
+        file_put_contents($fixture.'/tests/Fixtures/LegacyStudio/safe.svg', '<svg/>');
         file_put_contents($fixture.'/outside/secret.svg', 'private fixture sentinel');
-        symlink($fixture.'/outside/secret.svg', $fixture.'/private/dist/escape.svg');
-        symlink($fixture.'/outside', $fixture.'/private/dist/directory');
+        symlink($fixture.'/outside/secret.svg', $fixture.'/tests/Fixtures/LegacyStudio/escape.svg');
+        symlink($fixture.'/outside', $fixture.'/tests/Fixtures/LegacyStudio/directory');
         $base = $this->app->basePath();
         $assets = config('studio_assets');
         $this->app->setBasePath($fixture);
@@ -34,7 +34,7 @@ class StudioAssetFilesystemTest extends TestCase
             $middleware = new StudioOrigin;
             $safe = $method->invoke($middleware, '/safe.svg');
             $this->assertSame(200, $safe->getStatusCode());
-            $this->assertSame($fixture.'/private/dist/safe.svg', $safe->getFile()->getPathname());
+            $this->assertSame($fixture.'/tests/Fixtures/LegacyStudio/safe.svg', $safe->getFile()->getPathname());
             foreach (['/escape.svg', '/directory/secret.svg', '/../outside/secret.svg', '/%2e%2e/outside/secret.svg', '/directory\\secret.svg'] as $path) {
                 try {
                     $method->invoke($middleware, $path);

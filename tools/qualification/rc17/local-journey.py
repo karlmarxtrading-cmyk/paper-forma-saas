@@ -82,7 +82,7 @@ def run(mode, dest, shared_env):
             env.update(DB_CONNECTION='mysql', DB_HOST='127.0.0.1', DB_PORT='1', DB_DATABASE='unavailable')
         else:
             subprocess.run(['php','artisan','migrate','--force','--no-interaction'],env=env,cwd=ROOT,check=True,stdout=subprocess.DEVNULL)
-        router=ROOT/'vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php'
+        router=ROOT/'tools/qualification/rc17/static-router.php'
         with (p/'server.log').open('w') as log:
             server=subprocess.Popen(['php','-S',f'127.0.0.1:{backend}',str(router)],cwd=ROOT/'public',env=env,stdout=log,stderr=log)
             thread=threading.Thread(target=ingress.serve_forever,daemon=True);thread.start()

@@ -9,8 +9,9 @@ for(const path of ['/','/login','/studio/','/studio/print.html','/workspace/acce
     const result=await fetch(new URL(path,origin),{redirect:'manual'});
     const bytes=await result.text();
     if(path==='/')assert.equal(result.status,200);
-    if(path.startsWith('/studio/') || path.startsWith('/workspace/')){
-        assert.ok(result.status>=400);
+    if(path === '/studio/print.html'){assert.equal(result.status,200);assert.match(bytes,/data-pf-viewer/);assert.equal(result.headers.has('set-cookie'),false);}
+    if(path==='/studio/' || path.startsWith('/workspace/')){
+        assert.ok(result.status>=400 || [301,302,303,307,308].includes(result.status));
         assert.ok(!bytes.includes('id="editor"'));
         assert.match(result.headers.get('cache-control'),/no-store/);
     }

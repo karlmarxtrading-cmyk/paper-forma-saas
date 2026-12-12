@@ -6,7 +6,7 @@ import {createRequire} from 'node:module';
 const require=createRequire(new URL('../../../studio-source/package.json',import.meta.url));
 const {launch}=require('puppeteer-core');
 const output=process.argv[2];
-const retirement=await readFile(new URL('../../../resources/js/retire-root-worker.js',import.meta.url));
+const retirement=await readFile(new URL('../../../public/sw.js',import.meta.url));
 let old=true;
 const server=createServer((req,res)=>{
     if(req.url.endsWith('sw.js')){

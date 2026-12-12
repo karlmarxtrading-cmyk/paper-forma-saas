@@ -37,6 +37,10 @@ class Tags(HTMLParser):
         if name == 'a' and attrs.get('href'):
             self.links.append(attrs['href'])
 
+def free_account(html, base):
+    destinations = {urllib.parse.urljoin(base, link).split('#')[0] for link in Tags(html).links}
+    return base + '/premium' in destinations and base + '/workspace/premium' not in destinations
+
 class Mail(socketserver.StreamRequestHandler):
     def send(self, msg):
         self.wfile.write((msg+'\r\n').encode())
@@ -125,7 +129,7 @@ def run():
                 result=con.execute('select id,email_verified_at,password from users where email=?',(email,)).fetchall()
             assert smtp.rejections==1 and len(smtp.messages)==0 and len(result)==1 and result[0][1] is None and path in ('/account','/dashboard'),('registration',path,smtp.rejections,len(result))
             checks['rejectedSmtpRegistrationOneUnverifiedAccountAndUsableDestination']=True
-            assert 'href="/upgrade"' in body and '/studio/#/workspace' not in body
+            assert free_account(body, base)
             checks['freeDashboardAfterMailFailure']=True
             smtp.reject=False
             _,form=call('/email/verify')
@@ -149,8 +153,8 @@ def run():
             assert path=='/login'
             _,form=call('/login')
             path,body=post('/login',form,email=email,password=new_password)
-            assert path in ('/account','/dashboard') and 'href="/upgrade"' in body and '/studio/#/workspace' not in body
-            checks['receivedResetMailConsumedTokenOldPasswordRejectedAndNewPasswordReachesStudioLink']=True
+            assert path in ('/account','/dashboard') and free_account(body, base)
+            checks['receivedResetMailConsumedTokenOldPasswordRejectedAndNewPasswordReachesFreeAccount']=True
             with sqlite3.connect(db) as con:
                 assert con.execute('select count(*) from users where email=?',(email,)).fetchone()[0]==1
                 assert con.execute('select count(*) from password_reset_tokens').fetchone()[0]==0
@@ -179,7 +183,7 @@ def run():
             post('/reset-password',form,email=email,token=retry_token,password=password,password_confirmation=password)
             _,form=call('/login')
             path,body=post('/login',form,email=email,password=retried_password)
-            assert path in ('/account','/dashboard') and 'href="/upgrade"' in body and '/studio/#/workspace' not in body
+            assert path in ('/account','/dashboard') and free_account(body, base)
             with sqlite3.connect(db) as con:
                 assert con.execute('select count(*) from jobs').fetchone()[0]==0
                 assert con.execute('select count(*) from failed_jobs').fetchone()[0]==0
@@ -201,9 +205,11 @@ def run():
             _,body=call('/account');post('/logout',body)
             _,form=call('/login')
             path,body=post('/login',form,email=owner_email,password=owner_password)
-            assert path in ('/account','/dashboard') and 'href="/upgrade"' in body and '/studio/#/workspace' not in body
-            path,body=call('/admin')
-            assert path=='/email/verify'
+            assert path == '/admin'
+            path,body=call('/account')
+            assert free_account(body, base)
+            path,body=call('/email/verify')
+            assert path == '/email/verify' and len(smtp.messages) == 3
             post('/email/verification-notification',body)
             assert len(smtp.messages)==4
             owner_verification=make_url_from(smtp.messages[3],'/email/verify/',base,owner_email)
@@ -211,7 +217,7 @@ def run():
             with sqlite3.connect(db) as con:
                 assert con.execute('select email_verified_at from users where email=?',(owner_email,)).fetchone()[0]
             checks['ownerCreatedByInteractiveStagingCommandWithHiddenPasswordsAndIdempotentRerun']=True
-            checks['ownerCommandSentNoMailBeforeExplicitResendAndAdminRequiredActualVerification']=True
+            checks['ownerCommandSentNoMailBeforeExplicitResendAndExplicitVerificationUsedSignedEmail']=True
             return {'version':1,'status':'PASS','scope':'Real Fortify web requests, CSRF, db sessions, SMTP socket and a private synthetic mailbox on loopback. Production mail provider was not contacted.','checks':checks,'smtp':{'temporaryRejections':smtp.rejections,'received':len(smtp.messages)},'http':steps}
         except Exception as err:
             return {'version':1,'status':'FAIL','checks':checks,'smtp':{'temporaryRejections':smtp.rejections,'received':len(smtp.messages)},'http':steps,'error':type(err).__name__+': '+str(err)}

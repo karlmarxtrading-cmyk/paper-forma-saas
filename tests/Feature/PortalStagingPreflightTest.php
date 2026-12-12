@@ -202,13 +202,12 @@ class PortalStagingPreflightTest extends TestCase
         $this->withCookie($name, $value);
         $token = Session::token();
         $this->assertFalse(app(StudioAccess::class)->enabled());
-        $this->get(self::PORTAL.'/launch')->assertRedirect('/account');
-        $this->post(self::PORTAL.'/launch', ['_token' => $token])->assertOk();
+        $this->get(self::PORTAL.'/launch')->assertRedirect('/workspace/premium#/workspace');
+        $this->post(self::PORTAL.'/launch', ['_token' => $token])->assertRedirect('/workspace/premium#/workspace');
         $this->post(self::PORTAL.'/orders', ['_token' => $token])->assertStatus(503);
-        $retirement = $this->get(self::PORTAL.'/sw.js')->assertOk()->assertHeader('Content-Type', 'text/javascript; charset=utf-8');
-        $this->assertSame(file_get_contents(resource_path('js/retire-root-worker.js')), $retirement->getContent());
+        $this->assertFileEquals(public_path('sw.js'), public_path('studio/sw.js'));
         $this->get(self::PORTAL.'/private/dist/index.html')->assertNotFound();
-        $this->assertDatabaseCount('studio_credentials', 1);
+        $this->assertDatabaseCount('studio_credentials', 0);
         $this->assertDatabaseCount('payment_orders', 0);
         $this->assertDatabaseCount('premium_access', 1);
     }

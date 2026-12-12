@@ -1,35 +1,36 @@
-// Interface shortcuts only. Access decisions are always made by the server.
+/* PaperForma soft interaction guard. Browser UX only; not DRM or access control.
+ * Opt in explicitly with data-pf-guard on non-editable surfaces. Do not stack
+ * with interaction-guard.js or interaction-guard-v2.js. No network/telemetry.
+ * Exempt editor, forms, print, controls and assistive interactions.
+ */
 (() => {
-    const attached = new WeakSet();
-    const frames = '#live-frame, #p-pages > iframe, body > iframe[title="PaperForma print"], #pf-book-print, #format-cards iframe';
-    const native = 'input, textarea, select, [role="textbox"], video, audio';
-    function install(doc) {
-        if (!doc || attached.has(doc)) return;
-        attached.add(doc);
-        const ownsInput = event => event.isComposing || event.keyCode === 229 ||
-            event.composedPath().some(node => node.isContentEditable || node.matches?.(native));
-        doc.addEventListener('keydown', event => {
-            if (!event.cancelable || event.defaultPrevented || ownsInput(event) ||
-                event.getModifierState?.('AltGraph')) return;
-            const key = event.key.toLowerCase();
-            const inspect = ['i', 'j', 'c'].includes(key) &&
-                ((event.ctrlKey && event.shiftKey) || (event.metaKey && event.altKey));
-            const source = key === 'u' && (event.ctrlKey || event.metaKey) && !event.shiftKey;
-            if (key === 'f12' || inspect || source) event.preventDefault();
-        });
-        doc.addEventListener('contextmenu', event => {
-            if (!event.cancelable || ownsInput(event) || doc.getSelection()?.toString()) return;
-            if (event.composedPath().some(node => node.matches?.('a[href], button, summary'))) return;
-            event.preventDefault();
-        });
-        function bindFrame(frame) {
-            if (!frame?.matches?.(frames)) return;
-            try { install(frame.contentDocument); } catch (error) {
-                if (error.name !== 'SecurityError') throw error;
-            }
-        }
-        doc.addEventListener('load', event => bindFrame(event.target), true);
-        doc.querySelectorAll(frames).forEach(bindFrame);
-    }
-    install(document);
+  'use strict';
+  const doc = document;
+  const installed = Symbol.for('paperforma.softGuard.v1');
+  if (doc[installed]) return;
+  doc[installed] = true;
+  const protectedSurface = '[data-pf-guard]';
+  const exempt = '[data-pf-guard-exempt], input, textarea, select, option, button, a[href], summary, video, audio, canvas, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="combobox"], [role="menuitem"], [role="button"], [role="slider"], [role="spinbutton"], [role="listbox"], [role="option"], [role="tab"], [role="grid"], [role="dialog"]';
+  const pathFor = e => typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
+  const matches = (node, selector) => typeof node?.matches === 'function' && node.matches(selector);
+  const exempted = path => path.some(node => node?.isContentEditable || matches(node, exempt));
+  function eligible(e) {
+    if (e.defaultPrevented || !e.cancelable || e.isComposing || e.keyCode === 229 || e.getModifierState?.('AltGraph')) return false;
+    const path = pathFor(e);
+    return path.some(node => matches(node, protectedSurface)) && !exempted(path);
+  }
+  doc.addEventListener('keydown', e => {
+    if (!eligible(e)) return;
+    const key = String(e.key || '').toLowerCase();
+    const inspect = ['i','j','c'].includes(key) && ((e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey) || (e.metaKey && e.altKey && !e.ctrlKey && !e.shiftKey));
+    const source = key === 'u' && !e.shiftKey && !e.altKey && ((e.ctrlKey && !e.metaKey) || (e.metaKey && !e.ctrlKey));
+    if (key === 'f12' || inspect || source) e.preventDefault();
+  });
+  doc.addEventListener('contextmenu', e => {
+    if (!eligible(e) || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey) return;
+    // Keep keyboard/assistive invocation and touch/pen interactions available.
+    if (e.button !== 2 || (e.pointerType && e.pointerType !== 'mouse')) return;
+    if (doc.getSelection?.()?.toString()) return;
+    e.preventDefault();
+  });
 })();

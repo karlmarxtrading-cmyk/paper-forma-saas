@@ -4,7 +4,7 @@ import {readFile,readdir,stat} from 'node:fs/promises';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../../..');
-const inputs=['app','bootstrap/app.php','bootstrap/providers.php','bootstrap/studio-catalog.php','composer.lock','config','database/migrations','lang','package-lock.json','public/index.php','public/portal','resources','routes'];
+const inputs=['app','bootstrap/app.php','bootstrap/providers.php','bootstrap/studio-public.json','bootstrap/studio-shell-headers.json','public/sw.js','composer.lock','config','database/migrations','lang','package-lock.json','public/index.php','public/portal','resources','routes'];
 export async function observedPortal(){
     const files=[];
     async function add(relative){

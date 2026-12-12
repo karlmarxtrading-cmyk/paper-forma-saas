@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Http\Middleware\StudioOrigin;
 use App\Models\User;
 use App\Services\StudioAccess;
 use Illuminate\Contracts\Http\Kernel;
@@ -10,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Fixtures\StudioOrigin;
 use Tests\TestCase;
 
 class StudioHttpBoundaryTest extends TestCase
@@ -164,6 +164,11 @@ class StudioHttpBoundaryTest extends TestCase
     public function test_public_portal_files_cannot_shadow_any_private_core_asset(): void
     {
         foreach (array_keys(config('studio_assets')) as $path) {
+            if ($path === '/sw.js') {
+                $this->assertFileEquals(public_path('sw.js'), public_path('studio/sw.js'));
+
+                continue;
+            }
             $this->assertFileDoesNotExist(public_path(ltrim($path, '/')), 'A public file shadows private core URL '.$path);
         }
         $this->assertFileExists(public_path('portal/studio-exchange.js'));
@@ -178,12 +183,12 @@ class StudioHttpBoundaryTest extends TestCase
             ->assertHeader('Cache-Control', 'no-store, private');
         $guard = '<script defer src="/_access/interaction.js"></script><script defer src="/_access/reading.js"></script>';
         $this->assertSame(1, substr_count($root->getContent(), $guard));
-        $this->assertSame(file_get_contents(base_path('private/dist/index.html')), str_replace($guard, '', $root->getContent()));
+        $this->assertSame(file_get_contents(base_path('tests/Fixtures/LegacyStudio/index.html')), str_replace($guard, '', $root->getContent()));
         $script = $this->get(self::STUDIO.'/_access/interaction.js')->assertOk()->assertHeader('Cache-Control', 'no-store, private');
         $this->assertSame(realpath(public_path('portal/interaction-guard-v2.js')), $script->baseResponse->getFile()->getPathname());
         $this->assertSame(config('studio_headers.common.Content-Security-Policy'), $root->headers->get('Content-Security-Policy'));
         $svg = $this->get(self::STUDIO.'/favicon.svg')->assertOk()->assertHeader('Content-Type', 'image/svg+xml');
-        $this->assertSame(realpath(base_path('private/dist/favicon.svg')), $svg->baseResponse->getFile()->getPathname());
+        $this->assertSame(realpath(base_path('tests/Fixtures/LegacyStudio/favicon.svg')), $svg->baseResponse->getFile()->getPathname());
         $this->head(self::STUDIO.'/favicon.svg')->assertOk()->assertHeader('X-Content-Type-Options', 'nosniff');
         foreach (['/sw.js?bust=1', '/%73w.js', '/%2e%2e/.env', '/_headers', '/private/dist/index.html', '/studio-exchange.js', '/not-found'] as $path) {
             $this->get(self::STUDIO.$path)->assertNotFound();

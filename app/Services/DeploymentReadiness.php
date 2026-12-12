@@ -59,13 +59,11 @@ class DeploymentReadiness
             'mail_queue_timeouts' => (int) config('mail.mailers.smtp.timeout') > 0
                 && (int) config('mail.mailers.smtp.timeout') < 60
                 && (int) config('queue.connections.database.retry_after') > 60,
-            'private_distribution_outside_public' => is_dir(base_path('private/dist'))
-                && ! file_exists(public_path('dist')) && ! file_exists(public_path('private'))
-                && ! is_link(public_path('dist')) && ! is_link(public_path('private')),
-            'public_studio_catalog_present' => is_file(base_path('studio-source/http-manifest.json'))
-                && is_file(base_path('studio-source/dist.build-manifest.json'))
-                && is_file(base_path('studio-source/dist/index.html'))
-                && ! is_dir(public_path('studio')) && ! is_link(public_path('studio')),
+            'private_distribution_outside_public' => ! file_exists(public_path('private'))
+                && ! file_exists(public_path('studio/index.html')) && ! is_link(public_path('studio')),
+            'public_studio_catalog_present' => is_file(base_path('bootstrap/studio-public.json'))
+                && is_file(resource_path('views/paperforma/generated/studio.html'))
+                && is_file(public_path('studio/print.html')),
             'portal_build_present' => is_file(public_path('portal/build/manifest.json')),
         ];
     }
