@@ -16,6 +16,11 @@
         @if($access)<p>{{ __('Akhir periode') }} · {{ \Carbon\CarbonImmutable::parse($access->expires_at, 'UTC')->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</p>@endif
         @if($active)<a class="cta" href="{{ route('studio.shell') }}#/workspace">{{ __('Buka Studio') }}</a>@endif
         <a class="{{ $active ? '' : 'cta' }}" href="{{ route('pf.premium') }}">{{ $active ? __('Perpanjang') : __('Activate Premium') }}</a>
+        @if(! $active)
+            @can('owner-decisions')
+                <p><a href="{{ route('filament.staff.resources.users.index', ['email' => auth()->user()->email]) }}">{{ __('staff.manual_link') }}</a></p>
+            @endcan
+        @endif
     </section>
     <section><h2>{{ __('Premium requests') }}</h2>
         @forelse($orders as $order)<p><a href="{{ route('pf.order',$order->id) }}">{{ $order->id }}</a><br>{{ __('account.status')[$order->status] }}</p>

@@ -179,7 +179,7 @@ class PaperFormaController extends Controller
         }
         $actorId = (int) $r->user()->id;
         $ownerId = (int) DB::table('payment_orders')->where('id', $id)->firstOrFail()->user_id;
-        abort_if($ownerId === $actorId, 403);
+        abort_if($ownerId === $actorId, 403, __('staff.own_request'));
         $reference = $data['status'] === 'APPROVED' ? $settlements->reference($data['statement_ref']) : null;
 
         DB::transaction(function () use ($r, $id, $data, $ownerId, $actorId, $settlements, $reference) {

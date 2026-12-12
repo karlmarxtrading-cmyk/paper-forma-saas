@@ -88,6 +88,35 @@ class DynancaContractTest extends TestCase
         $this->assertSame([], app(PaymentReconciliation::class)->report()['issues']);
     }
 
+    public function test_only_an_owner_can_grant_their_own_manual_premium_without_settling_a_payment(): void
+    {
+        $owner = $this->paymentAdmin(['is_owner' => true]);
+        $admin = $this->paymentAdmin();
+        $order = $this->pendingPayment($owner);
+        $form = ['reason' => 'Test Studio access', 'confirm' => '1', 'request_key' => (string) Str::uuid()];
+        $path = '/admin/users/'.$owner->id;
+
+        $this->asPaymentAdmin($admin)->post('/admin/users/'.$admin->id.'/compensate', $form)->assertForbidden();
+        $this->post($path.'/compensate', $form)->assertForbidden();
+        $this->asPaymentAdmin($owner)->get('/admin/payments?lang=en')->assertOk()
+            ->assertSeeText(__('staff.manual_link'))->assertDontSee('action="/admin/payments/'.$order.'"', false);
+        $this->get('/admin/users?email='.urlencode($owner->email))->assertOk()
+            ->assertSee('action="'.$path.'/compensate"', false)->assertDontSee('action="'.$path.'/reset"', false);
+        $this->post($path.'/compensate', $form)->assertRedirect('/admin/users')->assertSessionHas('staff_status', __('staff.manual_saved'));
+        $this->post($path.'/compensate', $form)->assertRedirect('/admin/users');
+
+        $this->assertDatabaseCount('compensation_grants', 1);
+        $this->assertDatabaseHas('account_actions', ['actor_id' => $owner->id, 'target_id' => $owner->id, 'action' => 'compensate']);
+        $this->assertDatabaseHas('premium_access', ['user_id' => $owner->id, 'expires_at' => now('UTC')->addDays(370)->toDateTimeString()]);
+        $this->assertDatabaseMissing('premium_access', ['user_id' => $admin->id]);
+        $this->assertDatabaseHas('payment_orders', ['id' => $order, 'status' => 'PENDING_REVIEW']);
+        $this->assertDatabaseCount('access_grants', 0);
+        $this->assertDatabaseCount('jobs', 0);
+        $this->assertSame('PASS', app(PaymentReconciliation::class)->report()['result']);
+        $this->get('/workspace/premium')->assertOk();
+        $this->post($path.'/suspend', $form)->assertForbidden();
+    }
+
     public function test_role_authority_temporary_credentials_and_user_self_actions(): void
     {
         $admin = $this->paymentAdmin();

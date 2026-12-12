@@ -14,13 +14,17 @@
 </form></details>
 @foreach($users as $u)
 <article class="user-row"><h2>{{ $u->name }}</h2><p>{{ $u->email }}</p><p>#{{ $u->id }} · {{ $u->role }} · {{ $u->account_status }} · {{ $u->expires_at ? __('Akhir Premium').' '.$u->expires_at.' UTC' : __('Belum Premium') }}</p>
-@if($u->id !== auth()->id() && (auth()->user()->is_owner || $u->role === 'user'))
-@foreach(array_filter(['reset', $u->suspended ? 'unsuspend' : 'suspend', auth()->user()->is_owner ? 'role' : null, auth()->user()->is_owner ? 'compensate' : null, auth()->user()->is_owner ? 'revoke' : null, 'delete']) as $op)
+@php($self = (int) $u->id === (int) auth()->id())
+@if(auth()->user()->is_owner || (! $self && $u->role === 'user'))
+@foreach($self ? ['compensate'] : array_filter(['reset', $u->suspended ? 'unsuspend' : 'suspend', auth()->user()->is_owner ? 'role' : null, auth()->user()->is_owner ? 'compensate' : null, auth()->user()->is_owner ? 'revoke' : null, 'delete']) as $op)
 <details><summary>{{ __('staff.'.$op) }}</summary><form method="post" action="/admin/users/{{ $u->id }}/{{ $op }}">@csrf
 @if($op==='role')<label>{{ __('Role') }}<select name="role">@foreach(['user','admin','owner'] as $r)<option @selected($u->role===$r)>{{ $r }}</option>@endforeach</select></label>@endif
 @if($op==='delete')<p>{{ __('staff.delete_notice') }} {{ __('Sessions') }}: {{ $u->session_count }} · {{ __('Orders') }}: {{ $u->order_count }}</p><label>{{ __('staff.type_email') }}<input name="email_confirmation" type="email" required autocomplete="off"></label>@endif
 @if($op==='suspend' || $op==='unsuspend')<p>{{ __('staff.suspend_notice') }}</p>@endif
-@if($op==='compensate')<input type="hidden" name="request_key" value="{{ Illuminate\Support\Str::uuid() }}">@endif
+@if($op==='compensate')
+    <p>{{ __('staff.manual_notice', ['email' => $u->email]) }}</p>
+    <input type="hidden" name="request_key" value="{{ Illuminate\Support\Str::uuid() }}">
+@endif
 <label>{{ __('Reason') }}<textarea name="reason" maxlength="500" required></textarea></label>
 <label><input type="checkbox" name="confirm" value="1" required>{{ __('staff.confirm') }}</label><button>{{ __('staff.'.$op) }}</button></form></details>
 @endforeach

@@ -63,9 +63,23 @@ class PaymentAuthorizationTest extends TestCase
     {
         $admin = $this->paymentAdmin();
         $id = $this->pendingPayment($admin);
-        $this->asPaymentAdmin($admin)->post("/admin/payments/$id", $this->approval())->assertForbidden();
+        $otherId = $this->pendingPayment(User::factory()->create());
+        $this->asPaymentAdmin($admin)->get('/admin/payments?lang=id')
+            ->assertOk()->assertSeeText(__('staff.own_request'))->assertSeeText(__('staff.ask_owner'))
+            ->assertSee(route('pf.order', $id))->assertDontSee('action="/admin/payments/'.$id.'"', false)
+            ->assertSee('action="/admin/payments/'.$otherId.'"', false);
+        $this->post("/admin/payments/$id", $this->approval())->assertForbidden()
+            ->assertSeeText(__('staff.own_request'))->assertSee(route('filament.staff.resources.payments.index'));
+        $this->assertDatabaseHas('payment_orders', ['id' => $id, 'status' => 'PENDING_REVIEW']);
         $this->assertDatabaseCount('access_grants', 0);
         $this->assertDatabaseCount('jobs', 0);
+    }
+
+    public function test_customer_denied_admin_access_can_return_to_their_account(): void
+    {
+        $this->asPaymentUser(User::factory()->create())->get('/admin/payments?lang=en')
+            ->assertForbidden()->assertSeeText(__('staff.permission_help'))->assertSee(route('pf.account'))
+            ->assertDontSeeText(__('Premium requests'));
     }
 
     public function test_unverified_staff_without_mfa_can_review_after_ten_minutes(): void
