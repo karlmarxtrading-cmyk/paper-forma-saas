@@ -1,4 +1,4 @@
-import json,os,pathlib,socket,subprocess,time
+import json,os,pathlib,secrets,subprocess,tempfile,time
 from selenium import webdriver
 from selenium.webdriver.firefox.options import Options
 from selenium.webdriver.support.ui import WebDriverWait
@@ -7,13 +7,23 @@ from urllib.request import urlopen
 out=pathlib.Path('observed/zoom');out.mkdir(parents=True,exist_ok=True)
 key='base64:'+__import__('base64').b64encode(os.urandom(32)).decode()
 base='http://127.0.0.1:4871'
-env=os.environ|{'APP_ENV':'local','APP_DEBUG':'false','APP_KEY':key,'APP_URL':base,'DB_CONNECTION':'mysql','DB_HOST':'127.0.0.1','DB_PORT':'1'}
-server=subprocess.Popen(['php','-S','127.0.0.1:4871',str(pathlib.Path('vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php').resolve())],cwd='public',env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+fixture=tempfile.TemporaryDirectory(prefix='pf-journey-')
+database=pathlib.Path(fixture.name)/'portal.sqlite'
+database.touch()
+email='zoom@example.test'
+password=secrets.token_urlsafe(30)
+env=os.environ|{'APP_ENV':'local','APP_DEBUG':'false','APP_KEY':key,'APP_URL':base,
+    'DB_CONNECTION':'sqlite','DB_DATABASE':str(database),'DB_URL':'','PF_DISPOSABLE_JOURNEY_DB':str(database),
+    'SESSION_DRIVER':'database','SESSION_SECURE_COOKIE':'false','CACHE_STORE':'array','MAIL_MAILER':'array'}
+subprocess.run(['php','artisan','migrate','--force','--no-interaction'],check=True,env=env)
+subprocess.run(['php','tools/qualification/rc17/local-fixture.php'],check=True,env=env,
+    input=json.dumps({'action':'seed','email':email,'password':password,'premium':True}),text=True,stdout=subprocess.DEVNULL)
+server=subprocess.Popen(['php','-S','127.0.0.1:4871',str(pathlib.Path('tools/qualification/rc17/static-router.php').resolve())],cwd='public',env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 data={'candidate':json.loads(pathlib.Path('studio-source/dist.build-manifest.json').read_text()),'commit':os.getenv('GITHUB_SHA'),'runId':os.getenv('GITHUB_RUN_ID'),'status':'NOT_RUN','method':'Firefox browser fullZoom, independently read via selectedBrowser and CSS viewport','rows':[]}
 try:
  for i in range(60):
   try:
-   with urlopen(base+'/studio/',timeout=4) as res:assert res.status==200
+   with urlopen(base+'/up',timeout=4) as res:assert res.status==200
    break
   except OSError:time.sleep(.2)
  else:raise RuntimeError('Laravel public Studio did not start on the disposable HTTP origin')
@@ -25,7 +35,13 @@ try:
    with d.context(d.CONTEXT_CHROME):
     d.execute_script('gBrowser.selectedBrowser.fullZoom = arguments[0]',value)
     return d.execute_script('return gBrowser.selectedBrowser.fullZoom')
-  for tag,path in [('id','/'),('en','/en'),('editor','/studio/#/workspace')]:
+  for tag,path in [('id','/'),('en','/en'),('editor','/workspace/premium#/workspace')]:
+   if tag=='editor':
+    d.get(base+'/login')
+    d.find_element(By.NAME,'email').send_keys(email)
+    d.find_element(By.NAME,'password').send_keys(password)
+    d.find_element(By.CSS_SELECTOR,'form[action$="/login"] button[type=submit]').click()
+    wait.until(lambda w:'/account' in w.current_url or '/dashboard' in w.current_url)
    d.get(base+path);scale(1)
    wait.until(lambda w:w.execute_script('return document.readyState')=='complete')
    size=d.execute_script('return [outerWidth,innerWidth,outerHeight,innerHeight]')
@@ -55,4 +71,4 @@ try:
   data['status']='PASS'
 except Exception as ex:data['status']='FAIL';data['error']=str(ex);raise
 finally:
- server.terminate();server.wait();(out/'geometry.json').write_text(json.dumps(data,indent=2))
+ server.terminate();server.wait();fixture.cleanup();(out/'geometry.json').write_text(json.dumps(data,indent=2))
