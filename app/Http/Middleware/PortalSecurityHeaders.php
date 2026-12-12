@@ -29,7 +29,7 @@ class PortalSecurityHeaders
             return $response;
         }
 
-        if ($request->routeIs('studio.asset', 'studio.shell') && $response->isSuccessful()) {
+        if ($request->routeIs('studio.shell') && $response->isSuccessful()) {
             $response->headers->set('Cache-Control', 'private, no-store, no-transform');
             $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
             $response->setVary('Cookie', false);
@@ -37,12 +37,8 @@ class PortalSecurityHeaders
             return $response;
         }
 
-        $formAction = "'self'";
-        if ($request->is('launch') && $request->isMethod('POST') && ($studio = CanonicalOrigins::studio())) {
-            $formAction .= ' '.$studio['origin'];
-        }
         $nonce = Vite::cspNonce();
-        $response->headers->set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'nonce-{$nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action {$formAction}; frame-ancestors 'none'");
+        $response->headers->set('Content-Security-Policy', "default-src 'self'; script-src 'self' 'nonce-{$nonce}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
         if (! $response->headers->has('Referrer-Policy')) {

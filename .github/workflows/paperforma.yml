@@ -81,7 +81,9 @@ jobs:
           npm audit --json > evidence/ci/npm-audit.json
           npm run build
           (cd studio-source && npm ci && npm run build && npm test && node scripts/toolchain/qualified-run.mjs acceptance-tests)
+          php tools/catalog-public-studio.php
           php tools/catalog-public-studio.php --check
+          cp bootstrap/studio-public.json evidence/ci/studio-public.json
           test -s public/portal/build/manifest.json
           python3 tools/verify_core.py
           python3 tools/test_verify_core.py
@@ -173,3 +175,4 @@ jobs:
           set -eu
           cmp results/qualification-sqlite/portal-build-manifest.json results/qualification-mysql/portal-build-manifest.json
           cmp results/qualification-sqlite/source-commit.txt results/qualification-mysql/source-commit.txt
+          cmp results/qualification-sqlite/studio-public.json results/qualification-mysql/studio-public.json

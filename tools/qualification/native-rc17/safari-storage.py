@@ -73,9 +73,11 @@ try:
     report.update(device=phone['name'],runtime=runtime)
     if phone['state']!='Booted': sim('boot',phone['udid'])
     sim('bootstatus',phone['udid'],'-b')
+    subprocess.run(['open','-a','Simulator'],check=True)
+    sim('launch',phone['udid'],'com.apple.mobilesafari')
     options=webdriver.SafariOptions(); options.platform_name='iOS'; options.set_capability('safari:useSimulator',True)
     options.set_capability('safari:deviceUDID',phone['udid'])
-    with webdriver.Safari(options=options) as driver:
+    with webdriver.Safari(options=options, service=webdriver.SafariService(port=4444, enable_logging=True)) as driver:
         driver.get(BASE); wait_loaded(driver)
         report.update(browser=driver.capabilities['browserVersion'],userAgent=driver.execute_script('return navigator.userAgent'))
         assert_checks('mobileSafari', 'Mobile/' in report['userAgent'] and 'Safari/' in report['userAgent'])

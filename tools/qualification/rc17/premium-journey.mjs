@@ -26,7 +26,7 @@ if(local) {
     assert.equal(new URL(base).hostname,'127.0.0.1');
     assert.ok(process.env.PF_DISPOSABLE_JOURNEY_DB);
 } else {
-    assert.equal(base,'https://ai-to-pdf.laravel.cloud');
+    assert.equal(base,'https://ai-to-html.laravel.cloud');
     assert.equal(process.env.PF_SMOKE_SCOPE,'approved-staging');
     assert.ok(/^[a-f0-9]{40}$/.test(process.env.PF_APPROVED_COMMIT||''));
     assert.ok(process.env.PF_DEPLOYMENT_ID);
@@ -37,7 +37,7 @@ if(!local)assert.ok(isStagingRecipient(email),'Use a fresh synthetic paperforma.
 const password='Pf!'+randomBytes(22).toString('hex')+'Z4';
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const build=JSON.parse(await readFile(join(studio,'dist.build-manifest.json')));
-const catalog=JSON.parse(await readFile(join(studio,'http-manifest.json')));
+const catalog=JSON.parse(await readFile(join(app,'bootstrap/studio-public.json')));
 assert.equal(build.version,JSON.parse(await readFile(join(studio,'package.json'))).version);
 assert.equal(catalog.version,build.version);
 assert.equal(build.candidateSha256,candidateSha256(),'Rebuild Studio from current source first');
@@ -119,7 +119,7 @@ async function account(page) {
     await page.waitForSelector('form[action$="/logout"]');
 }
 async function workspace(page,entry) {
-    await page.click('form[action$="/launch"] button');
+    await page.click('a[href$="/workspace/premium#/workspace"]');
     await page.waitForSelector('#editor',{visible:true});
     assert.equal(new URL(page.url()).pathname,'/workspace/premium');
     const load=await page.evaluate(()=>{
@@ -209,7 +209,7 @@ try {
     const ctx=await browser.createBrowserContext({downloadBehavior:{policy:'allow',downloadPath:dl}});
     const p=await pageFor(ctx);mainPage=p;
     for(const [lang,home] of [['id','/'],['en','/en']]) {
-        assert.equal(await go(p,home),200);assert.equal(await go(p,'/studio/'),401);observed('guestDenied-'+lang);
+        assert.equal(await go(p,home),200);await go(p,'/studio/');assert.equal(new URL(p.url()).pathname,'/login');observed('guestDenied-'+lang);
         assert.equal(await go(p,home),200);await link(p,'/login');
         const login=await p.evaluate(()=>({
             lang:document.documentElement.lang,heading:document.querySelector('h1,h2,[data-flux-heading]')?.textContent.trim(),
@@ -233,7 +233,7 @@ try {
     await account(p);observed('registrationLanding',{path:new URL(p.url()).pathname});
     if(local){const row=fixture('read',email);assert.equal(row.verified,false);assert.equal(row.passwordIntact,true);assert.equal(row.premium,false);observed('unverifiedDatabase',row);}
     await screenshot(p,'registered');
-    assert.equal(await go(p,'/studio/'),403);observed('freeDenied');
+    await go(p,'/studio/');assert.equal(new URL(p.url()).pathname,'/premium');observed('freeDenied');
     await go(p,'/account');await logout(p);observed('logoutEndsSession',{path:new URL(p.url()).pathname});
     await postUser(p,'/login',{email,password:password+'-wrong'});
     assert.equal(new URL(p.url()).pathname,'/login');let errorText=await p.$eval('body',b=>b.innerText);
@@ -246,10 +246,10 @@ try {
         const seededFacts=fixture('seed',seeded,{premium:true});
         assert.equal(seededFacts.adapterEnabled,process.env.PF_LEGACY_MODE==='enabled');
         await postUser(p,'/login',{email:seeded,password});await account(p);observed('verifiedLogin',{...seededFacts});
-        await go(p,'/account');assert.equal(await p.$$eval('form',forms=>forms.filter(f=>new URL(f.action).pathname==='/launch').length),1);
+        await go(p,'/account');assert.equal(await p.$$eval('a[href$="/workspace/premium#/workspace"]',links=>links.length),1);
         await workspace(p,'premiumStudio');
         observed('studioInteraction',await checkStudioInteraction(p,firefox));
-        if (!firefox) observed('privateAssetColdRepeatLoad',await sampleAssetTiming(p));
+        if (!firefox) observed('staticAssetColdRepeatLoad',await sampleAssetTiming(p));
         await exerciseDocument(p,ctx);const code=await p.evaluate(async()=>(await fetch('/admin',{cache:'no-store'})).status);assert.equal(code,403);observed('ordinaryVerifiedAdminDenied',{status:code});
         const anon=await browser.createBrowserContext();const q=await pageFor(anon);await go(q,'/login');
         const csrf=await q.evaluate(async()=>{const response=await fetch('/login',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/x-www-form-urlencoded'},body:'email=unused%40example.test&password=invalid'});return response.status;});
@@ -260,7 +260,13 @@ try {
     const inventory=[];
     for(const [name,entry] of Object.entries(catalog.files)){
         const response=await fetch(base+'/studio/'+name,{redirect:'error'});const bytes=Buffer.from(await response.arrayBuffer());
-        if(name==='sw.js') {assert.equal(response.status,200);assert.ok(bytes.toString().includes('unregister'));} else {assert.equal(response.status,401,name);}
+        assert.equal(response.status,200,name);
+        assert.equal(hash(bytes),entry,name);
+        assert.equal(response.headers.has('set-cookie'),false,name);
+        const mime=response.headers.get('content-type') || '';
+        const ext=name.split('.').at(-1);
+        const allowed={js:/javascript/,css:/text\/css/,html:/text\/html/,svg:/image\/svg/,woff2:/woff2|octet-stream/,txt:/text\/plain/};
+        assert.match(mime,allowed[ext],name);
         inventory.push({name,url:response.url,status:response.status,sha256:hash(bytes),bytes:bytes.length,mime:response.headers.get('content-type')});
     }
     await writeFile(join(output,'http-assets.json'),JSON.stringify(inventory,null,2)+'\n');

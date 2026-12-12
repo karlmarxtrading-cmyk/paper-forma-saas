@@ -171,5 +171,21 @@
     "Date credited": "Tanggal dana masuk",
     "Save decision": "Simpan keputusan",
     "Edit profile": "Ubah profil",
-    "Keep at least one active owner with a usable password.": "Pertahankan setidaknya satu Owner aktif yang dapat masuk dengan kata sandinya."
+    "Keep at least one active owner with a usable password.": "Pertahankan setidaknya satu Owner aktif yang dapat masuk dengan kata sandinya.",
+    "Use the real reference from the bank statement, not the order number.": "Gunakan referensi asli dari mutasi bank, bukan nomor pesanan.",
+    "I verified that funds were received in this account with the matching amount and currency.": "Saya sudah memeriksa mutasi bank: dana masuk ke rekening ini dengan nominal dan mata uang yang sesuai.",
+    "Review note (optional)": "Catatan pemeriksaan (opsional)",
+    "Approve payment": "Setujui pembayaran",
+    "The receiving account or amount needs reconciliation. Request clarification instead.": "Rekening atau nominal perlu diperiksa kembali. Minta klarifikasi terlebih dahulu.",
+    "Confirm the bank statement match before approving.": "Centang konfirmasi setelah mencocokkan mutasi bank.",
+    "Enter the reference shown on the bank statement.": "Masukkan referensi yang tercantum di mutasi bank.",
+    "Enter a reason for rejection or clarification.": "Isi alasan penolakan atau permintaan klarifikasi.",
+    "Bank statement checked. The receiving account, amount and currency match.": "Mutasi bank sudah diperiksa. Rekening penerima, nominal, dan mata uang sesuai.",
+    "The amount or currency differs from the payment instructions.": "Nominal atau mata uang berbeda dari instruksi pembayaran.",
+    "The receiving account differs from the payment instructions. Request clarification.": "Rekening penerima berbeda dari instruksi pembayaran. Minta klarifikasi.",
+    "This statement reference or order has already been used.": "Referensi mutasi atau pesanan ini sudah digunakan.",
+    "Review decision saved.": "Keputusan pemeriksaan tersimpan.",
+    "Payment approved. Bank reference: :reference": "Pembayaran disetujui. Referensi mutasi: :reference",
+    "Review payment": "Periksa pembayaran",
+    "The decision could not be saved. Check the current order status and compare the bank reference, receiving account, amount and currency with the statement. Each transfer can be approved once.": "Keputusan belum tersimpan. Periksa status pesanan, lalu cocokkan referensi, rekening penerima, nominal, dan mata uang dengan mutasi bank. Setiap transfer hanya dapat disetujui sekali."
 }

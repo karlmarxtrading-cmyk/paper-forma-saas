@@ -10,7 +10,8 @@ export async function checkStudioInteraction(page, firefox) {
         await page.keyboard.press('F12');
         return page.evaluate(()=>window.lastDeliveredKey);
     }
-    const content = await delivered('#src-menu-btn');
+    const content = await delivered('.ws-bar[data-pf-guard]');
+    assert.deepEqual(await delivered('#src-menu-btn'),{key:'F12',trusted:true,prevented:false});
     const editor = await delivered('#editor');
     assert.deepEqual(content,{key:'F12',trusted:true,prevented:true});
     assert.deepEqual(editor,{key:'F12',trusted:true,prevented:false});

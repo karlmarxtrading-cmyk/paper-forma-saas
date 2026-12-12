@@ -152,7 +152,7 @@ jobs:
         if: matrix.part == 'windows-print'
         run: |
           if ((Get-Content native-input/commit.txt) -ne $env:GITHUB_SHA) { throw "Input commit mismatch" }
-          python -m pip install selenium pywinauto pywin32 pypdf pymupdf pillow
+          python -m pip install selenium pywinauto pywin32 pypdf pymupdf pillow fonttools brotli
           python tools/qualification/native-rc17/windows.py
       - name: Exercise Safari on Apple iOS simulator
         if: runner.os == 'macOS'

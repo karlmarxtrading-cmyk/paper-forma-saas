@@ -105,7 +105,7 @@ if ($childMode) {
     $statuses = [];
     for ($attempt = 0; $attempt < $fixture['attempts']; $attempt++) {
         $response = $send('POST', '/admin/payments/'.$fixture['order'], [
-            'status' => 'APPROVED', 'reason' => 'Isolated MySQL statement fixture',
+            'status' => 'APPROVED', 'bank_verified' => true, 'reason' => 'Isolated MySQL statement fixture',
             'credited_currency' => 'NZD', 'credited_amount' => '20', 'credited_date' => now('UTC')->toDateString(),
             'statement_ref' => $fixture['statement_ref'], 'settlement_account' => config('paperforma.methods.anz-malvin.settlement_account'),
         ]);
@@ -153,10 +153,11 @@ $makeChild = function (User $owner, string $tag, ?string $release = null, int|ar
             'instruction_expires_at' => now()->addDay(), 'created_at' => now(), 'updated_at' => now(),
         ]);
     }
+    $statementReference ??= 'SYNTHETIC-BANK-'.Str::uuid();
     $fixture = [
         'email' => $admin->email, 'password' => $password,
         'order' => $id, 'queue' => 'pf-race-'.$owner->id, 'ready' => "$dir/$tag.ready", 'release' => $release,
-        'expected_status' => $expectedStatus, 'attempts' => $attempts, 'statement_ref' => $statementReference ?? $id,
+        'expected_status' => $expectedStatus, 'attempts' => $attempts, 'statement_ref' => $statementReference,
     ];
     $path = "$dir/$tag.json";
     file_put_contents($path, json_encode($fixture, JSON_THROW_ON_ERROR));
@@ -165,7 +166,7 @@ $makeChild = function (User $owner, string $tag, ?string $release = null, int|ar
     $process->setTimeout(60);
     $children[] = $process;
 
-    return ['process' => $process, 'admin' => $admin, 'order' => $id, 'ready' => $fixture['ready'], 'queue' => $fixture['queue']];
+    return ['process' => $process, 'admin' => $admin, 'order' => $id, 'statement_ref' => $statementReference, 'ready' => $fixture['ready'], 'queue' => $fixture['queue']];
 };
 $awaitReady = function (array $contenders): void {
     $deadline = microtime(true) + 30;
@@ -224,7 +225,7 @@ try {
 
     $owner = User::factory()->create();
     $first = $makeChild($owner, 'replay-a', null, 302, null, 50);
-    $contenders = [$first, $makeChild($owner, 'replay-b', null, 302, $first['order'], 50)];
+    $contenders = [$first, $makeChild($owner, 'replay-b', null, 302, $first['order'], 50, $first['statement_ref'])];
     DB::beginTransaction();
     DB::table('users')->where('id', $owner->id)->lockForUpdate()->firstOrFail();
     foreach ($contenders as $contender) {

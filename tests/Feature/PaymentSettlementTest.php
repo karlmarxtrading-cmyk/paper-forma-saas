@@ -119,14 +119,14 @@ class PaymentSettlementTest extends TestCase
         $third = $this->pendingPayment($owner);
         $admin = $this->paymentAdmin();
         $this->asPaymentAdmin($admin);
-        foreach ([$first, $second] as $id) {
-            $this->post("/admin/payments/$id", $this->approval($id))->assertRedirect();
+        foreach ([$first, $second] as $index => $id) {
+            $this->post("/admin/payments/$id", $this->approval('BANK-RENEWAL-'.$index))->assertRedirect();
         }
         $access = DB::table('premium_access')->where('user_id', $owner->id)->first();
         $this->assertSame(63936000, CarbonImmutable::parse($access->expires_at, 'UTC')->timestamp
             - CarbonImmutable::parse($access->starts_at, 'UTC')->timestamp);
         $this->travelTo(CarbonImmutable::parse($access->expires_at, 'UTC'));
-        $this->asPaymentAdmin($admin)->post("/admin/payments/$third", array_merge($this->approval($third), ['credited_date' => '2026-03-29']))->assertRedirect();
+        $this->asPaymentAdmin($admin)->post("/admin/payments/$third", array_merge($this->approval('BANK-RENEWAL-3'), ['credited_date' => '2026-03-29']))->assertRedirect();
         $renewed = DB::table('premium_access')->where('user_id', $owner->id)->first();
         $this->assertSame(now('UTC')->toDateTimeString(), $renewed->starts_at);
         $this->assertSame(31968000, CarbonImmutable::parse($renewed->expires_at, 'UTC')->timestamp

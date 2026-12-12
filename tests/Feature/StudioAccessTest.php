@@ -27,12 +27,12 @@ class StudioAccessTest extends TestCase
             'session.secure' => true,
             'studio.fixture_enabled' => 'pending',
         ]);
-        $this->actingAs($user)->get('https://portal.test/launch')->assertRedirect('/account');
-        $this->post('https://portal.test/launch')->assertOk();
+        $this->actingAs($user)->get('https://portal.test/launch')->assertRedirect('/workspace/premium#/workspace');
+        $this->post('https://portal.test/launch')->assertRedirect('/workspace/premium#/workspace');
         config(['studio.fixture_enabled' => true]);
-        $this->get('https://portal.test/launch')->assertRedirect('/account');
-        $this->post('https://portal.test/launch')->assertOk();
-        $this->assertDatabaseCount('studio_credentials', 2);
+        $this->get('https://portal.test/launch')->assertRedirect('/workspace/premium#/workspace');
+        $this->post('https://portal.test/launch')->assertRedirect('/workspace/premium#/workspace');
+        $this->assertDatabaseCount('studio_credentials', 0);
     }
 
     private function ticket(): string

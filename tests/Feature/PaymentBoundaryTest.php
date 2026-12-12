@@ -173,8 +173,8 @@ class PaymentBoundaryTest extends TestCase
         $this->post('/orders', ['method' => 'anz-malvin', 'request_key' => (string) Str::uuid()])->assertRedirect($destination);
         $this->post("/orders/$id/claim", ['transfer_date' => '2026-12-01', 'sender' => 'Fixture'])->assertRedirect($destination);
         $this->post("/admin/payments/$id", $this->approval())->assertRedirect($destination);
-        $this->get('/launch')->assertRedirect($kind === 'anonymous' ? route('login') : '/account');
-        $this->post('/launch')->assertStatus($kind === 'anonymous' ? 302 : 403);
+        $this->get('/launch')->assertRedirect($kind === 'anonymous' ? route('login') : '/workspace/premium#/workspace');
+        $this->post('/launch')->assertStatus($kind === 'anonymous' ? 302 : 303);
         $this->assertSame($before, $this->financialRows());
     }
 
@@ -302,11 +302,11 @@ class PaymentBoundaryTest extends TestCase
 
     public static function reviewStatuses(): array
     {
-        return [['APPROVED'], ['REJECTED'], ['NEEDS_CLARIFICATION']];
+        return [['REJECTED'], ['NEEDS_CLARIFICATION']];
     }
 
     #[DataProvider('reviewStatuses')]
-    public function test_every_review_decision_requires_a_nonblank_reason(string $status): void
+    public function test_rejection_and_clarification_require_a_nonblank_reason(string $status): void
     {
         $id = $this->pendingPayment(User::factory()->create());
         $this->asPaymentAdmin($this->paymentAdmin());
@@ -373,7 +373,7 @@ class PaymentBoundaryTest extends TestCase
         $this->asPaymentUser($owner)->get('/account?now=2100-01-01&expires_at=2100-01-01', [
             'Date' => 'Fri, 01 Jan 2100 00:00:00 GMT', 'X-Client-Time' => '2100-01-01',
         ])->assertOk()->assertViewHas('active', $active);
-        $this->get('/launch')->assertRedirect('/account');
+        $this->get('/launch')->assertRedirect('/workspace/premium#/workspace');
         $this->get('/workspace/access')->assertStatus($active ? 204 : 403);
         $this->assertSame($before, $this->financialRows());
     }

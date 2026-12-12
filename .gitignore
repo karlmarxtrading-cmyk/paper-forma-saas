@@ -69,3 +69,8 @@ __pycache__/
 
 # Generated release envelope metadata is written after the immutable source commit.
 /RELEASE_MANIFEST.json
+
+/public/studio/
+/resources/views/paperforma/generated/
+/bootstrap/studio-public.json
+/bootstrap/studio-shell-headers.json
