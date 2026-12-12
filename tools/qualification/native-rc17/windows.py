@@ -61,18 +61,33 @@ try:
                        '<p>IGbegin</p><p>Sensitive boundary data stays local.</p>'
                        '<p>EDIT_PHASE_DONE</p><p>IG_END_CONTENT</p>',encoding='utf-8')
     note('plain-html-control',htmlSha256=readhash(control),purpose='Bare HTML with system font, no PaperForma assets or styles')
-    for mode in ['system','firefox','control']:
-        system_dialog=mode in ('system','control')
+    # If real driver readback fails, isolate font and compositing effects on copies.
+    # The qualification decision always uses the unmodified official export.
+    diagnostic_styles={
+        'without-isolation': '*{isolation:auto!important}',
+        'system-font': '*{font-family:Arial!important}',
+        'both-controls': '*{isolation:auto!important;font-family:Arial!important}',
+    }
+    for mode in ['system','firefox','control',*diagnostic_styles]:
+        diagnostic=mode in diagnostic_styles
+        if diagnostic and all(results):
+            continue
+        source=control if mode=='control' else sample
+        if diagnostic:
+            source=base/(mode+'.html')
+            style='<style media="print">'+diagnostic_styles[mode]+'</style>'
+            source.write_text(sample.read_text(encoding='utf-8').replace('</head>',style+'</head>',1),encoding='utf-8')
+        system_dialog=mode!='firefox'
         options=webdriver.FirefoxOptions()
         options.set_preference('print.prefer_system_dialog',system_dialog)
         options.set_preference('print_printer','Microsoft Print to PDF' if system_dialog else 'Mozilla Save to PDF')
         options.set_preference('print.always_print_silent',False)
         driver=webdriver.Firefox(options=options)
-        driver.get((control if mode=='control' else sample).as_uri())
+        driver.get(source.as_uri())
         driver.execute_async_script('const done=arguments[0]; document.fonts.ready.then(()=>done(true));')
         assert 'IG_END_CONTENT' in driver.find_element('tag name','body').text
         note(mode+'-visible-document',browser=driver.capabilities['browserVersion'])
-        for phase in (['save'] if mode=='control' else ['cancel','save','retry']):
+        for phase in (['save'] if mode=='control' or diagnostic else ['cancel','save','retry']):
             label=mode+'-'+phase
             driver.execute_script('setTimeout(()=>window.print(),250)')
             if system_dialog:
@@ -110,7 +125,7 @@ try:
             if document is None:raise TimeoutError('Spooler did not finish '+label)
             markers=['IGbegin','IG_END_CONTENT','EDIT_PHASE_DONE','Sensitiveboundarydatastayslocal.']
             readback=all(marker in words for marker in markers)
-            if mode!='control':results.append(readback)
+            if mode in ('system','firefox'):results.append(readback)
             with pymupdf.open(path) as physical:
                 for page_no,page in enumerate(physical):
                     image=page.get_pixmap(matrix=pymupdf.Matrix(1,1))
