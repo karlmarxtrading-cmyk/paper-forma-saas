@@ -1,9 +1,10 @@
 """Print a verified synthetic PaperForma export using the native Windows print dialog."""
-import hashlib,json,os,platform,re,subprocess,time
+import base64,hashlib,io,json,os,platform,re,subprocess,time
 import win32gui
 from pathlib import Path
 from PIL import ImageGrab
 import pymupdf
+from fontTools.ttLib import TTFont
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 from pywinauto import Desktop
@@ -18,6 +19,19 @@ readhash=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 record={'os':platform.platform(),'sampling':'Headful Firefox; real Windows print and file dialogs; isolated synthetic standalone document from the official PaperForma export.',
         'candidate':json.loads((base/'dist.build-manifest.json').read_text()),
         'workflowSha':os.getenv('GITHUB_SHA'),'runId':os.getenv('GITHUB_RUN_ID'),'htmlSha256':readhash(sample),'steps':[]}
+def same_typeface_sfnt(html):
+    """Keep glyphs, metrics, style rules and pagination. Change only font container."""
+    def decompress(match):
+        face=TTFont(io.BytesIO(base64.b64decode(match.group(1))),recalcTimestamp=False)
+        face.flavor=None
+        buf=io.BytesIO()
+        face.save(buf)
+        return 'data:font/ttf;base64,'+base64.b64encode(buf.getvalue()).decode()
+    html,count=re.subn(r'data:font/woff2;base64,([a-zA-Z0-9+/=]+)',decompress,html)
+    if not count:
+        raise ValueError('The synthetic export had no embedded WOFF2 font.')
+    return re.sub(r'format\(([\x22\x27]?)woff2\1\)',"format('truetype')",html)
+
 def note(name,**detail):
     record['steps'].append({'step':name,**detail})
     (out/'windows-dialog.json').write_text(json.dumps(record,indent=2))
@@ -67,6 +81,7 @@ try:
         'without-isolation': '*{isolation:auto!important}',
         'system-font': '*{font-family:Arial!important}',
         'both-controls': '*{isolation:auto!important;font-family:Arial!important}',
+        'same-font-sfnt': None,
     }
     for mode in ['system','firefox','control',*diagnostic_styles]:
         diagnostic=mode in diagnostic_styles
@@ -75,8 +90,13 @@ try:
         source=control if mode=='control' else sample
         if diagnostic:
             source=base/(mode+'.html')
-            style='<style media="print">'+diagnostic_styles[mode]+'</style>'
-            source.write_text(sample.read_text(encoding='utf-8').replace('</head>',style+'</head>',1),encoding='utf-8')
+            html=sample.read_text(encoding='utf-8')
+            if mode=='same-font-sfnt':
+                html=same_typeface_sfnt(html)
+            else:
+                style='<style media="print">'+diagnostic_styles[mode]+'</style>'
+                html=html.replace('</head>',style+'</head>',1)
+            source.write_text(html,encoding='utf-8')
         system_dialog=mode!='firefox'
         options=webdriver.FirefoxOptions()
         options.set_preference('print.prefer_system_dialog',system_dialog)

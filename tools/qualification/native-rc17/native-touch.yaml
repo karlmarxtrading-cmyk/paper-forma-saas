@@ -8,9 +8,11 @@ appId: com.apple.mobilesafari
       visible: ".*View Bookmarks.*"
     commands:
       - tapOn:
-          point: "90%,29%"
+          point: "90%,71%"
 - hideKeyboard
-- tapOn: "Source"
+# On this iPhone Safari screen the Source tab is visible above the native tip.
+- tapOn:
+    point: "16%,21%"
 - extendedWaitUntil:
     visible: ".*Outline.*"
     timeout: 25000
