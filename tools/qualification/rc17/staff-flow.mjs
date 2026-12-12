@@ -3,29 +3,80 @@ import assert from 'node:assert/strict';
 export async function staffFlow({browser,pageFor,go,postUser,submit,workspace,fixture,observed,screenshot,base,password,runId}) {
     assert.equal(new URL(base).hostname,'127.0.0.1');
     const member='member-'+runId+'@example.test', owner='owner-'+runId+'@example.test';
-    fixture('seed',member);fixture('seed',owner);
+    fixture('seed',owner);
     fixture('staff-role',owner);
     const mc=await browser.createBrowserContext(), sc=await browser.createBrowserContext();
     try {
         const memberPage=await pageFor(mc), staff=await pageFor(sc);
-        await go(memberPage,'/login');await postUser(memberPage,'/login',{email:member,password});
-        await go(memberPage,'/upgrade');await memberPage.click('input[value=anz-malvin]');await submit(memberPage,'/premium/requests');
-        const order=new URL(memberPage.url()).pathname;
-        assert.match(order,/^\/orders\/[\da-f-]{36}$/);
-        assert.ok((await memberPage.$eval('main',e=>e.innerText)).includes('06-0323-0820265-00'));
-        assert.equal(await go(memberPage,'/workspace/access'),403);observed('claimRemainsFree');
         await go(staff,'/login');await postUser(staff,'/login',{email:owner,password});
-        assert.equal(await go(staff,'/admin/payments'),200);
-        await staff.click('tbody details:first-of-type summary');
-        const review='dialog[open]';
-        await staff.select(review+' [name=settlement_account]','anz-060323082026500');
-        await staff.type(review+' [name=statement_ref]','SIM-'+runId);
-        await staff.type(review+' [name=credited_amount]','20');
-        await staff.select(review+' [name=credited_currency]','NZD');
-        await staff.$eval(review+' [name=credited_date]',el=>{el.value=new Date().toISOString().slice(0,10);});
-        await staff.type(review+' [name=reason]','Matched simulated settlement');
-        await Promise.all([staff.waitForNavigation(),staff.click(review+' form button')]);
-        await go(memberPage,'/account');await workspace(memberPage,'settledMemberStudio');
+        const cases = [
+            {method:'anz-malvin',lang:'en',currency:'NZD',amount:'20.00',action:'APPROVED',width:1366},
+            {method:'bca-malvin',lang:'id',currency:'IDR',amount:'200000.00',action:'APPROVED',width:320},
+            {method:'bca-mursofi',lang:'id',currency:'IDR',amount:'200000.00',action:'APPROVED',width:390},
+            {method:'anz-malvin',lang:'en',action:'REJECTED',width:1366},
+            {method:'bca-mursofi',lang:'id',action:'NEEDS_CLARIFICATION',width:390},
+        ];
+        for(const [index,item] of cases.entries()){
+            const context=index===0 ? mc : await browser.createBrowserContext();
+            const user=index===0 ? memberPage : await pageFor(context);
+            const email=index===0 ? member : 'review-'+index+'-'+runId+'@example.test';
+            if(index<2){
+                await go(user,'/register?lang='+item.lang);
+                await postUser(user,'/register',{name:'Review QA',email,password,password_confirmation:password});
+                await submit(user,'/logout');
+            }else fixture('seed',email);
+            await go(user,'/login?lang='+item.lang);await postUser(user,'/login',{email,password});
+            await go(user,'/upgrade');
+            await user.click('input[value="'+item.method+'"]');await submit(user,'/premium/requests');
+            const order=new URL(user.url()).pathname;
+            assert.match(order,/^\/orders\/[\da-f-]{36}$/);
+            const bank=await user.$eval('.bank-number',el=>el.textContent.trim());
+            assert.ok(bank.length>1);
+            assert.equal(await go(user,'/workspace/access'),403);observed('claimRemainsFree',{method:item.method});
+            await staff.setViewport({width:item.width,height:820});
+            assert.equal(await go(staff,'/admin/payments?lang='+item.lang+'&q='+encodeURIComponent(email)),200);
+            const opener=await staff.$eval('input[name=status][value="'+item.action+'"]',el=>{
+                const summary=el.closest('details').querySelector('summary'); summary.focus(); return summary.textContent.trim();
+            });
+            await staff.keyboard.press('Enter');
+            const review='dialog[open]';
+            await staff.waitForSelector(review,{visible:true});
+            assert.equal(await staff.$eval(review+' h2',el=>el.textContent.trim()),opener);
+            assert.equal(await staff.$eval('html',el=>el.lang),item.lang);
+            const form=review+' form';
+            if(item.action==='APPROVED'){
+                const state=await staff.$eval(form,el=>({
+                    currency:el.elements.credited_currency.value, amount:el.elements.credited_amount.value,
+                    fixed:el.elements.credited_currency.type==='hidden'&&el.elements.settlement_account.type==='hidden',
+                    optional:!el.elements.reason.required, checked:el.elements.bank_verified.checked,
+                    hasDate:!!el.elements.credited_date, blank:el.elements.statement_ref.value==='',
+                    text:el.innerText,button:el.querySelector('button').textContent.trim(),
+                    checkboxWidth:el.elements.bank_verified.getBoundingClientRect().width,
+                    fits:el.closest('dialog').scrollWidth<=el.closest('dialog').clientWidth+1,
+                }));
+                assert.equal(state.currency,item.currency); assert.equal(state.amount,item.amount);
+                assert.ok(state.fixed&&state.optional&&!state.checked&&!state.hasDate&&state.blank&&state.fits);
+                assert.ok(state.checkboxWidth>=16&&state.checkboxWidth<48);
+                assert.ok(state.text.includes(bank)); assert.equal(state.button,item.lang==='id'?'Setujui pembayaran':'Approve payment');
+                await staff.type(form+' [name=statement_ref]','SYNTHETIC-BANK-'+index+'-'+runId);
+                assert.equal(await staff.$eval(form,el=>el.checkValidity()),false);
+                await staff.focus(form+' [name=bank_verified]'); await staff.keyboard.press('Space');
+                assert.equal(await staff.$eval(form,el=>el.checkValidity()),true);
+            }else{
+                assert.ok(await staff.$eval(form,el=>el.elements.reason.required&&!el.checkValidity()&&!el.elements.bank_verified));
+                await staff.type(form+' textarea','Synthetic review reason');
+            }
+            await Promise.all([staff.waitForNavigation(),staff.click(form+' button')]);
+            assert.equal(new URL(staff.url()).pathname,'/admin/payments');
+            await staff.waitForSelector('main [role=status]',{visible:true});
+            assert.equal(fixture('read',email).premium,item.action==='APPROVED');
+            observed('review-'+item.action,{method:item.method,locale:item.lang,width:item.width});
+            if(item.action==='APPROVED'){
+                await go(user,'/account');
+                await workspace(user,index===0?'settledMemberStudio':'studioOneClick-'+item.method);
+            }
+            if(index!==0) await context.close();
+        }
         await go(staff,'/admin/users?email='+encodeURIComponent(member));
         await staff.setViewport({width:320,height:760});
         assert.ok(await staff.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Admin reflow at 320 CSS pixels');

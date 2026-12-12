@@ -50,6 +50,7 @@ trait InteractsWithPayments
     {
         return [
             'status' => 'APPROVED',
+            'bank_verified' => true,
             'credited_currency' => config("paperforma.methods.$method.currency"),
             'credited_amount' => (string) (config("paperforma.methods.$method.amount") / 100),
             'credited_date' => now('UTC')->toDateString(),

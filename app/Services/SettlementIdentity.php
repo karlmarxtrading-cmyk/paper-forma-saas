@@ -33,20 +33,25 @@ class SettlementIdentity
     }
 
     /** @param array<string, mixed> $snapshot */
-    public function accountForSnapshot(array $snapshot): string
+    public function matchingAccount(array $snapshot): ?string
     {
         $identity = array_intersect_key($snapshot, array_flip(['bank', 'account', 'recipient', 'currency']));
         ksort($identity);
-        abort_unless(count($identity) === 4, 409, 'Snapshot rekening pesanan tidak lengkap.');
+        $matches = array_filter($this->accounts(), fn ($account, $namespace) => $account === $identity
+            && count($identity) === 4
+            && (! isset($snapshot['settlement_account']) || $snapshot['settlement_account'] === $namespace),
+            ARRAY_FILTER_USE_BOTH);
 
-        foreach ($this->accounts() as $namespace => $account) {
-            if ($account === $identity
-                && (! isset($snapshot['settlement_account']) || $snapshot['settlement_account'] === $namespace)) {
-                return $namespace;
-            }
-        }
+        return count($matches) === 1 ? array_key_first($matches) : null;
+    }
 
-        abort(409, 'Rekening snapshot pesanan perlu direkonsiliasi sebelum approval.');
+    /** @param array<string, mixed> $snapshot */
+    public function accountForSnapshot(array $snapshot): string
+    {
+        $account = $this->matchingAccount($snapshot);
+        abort_if($account === null, 409, __('The receiving account or amount needs reconciliation. Request clarification instead.'));
+
+        return $account;
     }
 
     public function reference(string $reference): string

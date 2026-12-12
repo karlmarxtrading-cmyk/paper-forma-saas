@@ -11,23 +11,40 @@
 <div class="table-wrap" role="region" aria-label="{{ __('Premium requests') }}" tabindex="0">
 <table><thead><tr>@foreach(['Reference number','Date','Email','Bank transfer','Amount','Status','Actions'] as $heading)<th scope="col">{{ __($heading) }}</th>@endforeach</tr></thead><tbody>
 @forelse($orders as $o)
-@php($issued=json_decode($o->snapshot,true))
-<tr><td class="ref">{{ $o->id }}</td><td>{{ $o->created_at }} UTC</td><td>{{ $o->email ?? '—' }}</td><td>{{ $issued['bank'] }} · {{ $issued['recipient'] }}</td><td>{{ $issued['label'] }}</td><td><span class="status">{{ __('account.status')[$o->status] }}</span></td><td>
+@php
+    $issued = json_decode($o->snapshot, true) ?? [];
+@endphp
+<tr><td class="ref">{{ $o->id }}</td><td>{{ $o->created_at }} UTC</td><td>{{ $o->email ?? '—' }}</td><td>{{ $issued['bank'] ?? '—' }} · {{ $issued['recipient'] ?? '—' }}</td><td>{{ $issued['label'] ?? '—' }}</td><td><span class="status">{{ __('account.status')[$o->status] }}</span></td><td>
 @if($o->status === 'PENDING_REVIEW' && config('paperforma.review_enabled'))
 @foreach(['APPROVED'=>'Approve','REJECTED'=>'Reject','NEEDS_CLARIFICATION'=>'Clarify'] as $status=>$action)
 <details><summary>{{ __($action) }}</summary><form method="post" action="/admin/payments/{{ $o->id }}">@csrf
-    <p>{{ $o->email }} · {{ $issued['label'] }}<br><small>{{ $o->id }}</small></p>
+    <p>{{ $o->email }} · {{ $issued['label'] ?? '—' }}<br><small>{{ $o->id }}</small></p>
     @foreach(json_decode($o->claim ?? '{}',true) ?? [] as $field=>$value)<p>{{ __('Claim') }} · {{ $value }}</p>@endforeach
     <input type="hidden" name="status" value="{{ $status }}">
     @if($status==='APPROVED')
         <p>{{ __('Match these details against the receiving bank statement.') }}</p>
-        <label>{{ __('Receiving account') }}<select required name="settlement_account"><option value="">—</option>@foreach($settlementAccounts as $key=>$acct)<option value="{{ $key }}">{{ $acct['bank'] }} · {{ $acct['account'] }} · {{ $acct['recipient'] }}</option>@endforeach</select></label>
-        <label>{{ __('Statement reference') }}<input required name="statement_ref" maxlength="128"></label>
-        <label>{{ __('Amount credited') }}<input required name="credited_amount" type="number" min=".01" step=".01"></label>
-        <label>{{ __('Currency') }}<select required name="credited_currency"><option value="">—</option><option>IDR</option><option>NZD</option></select></label>
-        <label>{{ __('Date credited') }}<input type="date" required name="credited_date" max="{{ now()->toDateString() }}"></label>
+        @php
+            $account = $settlements->matchingAccount($issued ?? []);
+            $canApprove = $account !== null && is_int($issued['amount'] ?? null) && $issued['amount'] > 0;
+        @endphp
+        <p><strong>{{ __('Receiving account') }}:</strong> {{ $issued['bank'] ?? '—' }} · {{ $issued['account'] ?? '—' }} · {{ $issued['recipient'] ?? '—' }}</p>
+        <p><strong>{{ __('Currency') }}:</strong> {{ $issued['currency'] ?? '—' }}</p>
+        @if($canApprove)
+            <input type="hidden" name="settlement_account" value="{{ $account }}">
+            <input type="hidden" name="credited_currency" value="{{ $issued['currency'] }}">
+            <label>{{ __('Statement reference') }}<input required name="statement_ref" maxlength="128" autocomplete="off"></label>
+            <p><small>{{ __('Use the real reference from the bank statement, not the order number.') }}</small></p>
+            <label>{{ __('Amount credited') }} ({{ $issued['currency'] }})<input required name="credited_amount" type="number" min=".01" step=".01" value="{{ sprintf('%d.%02d', intdiv($issued['amount'], 100), $issued['amount'] % 100) }}"></label>
+            <label class="bank-attestation"><input type="checkbox" required name="bank_verified" value="1"> {{ __('I verified that funds were received in this account with the matching amount and currency.') }}</label>
+            <label>{{ __('Review note (optional)') }}<textarea name="reason" rows="2" maxlength="500"></textarea></label>
+            <button type="submit">{{ __('Approve payment') }}</button>
+        @else
+            <p role="alert">{{ __('The receiving account or amount needs reconciliation. Request clarification instead.') }}</p>
+        @endif
+    @else
+        <label>{{ __('Reason') }}<textarea required name="reason" rows="2" maxlength="500"></textarea></label>
+        <button type="submit">{{ __($action) }}</button>
     @endif
-    <label>{{ __('Reason') }}<textarea required name="reason" maxlength="500"></textarea></label><button>{{ __('Save decision') }}</button>
 </form></details>
 @endforeach
 @endif

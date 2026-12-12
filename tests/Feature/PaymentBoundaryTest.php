@@ -302,11 +302,11 @@ class PaymentBoundaryTest extends TestCase
 
     public static function reviewStatuses(): array
     {
-        return [['APPROVED'], ['REJECTED'], ['NEEDS_CLARIFICATION']];
+        return [['REJECTED'], ['NEEDS_CLARIFICATION']];
     }
 
     #[DataProvider('reviewStatuses')]
-    public function test_every_review_decision_requires_a_nonblank_reason(string $status): void
+    public function test_rejection_and_clarification_require_a_nonblank_reason(string $status): void
     {
         $id = $this->pendingPayment(User::factory()->create());
         $this->asPaymentAdmin($this->paymentAdmin());

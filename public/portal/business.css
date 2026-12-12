@@ -18,3 +18,7 @@ html[data-pf-theme=dark] .business{--surface:#222c26;--border:#58685e;--accent:#
 .business summary{color:var(--accent);cursor:pointer}.business dialog{color:var(--ink);background:var(--surface);border:1px solid var(--border)}.business dialog form{margin:0 0 1rem}.business footer{margin-top:1.5rem}
 @media(max-width:52rem){.business .panel-grid{display:block}.business .staff-nav{display:flex;flex-direction:row;flex-wrap:wrap;padding:.6rem;border:0}.business .steps{grid-template-columns:1fr}.business .staff-nav a{font-size:.87rem}.business .filters label{flex:1 1 7.5rem}}
 @media(max-width:37rem){.business .account-cards{grid-template-columns:1fr}.business header nav{gap:.5rem}.business header{align-items:start}.business footer,.business main,.business header{padding:1rem}.business header nav a,.business header nav button{font-size:.9rem}}
+
+.business label.bank-attestation{display:flex;align-items:flex-start;gap:.65rem;cursor:pointer}
+.business .bank-attestation input{width:1.25rem;min-width:1.25rem;height:1.25rem;flex:none;margin:.15rem 0 0;accent-color:var(--accent)}
+#staff-confirmation{box-sizing:border-box;max-width:min(36rem,calc(100vw - 1.5rem));max-height:90dvh;overflow:auto;overflow-wrap:anywhere}

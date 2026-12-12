@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class PaperFormaController extends Controller
 {
@@ -150,7 +151,7 @@ class PaperFormaController extends Controller
 
         return view('paperforma.admin', [
             'orders' => $orders,
-            'settlementAccounts' => app(SettlementIdentity::class)->accounts(),
+            'settlements' => app(SettlementIdentity::class),
         ]);
     }
 
@@ -160,13 +161,22 @@ class PaperFormaController extends Controller
             'Pemeriksaan pembayaran sedang dijeda. Klaim dan riwayat tetap tersedia.');
         $settlements = app(SettlementIdentity::class);
         $data = $r->validate(['status' => ['required', Rule::in(['APPROVED', 'NEEDS_CLARIFICATION', 'REJECTED'])],
-            'reason' => 'required|string|max:500',
+            'reason' => 'nullable|required_unless:status,APPROVED|string|max:500',
+            'bank_verified' => 'exclude_unless:status,APPROVED|required|accepted',
             'credited_amount' => ['nullable', 'required_if:status,APPROVED', 'regex:/^\d{1,10}(?:\.\d{1,2})?$/D'],
             'credited_currency' => 'nullable|required_if:status,APPROVED|in:NZD,IDR',
-            'credited_date' => 'nullable|required_if:status,APPROVED|date_format:Y-m-d|before_or_equal:today',
+            'credited_date' => 'nullable|date_format:Y-m-d|before_or_equal:today',
             'statement_ref' => 'nullable|required_if:status,APPROVED|string|max:128',
             'settlement_account' => ['nullable', 'required_if:status,APPROVED', 'string', Rule::in(array_keys($settlements->accounts()))],
+        ], [
+            'bank_verified.required' => __('Confirm the bank statement match before approving.'),
+            'bank_verified.accepted' => __('Confirm the bank statement match before approving.'),
+            'statement_ref.required_if' => __('Enter the reference shown on the bank statement.'),
+            'reason.required_unless' => __('Enter a reason for rejection or clarification.'),
         ]);
+        if ($data['status'] === 'APPROVED' && blank($data['reason'] ?? null)) {
+            $data['reason'] = __('Bank statement checked. The receiving account, amount and currency match.');
+        }
         $actorId = (int) $r->user()->id;
         $ownerId = (int) DB::table('payment_orders')->where('id', $id)->firstOrFail()->user_id;
         abort_if($ownerId === $actorId, 403);
@@ -196,11 +206,12 @@ class PaperFormaController extends Controller
                 $account = $settlements->accountForSnapshot($snapshot);
                 $parts = explode('.', $data['credited_amount']);
                 $minor = (int) $parts[0] * 100 + (int) str_pad($parts[1] ?? '', 2, '0');
-                abort_unless($minor === ($snapshot['amount'] ?? null) && $data['credited_currency'] === $snapshot['currency'], 409);
+                abort_unless($minor === ($snapshot['amount'] ?? null) && $data['credited_currency'] === $snapshot['currency'], 409,
+                    __('The amount or currency differs from the payment instructions.'));
                 $claim = json_decode($o->claim ?? '{}', true);
-                abort_if(isset($claim['transfer_date']) && $claim['transfer_date'] !== $data['credited_date'], 409);
+                abort_if(isset($data['credited_date'], $claim['transfer_date']) && $claim['transfer_date'] !== $data['credited_date'], 409);
                 abort_unless($account === $data['settlement_account'], 409,
-                    'Rekening yang menerima dana tidak sesuai instruksi pesanan. Minta klarifikasi.');
+                    __('The receiving account differs from the payment instructions. Request clarification.'));
                 $referenceHash = $settlements->referenceHash($reference);
             }
             if ($o->status === 'APPROVED' && $data['status'] === 'APPROVED') {
@@ -212,6 +223,9 @@ class PaperFormaController extends Controller
             }
             abort_unless($o->status === 'PENDING_REVIEW', 409);
             if ($data['status'] === 'APPROVED') {
+                if (strcasecmp($reference, $id) === 0) {
+                    throw ValidationException::withMessages(['statement_ref' => __('Use the real reference from the bank statement, not the order number.')]);
+                }
                 abort_if($owner->suspended, 409);
                 $now = CarbonImmutable::now('UTC')->startOfSecond();
                 $projection = DB::table('premium_access')->where('user_id', $ownerId);
@@ -224,7 +238,7 @@ class PaperFormaController extends Controller
                         'settlement_account' => $account, 'statement_ref_hash' => $referenceHash,
                         'approved_at' => $now, 'period_start' => $base, 'period_end' => $end]);
                 } catch (UniqueConstraintViolationException $duplicate) {
-                    abort(409, 'Referensi mutasi atau pesanan ini sudah digunakan.');
+                    abort(409, __('This statement reference or order has already been used.'));
                 }
                 $period = ['starts_at' => $renew ? $access->starts_at : $now, 'expires_at' => $end];
                 if ($access) {
@@ -236,7 +250,10 @@ class PaperFormaController extends Controller
             $query->update(['status' => $data['status'], 'review_note' => $data['reason'], 'updated_at' => now()]);
             $auditReason = $data['reason'];
             if ($data['status'] === 'APPROVED') {
-                $auditReason .= ' | '.$data['credited_date'].' · '.$data['credited_amount'].' '.$data['credited_currency'];
+                $auditReason .= ' | Bank statement verified by reviewer · '.$data['credited_amount'].' '.$data['credited_currency'];
+                if (isset($data['credited_date'])) {
+                    $auditReason .= ' · credited date: '.$data['credited_date'];
+                }
             }
             $this->event($id, $actorId, $o->status, $data['status'], $auditReason);
             $queue = config('queue.connections.database');
@@ -248,7 +265,7 @@ class PaperFormaController extends Controller
         }, 3);
 
         return redirect()->route('filament.staff.resources.payments.index')->with('payment_reviewed', $reference === null
-            ? 'Keputusan pemeriksaan tersimpan.'
-            : 'Approval tersimpan. Referensi mutasi: '.$reference);
+            ? __('Review decision saved.')
+            : __('Payment approved. Bank reference: :reference', ['reference' => $reference]));
     }
 }
