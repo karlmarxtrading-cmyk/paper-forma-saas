@@ -102,7 +102,7 @@ final class StaffAccountsController extends Controller
         DB::transaction(function () use ($request, $target, $operation, $data, $secret) {
             $actor = $this->actor($request);
             $person = User::lockForUpdate()->findOrFail($target);
-            abort_if($person->is($actor), 403);
+            abort_if($person->is($actor) && ! ($actor->is_owner && $operation === 'compensate'), 403);
             abort_unless($actor->is_owner || ($person->role === 'user' && ! in_array($operation, ['role', 'compensate', 'revoke'], true)), 403);
             $reason = $data['reason'];
             if ($operation === 'delete') {
@@ -164,7 +164,9 @@ final class StaffAccountsController extends Controller
             }
         }, 3);
 
-        return $secret !== null ? $this->secretResponse($secret) : redirect('/admin/users')->with('staff_status', __('Decision recorded.'));
+        return $secret !== null ? $this->secretResponse($secret) : redirect('/admin/users')->with(
+            'staff_status', $operation === 'compensate' ? __('staff.manual_saved') : __('Decision recorded.')
+        );
     }
 
     private function deleteAccount(User $actor, User $person, string $reason): void

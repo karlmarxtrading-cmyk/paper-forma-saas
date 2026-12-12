@@ -16,6 +16,15 @@
 @endphp
 <tr><td class="ref">{{ $o->id }}</td><td>{{ $o->created_at }} UTC</td><td>{{ $o->email ?? '—' }}</td><td>{{ $issued['bank'] ?? '—' }} · {{ $issued['recipient'] ?? '—' }}</td><td>{{ $issued['label'] ?? '—' }}</td><td><span class="status">{{ __('account.status')[$o->status] }}</span></td><td>
 @if($o->status === 'PENDING_REVIEW' && config('paperforma.review_enabled'))
+@if((int) $o->user_id === (int) auth()->id())
+    <p>{{ __('staff.own_request') }}</p>
+    <a href="{{ route('pf.order', $o->id) }}">{{ __('Rincian pesanan') }}</a>
+    @can('owner-decisions')
+        <p><a href="{{ route('filament.staff.resources.users.index', ['email' => auth()->user()->email]) }}">{{ __('staff.manual_link') }}</a></p>
+    @else
+        <p>{{ __('staff.ask_owner') }}</p>
+    @endcan
+@else
 @foreach(['APPROVED'=>'Approve','REJECTED'=>'Reject','NEEDS_CLARIFICATION'=>'Clarify'] as $status=>$action)
 <details><summary>{{ __($action) }}</summary><form method="post" action="/admin/payments/{{ $o->id }}">@csrf
     <p>{{ $o->email }} · {{ $issued['label'] ?? '—' }}<br><small>{{ $o->id }}</small></p>
@@ -47,6 +56,7 @@
     @endif
 </form></details>
 @endforeach
+@endif
 @endif
 </td></tr>
 @empty<tr><td colspan="7">{{ __('Antrean kosong.') }}</td></tr>@endforelse</tbody></table>
