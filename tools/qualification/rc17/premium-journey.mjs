@@ -120,6 +120,12 @@ async function account(page) {
 }
 async function workspace(page,entry) {
     await page.click('a[href$="/workspace/premium#/workspace"]');
+    // The mobile workspace opens on Preview. Select Source just as a phone user does.
+    if(page.viewport()?.width===320){
+        const source='button[data-mtab="left"]';
+        await page.waitForSelector(source,{visible:true});
+        await page.click(source);
+    }
     await page.waitForSelector('#editor',{visible:true});
     assert.equal(new URL(page.url()).pathname,'/workspace/premium');
     const load=await page.evaluate(()=>{
