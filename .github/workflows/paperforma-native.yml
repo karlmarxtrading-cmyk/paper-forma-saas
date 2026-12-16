@@ -1,128 +1,99 @@
-name: PaperForma matched portal reads
+name: PaperForma desktop Safari verification
 on:
   push:
     branches: [ci/paperforma-safari-5a78f3e8]
 permissions:
   contents: read
 jobs:
-  portal:
-    env:
-      APP_ENV: testing
-      APP_DEBUG: 'false'
-      APP_URL: https://portal.paperforma.test
-      DB_CONNECTION: sqlite
-      DB_DATABASE: ':memory:'
-      DB_URL: ''
-      CACHE_STORE: array
-      QUEUE_CONNECTION: database
-      MAIL_MAILER: array
-      SESSION_DRIVER: array
-      PAPERFORMA_EXPECT_DB_DRIVER: sqlite
-    runs-on: ubuntu-24.04
+  desktop-safari:
+    runs-on: macos-26
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 3e9186f3b0cd3edfe1a86729b063fcaa7a3c52f3
-          path: baseline
-          persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
           ref: 5a78f3e804fc4df0dff8ef655a1eb7aa669fab5d
-          path: candidate
           persist-credentials: false
+      - name: Verify the exact PR checkout and native test
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "5a78f3e804fc4df0dff8ef655a1eb7aa669fab5d"
+          test "$(git rev-parse 'HEAD^{tree}')" = "e71d94366b93561d6b5442fb6fc1853d77864efc"
+          test "$(git hash-object tools/test_native_home.py)" = "503898055b7b8b900c7a15cbd382360efbf97a62"
+          mkdir native-results
+          {
+            echo "Workflow commit $GITHUB_SHA"
+            echo "Run $GITHUB_RUN_ID"
+            git show -s --format="Tested commit %H%nTested tree %T"
+            shasum -a 256 tools/test_native_home.py
+            sw_vers
+            uname -m
+            safaridriver --version
+            date -u
+          } | tee native-results/checkout.txt
+      - name: Start a clean desktop Safari session before installing PaperForma
+        run: |
+          set -euo pipefail
+          sudo safaridriver --enable
+          python -m pip install selenium==4.38.0
+          python - <<'PY' | tee native-results/preflight.txt
+          from selenium import webdriver
+          with webdriver.Safari() as safari:
+              print(safari.capabilities['browserName'], safari.capabilities['browserVersion'])
+              safari.get('about:blank')
+              print(safari.execute_script('return navigator.userAgent'))
+              assert safari.current_url == 'about:blank'
+          PY
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, mbstring, intl, dom, zip, fileinfo, curl, openssl
+          coverage: none
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.22.3'
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
-        with:
-          php-version: '8.4.28'
-          extensions: pdo_sqlite, mbstring, intl, bcmath, dom, curl, pcntl, zip
-          tools: composer:2.11.3
-          coverage: none
-      - name: Measure identical portal requests on isolated fixtures
+      - run: composer install --prefer-dist --no-interaction
+      - run: npm ci --include=dev --no-fund
+      - run: npm run build
+      - name: Trace the unmodified native test with concurrent loopback HTTP connections
+        timeout-minutes: 4
         run: |
           set -euo pipefail
-          mkdir report
-          cat > "$RUNNER_TEMP/PortalCostTest.php" <<'PHP'
-          <?php
-          use App\Models\User;
-          use Illuminate\Foundation\Testing\RefreshDatabase;
-          use Illuminate\Support\Facades\DB;
-          use Tests\Concerns\InteractsWithPayments;
-          
-          final class PortalCostTest extends Tests\TestCase
+          git diff --exit-code HEAD -- tools/test_native_home.py
+          git rev-parse HEAD | tee -a native-results/checkout.txt
+          # Safari opens concurrent connections to the loopback fixture.
+          export PHP_CLI_SERVER_WORKERS=4
+          python -u - <<'PY'
+          import faulthandler, runpy, sys, time
+          from pathlib import Path
+          test = Path('tools/test_native_home.py').resolve()
+          sys.path.insert(0, str(test.parent))
+          sys.argv = [str(test), 'native-results']
+          start = time.monotonic()
+          log = open('native-results/trace.txt', 'w', buffering=1)
+          def trace(frame,event,arg):
+              if frame.f_code.co_filename != str(test):
+                  return None
+              if event == 'line':
+                  print('test_native_home.py', frame.f_lineno, round(time.monotonic()-start,2), file=log)
+              return trace
+          faulthandler.dump_traceback_later(90, repeat=True, file=log)
+          sys.settrace(trace)
+          runpy.run_path(str(test), run_name='__main__')
+          PY
+          cat native-results/result.json
+      - name: Collect desktop Safari startup diagnostics on failure
+        if: failure()
+        run: |
           {
-              use InteractsWithPayments, RefreshDatabase;
-              public function test_matched_portal_reads(): void
-              {
-                  $this->assertTrue(app()->environment('testing'));
-                  $this->assertSame(':memory:', DB::connection()->getDatabaseName());
-                  $this->freezeSecond();
-                  fake()->seed(170021);
-                  config(['paperforma.checkout_enabled' => true, 'paperforma.review_enabled' => true, 'paperforma.terms' => 'Disposable fixture only']);
-                  $this->beforeApplicationDestroyed(fn () => app('livewire')->flushState());
-                  $admin = $this->paymentAdmin(['is_owner'=>true]);
-                  $reader = User::factory()->create();
-                  DB::table('premium_access')->insert(['user_id'=>$reader->id,'starts_at'=>now()->subDay(),'expires_at'=>now()->addDay()]);
-                  $id = $this->pendingPayment(User::factory()->create());
-                  $rows = [];
-                  $cpu = static function () {
-                      $u = getrusage();
-                      return ($u['ru_utime.tv_sec'] + $u['ru_stime.tv_sec']) * 1000000 + $u['ru_utime.tv_usec'] + $u['ru_stime.tv_usec'];
-                  };
-                  foreach ([25,1000] as $accounts) {
-                      User::factory()->count($accounts-User::count())->create();
-                      $this->assertSame($accounts, User::count());
-                      foreach (['/account'=>200, '/workspace/access'=>204, '/admin/users'=>200, '/admin/payments'=>200] as $url=>$code) {
-                          if (str_starts_with($url, '/admin')) $this->asPaymentAdmin($admin);
-                          else $this->asPaymentUser($reader);
-                          for ($n=0; $n<=12; $n++) {
-                              DB::flushQueryLog();
-                              DB::enableQueryLog();
-                              memory_reset_peak_usage();
-                              $memory = memory_get_usage();
-                              $us = $cpu();
-                              $start = hrtime(true);
-                              $response = $this->get($url);
-                              $wall = (hrtime(true)-$start)/1e6;
-                              $cpuMs = ($cpu()-$us)/1000;
-                              $peak = memory_get_peak_usage()-$memory;
-                              $queries = count(DB::getQueryLog());
-                              DB::disableQueryLog();
-                              $response->assertStatus($code);
-                              if ($url==='/admin/payments') $response->assertSee($id);
-                              $rows[] = ['url'=>$url,'accounts'=>$accounts,'round'=>$n,'status'=>$response->getStatusCode(),'wallMs'=>$wall,'cpuMs'=>$cpuMs,'queries'=>$queries,'peakExtraBytes'=>$peak,'bytes'=>strlen($response->getContent())];
-                              unset($response);
-                              app('livewire')->flushState();
-                              gc_collect_cycles();
-                          }
-                      }
-                  }
-                  file_put_contents(getenv('PF_RESULT'),json_encode(['php'=>PHP_VERSION,'sqlite'=>DB::selectOne('select sqlite_version() AS version')->version,'measurements'=>$rows],JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR));
-              }
-          }
-          PHP
-          for arm in baseline candidate; do
-            (
-              cd "$arm"
-              git log -1 --format='%H %T' > "../report/$arm-input.txt"
-              cp .env.example .env
-              composer install --prefer-dist --no-interaction --no-progress
-              php artisan key:generate
-              npm ci --include=dev --no-fund --no-audit
-              npm run build
-            )
-          done
-          for trial in 1-baseline 1-candidate 2-candidate 2-baseline; do
-            (
-              cd "${trial#*-}"
-              PF_RESULT="$GITHUB_WORKSPACE/report/$trial.json" vendor/bin/phpunit "$RUNNER_TEMP/PortalCostTest.php"
-            )
-          done
+            date -u
+            sw_vers
+            safaridriver --version
+            ps -A -o comm | grep -E '(Safari|safaridriver|webinspectord|WindowServer)' || true
+            ls -1 native-results
+          } | tee native-results/diagnostic.txt
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: matched-portal-5a78f3e8
-          path: report
+          name: desktop-safari-5a78f3e8
+          path: native-results
           if-no-files-found: error
