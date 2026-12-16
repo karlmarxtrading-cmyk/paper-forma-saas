@@ -1,130 +1,205 @@
-name: PaperForma portal reads with compiled views and PHP OPcache
+name: PaperForma desktop Safari verification
 on:
   push:
     branches: [ci/paperforma-safari-5a78f3e8]
 permissions:
   contents: read
 jobs:
-  portal:
-    env:
-      APP_ENV: testing
-      APP_DEBUG: 'false'
-      APP_URL: https://portal.paperforma.test
-      DB_CONNECTION: sqlite
-      DB_DATABASE: ':memory:'
-      DB_URL: ''
-      CACHE_STORE: array
-      QUEUE_CONNECTION: database
-      MAIL_MAILER: array
-      SESSION_DRIVER: array
-      PAPERFORMA_EXPECT_DB_DRIVER: sqlite
-    runs-on: ubuntu-24.04
+  desktop-safari:
+    runs-on: macos-26-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 3e9186f3b0cd3edfe1a86729b063fcaa7a3c52f3
-          path: baseline
-          persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
           ref: 5a78f3e804fc4df0dff8ef655a1eb7aa669fab5d
-          path: candidate
           persist-credentials: false
+      - name: Verify the exact PR checkout and native test
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "5a78f3e804fc4df0dff8ef655a1eb7aa669fab5d"
+          test "$(git rev-parse 'HEAD^{tree}')" = "e71d94366b93561d6b5442fb6fc1853d77864efc"
+          test "$(git hash-object tools/test_native_home.py)" = "503898055b7b8b900c7a15cbd382360efbf97a62"
+          mkdir native-results
+          {
+            echo "Workflow commit $GITHUB_SHA"
+            echo "Run $GITHUB_RUN_ID"
+            git show -s --format="Tested commit %H%nTested tree %T"
+            shasum -a 256 tools/test_native_home.py
+            sw_vers
+            uname -m
+            safaridriver --version
+            date -u
+          } | tee native-results/checkout.txt
+      - name: Start a clean desktop Safari session before installing PaperForma
+        run: |
+          set -euo pipefail
+          sudo safaridriver --enable
+          python -m pip install selenium==4.38.0
+          python - <<'PY' | tee native-results/preflight.txt
+          from selenium import webdriver
+          with webdriver.Safari() as safari:
+              print(safari.capabilities['browserName'], safari.capabilities['browserVersion'])
+              safari.get('about:blank')
+              print(safari.execute_script('return navigator.userAgent'))
+              assert safari.current_url == 'about:blank'
+          PY
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, mbstring, intl, dom, zip, fileinfo, curl, openssl
+          coverage: none
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.22.3'
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
-        with:
-          php-version: '8.4.28'
-          extensions: pdo_sqlite, mbstring, intl, bcmath, dom, curl, pcntl, zip
-          tools: composer:2.11.3
-          coverage: none
-      - name: Measure identical portal requests on isolated fixtures
+      - run: composer install --prefer-dist --no-interaction
+      - run: npm ci --include=dev --no-fund
+      - run: npm run build
+      - name: Verify the four original layouts and compare Safari keyboard behavior with an empty form
+        timeout-minutes: 5
         run: |
           set -euo pipefail
-          mkdir report
-          cat > "$RUNNER_TEMP/PortalCostTest.php" <<'PHP'
-          <?php
-          use App\Models\User;
-          use Illuminate\Foundation\Testing\RefreshDatabase;
-          use Illuminate\Support\Facades\DB;
-          use Tests\Concerns\InteractsWithPayments;
-          
-          final class PortalCostTest extends Tests\TestCase
+          git diff --exit-code HEAD -- tools/test_native_home.py
+          git rev-parse HEAD | tee -a native-results/checkout.txt
+          cat > tools/safari_keyboard.py <<'PY'
+          from pathlib import Path
+          import json, os, platform, subprocess as sp, time
+          from selenium.webdriver.common.keys import Keys
+          from selenium.webdriver.common.action_chains import ActionChains
+          from selenium.webdriver.support.ui import WebDriverWait
+
+          def native_safari_field(url, marker):
+              """Ordinary Safari. Never send System Events to an active WebDriver window."""
+              def osa(*lines):
+                  args = ['osascript']
+                  for line in lines: args.extend(['-e', line])
+                  proc = sp.run(args, capture_output=True, text=True, timeout=12)
+                  if proc.returncode:
+                      raise RuntimeError(proc.stderr.strip()[:230])
+                  return proc.stdout.rstrip('\n')
+              def key(action):
+                  osa('tell application "System Events" to tell process "Safari" to '+action)
+                  time.sleep(.36)
+              def focused():
+                  return osa('tell application "System Events" to tell process "Safari"',
+                      'set fld to value of attribute "AXFocusedUIElement"',
+                      'return ((value of attribute "AXRole" of fld) as text) & "|" & ((value of attribute "AXValue" of fld) as text)',
+                      'end tell')
+              target = url+'/register'
+              osa('tell application "Safari"', 'activate', 'make new document with properties {URL:"'+target+'"}', 'end tell')
+              time.sleep(3)
+              actual = osa('tell application "Safari" to get URL of front document')
+              assert actual == target, actual
+              print('Safari URL',actual,'focus',focused(),flush=True)
+              assert focused()=='AXTextField|', 'Name field did not get autofocus'
+              key('key code 48')
+              key('keystroke "'+marker+'"')
+              assert focused()=='AXTextField|'+marker, 'Email field did not receive text'
+              key('keystroke "a" using command down')
+              key('keystroke "c" using command down')
+              assert sp.check_output(['pbpaste']).decode()==marker
+              key('key code 48 using shift down')
+              assert focused()=='AXTextField|', 'Name field was not empty'
+              key('keystroke "v" using command down')
+              after_paste=focused()
+              key('keystroke "z" using command down')
+              after_undo=focused()
+              print('Native field after paste and undo',after_paste,after_undo,flush=True)
+              return {'method':'Ordinary Safari, macOS keyboard and accessibility readback','url':actual,
+                  'sourceCopied':True,'afterPaste':after_paste,'afterUndo':after_undo,
+                  'paste':after_paste=='AXTextField|'+marker,'undo':after_undo=='AXTextField|'}
+
+          def check(driver,url,out,rows):
+              marker='native-clipboard@paperforma.test'
+              result={'os':platform.platform(),'browser':driver.capabilities['browserName'],
+                  'version':driver.capabilities.get('browserVersion'),'commit':sp.check_output(['git','rev-parse','HEAD']).decode().strip(),
+                  'workflowCommit':os.environ['GITHUB_SHA'],'runId':os.environ['GITHUB_RUN_ID'],'rows':rows,'attempts':[]}
+              def save():
+                  (out/'observations.json').write_text(json.dumps(result,indent=2))
+              save()
+              for which in ['control','register']:
+                  if which=='control':
+                      driver.get('about:blank')
+                      driver.execute_script("""document.body.innerHTML='<input name="name"><input name="email" type="email">'""")
+                  else:
+                      driver.get(url+'/register')
+                  time.sleep(1)
+                  first=driver.find_element('css selector','input[name=email]')
+                  second=driver.find_element('css selector','input[name=name]')
+                  driver.execute_script("""
+                      window.inputLog=[];
+                      for (let k of ['input','beforeinput','keydown','copy','paste']) document.addEventListener(k,e=>{
+                        if (e.target.name==='name'||e.type==='copy') inputLog.push({event:e.type,type:e.inputType||null,
+                          key:e.key||null,cmd:e.metaKey||false,trusted:e.isTrusted,prevented:e.defaultPrevented,field:e.target.name,length:e.target.value.length})
+                      });
+                  """)
+                  def chord(letter):
+                      ActionChains(driver).key_down(Keys.COMMAND).pause(.12).send_keys(letter).pause(.12).key_up(Keys.COMMAND).perform()
+                      time.sleep(.55)
+                  first.click()
+                  first.send_keys(marker)
+                  chord('a')
+                  chord('c')
+                  second.click()
+                  assert second.get_property('value')==''
+                  chord('v')
+                  pasted=second.get_property('value')==marker
+                  chord('z')
+                  undone=second.get_property('value')==''
+                  record={'method':'Safari W3C keyboard with time for input processing','target':which,'paste':pasted,'undo':undone,
+                          'events':driver.execute_script('return window.inputLog')}
+                  print(json.dumps(record),flush=True)
+                  if which=='control': result['control']=record
+                  else: result['attempts'].append(record)
+                  save()
+              if not (pasted and undone):
+                  driver.quit()
+                  time.sleep(1)
+                  extra=native_safari_field(url,marker)
+                  result['attempts'].append(extra)
+                  pasted,undone=extra['paste'],extra['undo']
+              result.update({'nativePaste':pasted,'nativeUndo':undone})
+              save()
+              assert len(rows)==4 and pasted and undone, 'The same Safari registration field must pass paste and undo'
+              (out/'result.json').write_text(json.dumps(result,indent=2))
+              if len(result['attempts'])==1:driver.quit()
+          PY
+          python - <<'PY'
+          from pathlib import Path
+          src = Path('tools/test_native_home.py').read_text()
+          layout=src[:src.index('            from selenium.webdriver.common.keys import Keys')]
+          assert 'assert row[' in layout and 'driver.save_screenshot' in layout
+          # Keep all four original layout assertions. Wait for fonts and verify the visible heading as well.
+          layout=layout.replace('                    driver.save_screenshot', '''                    driver.execute_async_script('const done=arguments[0];document.fonts.ready.then(()=>done(true))')
+                              time.sleep(.65)
+                              heading=driver.find_element('css selector','h1')
+                              assert heading.is_displayed() and heading.text.strip()
+                              row['heading']=heading.text
+                              row['hit']=driver.execute_script("let b=arguments[0].getBoundingClientRect();return arguments[0].contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))", heading)
+                              print(row,flush=True)
+                              driver.save_screenshot''')
+          layout += '''            from safari_keyboard import check
+                      check(driver,url,out,rows)
+                  except BaseException:
+                      raise
+              finally:server.terminate();server.wait()
+          '''
+          Path('tools/observe_safari.py').write_text(layout)
+          PY
+          python -u tools/observe_safari.py native-results
+          cat native-results/result.json
+      - name: Collect desktop Safari startup diagnostics on failure
+        if: failure()
+        run: |
           {
-              use InteractsWithPayments, RefreshDatabase;
-              public function test_matched_portal_reads(): void
-              {
-                  $this->assertTrue((bool) opcache_get_status(false)['opcache_enabled']);
-                  $this->assertTrue(app()->environment('testing'));
-                  $this->assertSame(':memory:', DB::connection()->getDatabaseName());
-                  $this->freezeSecond();
-                  fake()->seed(170021);
-                  config(['paperforma.checkout_enabled' => true, 'paperforma.review_enabled' => true, 'paperforma.terms' => 'Disposable fixture only']);
-                  $this->beforeApplicationDestroyed(fn () => app('livewire')->flushState());
-                  $admin = $this->paymentAdmin(['is_owner'=>true]);
-                  $reader = User::factory()->create();
-                  DB::table('premium_access')->insert(['user_id'=>$reader->id,'starts_at'=>now()->subDay(),'expires_at'=>now()->addDay()]);
-                  $id = $this->pendingPayment(User::factory()->create());
-                  $rows = [];
-                  $cpu = static function () {
-                      $u = getrusage();
-                      return ($u['ru_utime.tv_sec'] + $u['ru_stime.tv_sec']) * 1000000 + $u['ru_utime.tv_usec'] + $u['ru_stime.tv_usec'];
-                  };
-                  foreach ([25,1000] as $accounts) {
-                      User::factory()->count($accounts-User::count())->create();
-                      $this->assertSame($accounts, User::count());
-                      foreach (['/account'=>200, '/workspace/access'=>204, '/admin/users'=>200, '/admin/payments'=>200] as $url=>$code) {
-                          if (str_starts_with($url, '/admin')) $this->asPaymentAdmin($admin);
-                          else $this->asPaymentUser($reader);
-                          for ($n=0; $n<=12; $n++) {
-                              DB::flushQueryLog();
-                              DB::enableQueryLog();
-                              memory_reset_peak_usage();
-                              $memory = memory_get_usage();
-                              $us = $cpu();
-                              $start = hrtime(true);
-                              $response = $this->get($url);
-                              $wall = (hrtime(true)-$start)/1e6;
-                              $cpuMs = ($cpu()-$us)/1000;
-                              $peak = memory_get_peak_usage()-$memory;
-                              $queries = count(DB::getQueryLog());
-                              DB::disableQueryLog();
-                              $response->assertStatus($code);
-                              if ($url==='/admin/payments') $response->assertSee($id);
-                              $rows[] = ['url'=>$url,'accounts'=>$accounts,'round'=>$n,'status'=>$response->getStatusCode(),'wallMs'=>$wall,'cpuMs'=>$cpuMs,'queries'=>$queries,'peakExtraBytes'=>$peak,'bytes'=>strlen($response->getContent())];
-                              unset($response);
-                              app('livewire')->flushState();
-                              gc_collect_cycles();
-                          }
-                      }
-                  }
-                  file_put_contents(getenv('PF_RESULT'),json_encode(['php'=>PHP_VERSION,'sqlite'=>DB::selectOne('select sqlite_version() AS version')->version,'measurements'=>$rows],JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR));
-              }
-          }
-          PHP
-          for arm in baseline candidate; do
-            (
-              cd "$arm"
-              git log -1 --format='%H %T' > "../report/$arm-input.txt"
-              cp .env.example .env
-              composer install --prefer-dist --no-interaction --no-progress
-              php artisan key:generate
-              npm ci --include=dev --no-fund --no-audit
-              npm run build
-              php artisan view:cache
-            )
-          done
-          for trial in 1-baseline 1-candidate 2-candidate 2-baseline; do
-            (
-              cd "${trial#*-}"
-              PF_RESULT="$GITHUB_WORKSPACE/report/$trial.json" php -d opcache.enable_cli=1 -d opcache.file_update_protection=0 vendor/bin/phpunit "$RUNNER_TEMP/PortalCostTest.php"
-            )
-          done
+            date -u
+            sw_vers
+            safaridriver --version
+            ps -A -o comm | grep -E '(Safari|safaridriver|webinspectord|WindowServer)' || true
+            ls -1 native-results
+          } | tee native-results/diagnostic.txt
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: cached-portal-5a78f3e8
-          path: report
+          name: desktop-safari-5a78f3e8
+          path: native-results
           if-no-files-found: error
