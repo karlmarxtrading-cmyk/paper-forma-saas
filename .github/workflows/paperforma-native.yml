@@ -1,79 +1,83 @@
-name: PaperForma desktop Safari verification
+name: PaperForma matched Studio capacity
 on:
   push:
     branches: [ci/paperforma-safari-5a78f3e8]
 permissions:
   contents: read
 jobs:
-  desktop-safari:
-    runs-on: macos-26
-    timeout-minutes: 15
+  capacity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: 5a78f3e804fc4df0dff8ef655a1eb7aa669fab5d
+          ref: 3e9186f3b0cd3edfe1a86729b063fcaa7a3c52f3
+          path: baseline
           persist-credentials: false
-      - name: Verify the exact PR checkout and native test
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = "5a78f3e804fc4df0dff8ef655a1eb7aa669fab5d"
-          test "$(git rev-parse 'HEAD^{tree}')" = "e71d94366b93561d6b5442fb6fc1853d77864efc"
-          test "$(git hash-object tools/test_native_home.py)" = "503898055b7b8b900c7a15cbd382360efbf97a62"
-          mkdir native-results
-          {
-            echo "Workflow commit $GITHUB_SHA"
-            echo "Run $GITHUB_RUN_ID"
-            git show -s --format="Tested commit %H%nTested tree %T"
-            shasum -a 256 tools/test_native_home.py
-            sw_vers
-            uname -m
-            safaridriver --version
-            date -u
-          } | tee native-results/checkout.txt
-      - name: Start a clean desktop Safari session before installing PaperForma
-        run: |
-          set -euo pipefail
-          sudo safaridriver --enable
-          python -m pip install selenium==4.38.0
-          python - <<'PY' | tee native-results/preflight.txt
-          from selenium import webdriver
-          with webdriver.Safari() as safari:
-              print(safari.capabilities['browserName'], safari.capabilities['browserVersion'])
-              safari.get('about:blank')
-              print(safari.execute_script('return navigator.userAgent'))
-              assert safari.current_url == 'about:blank'
-          PY
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          php-version: '8.4'
-          extensions: pdo_sqlite, mbstring, intl, dom, zip, fileinfo, curl, openssl
-          coverage: none
+          ref: 5a78f3e804fc4df0dff8ef655a1eb7aa669fab5d
+          path: candidate
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.22.3'
-      - run: composer install --prefer-dist --no-interaction
-      - run: npm ci --include=dev --no-fund
-      - run: npm run build
-      - name: Run the original homepage, clipboard and undo assertions
+      - name: Verify inputs and prepare both builds on one host
         run: |
           set -euo pipefail
-          git diff --exit-code HEAD -- tools/test_native_home.py
-          git rev-parse HEAD | tee -a native-results/checkout.txt
-          python tools/test_native_home.py native-results
-          cat native-results/result.json
-      - name: Collect desktop Safari startup diagnostics on failure
-        if: failure()
-        run: |
+          test "$(git -C baseline rev-parse HEAD)" = "3e9186f3b0cd3edfe1a86729b063fcaa7a3c52f3"
+          test "$(git -C candidate rev-parse HEAD)" = "5a78f3e804fc4df0dff8ef655a1eb7aa669fab5d"
+          mkdir report
+          python -m pip install pymupdf
+          echo "PF_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
           {
             date -u
-            sw_vers
-            safaridriver --version
-            ps -A -o comm | grep -E '(Safari|safaridriver|webinspectord|WindowServer)' || true
-            osascript -e 'tell application "System Events" to get name of windows of process "Safari"' || true
-          } | tee native-results/diagnostic.txt
+            git -C baseline log -1 --format='Baseline %H %T'
+            git -C candidate log -1 --format='Candidate %H %T'
+            node -v
+            npm -v
+            google-chrome --version
+            python -V
+            python -m pip show pymupdf | sed -n '1,2p'
+            lscpu
+            for file in tests/e2e/{perf-matrix.mjs,lib.mjs,capacity-physical.py} tests/bench/performance-{binding.mjs,protocol.json} scripts/{generate-stress,result-gates}.mjs; do
+              cmp "baseline/studio-source/$file" "candidate/studio-source/$file"
+              sha256sum "candidate/studio-source/$file"
+            done
+          } | tee report/inputs.txt
+          for arm in baseline candidate; do
+            (
+              cd "$arm/studio-source"
+              npm ci --include=dev --no-fund --no-audit
+              npm run build
+              npm run build:qa
+              git diff --exit-code -- package-lock.json scripts tests src
+              node scripts/fingerprint.mjs | tee "../../report/$arm-build.json"
+            )
+          done
+          test "$(jq -r .distTreeSha256 report/candidate-build.json)" = "1992f59933f7c14a6ddcf80606e8f6fa8b418ffb61c737fda497fffec974efd3"
+      - name: Run the original capacity matrix twice per revision in opposite orders
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          fail=0
+          for trial in 1-baseline 1-candidate 2-candidate 2-baseline; do
+            arm="${trial#*-}"
+            dest="$GITHUB_WORKSPACE/report/$trial"
+            mkdir -p "$dest"
+            cp -a "$arm/studio-source" "$RUNNER_TEMP/$trial"
+            cd "$RUNNER_TEMP/$trial"
+            node scripts/acceptance.mjs start > "$dest/start.json"
+            export PF_RUN_ID="$(jq -r .runId "$dest/start.json")"
+            echo "Testing $trial"
+            /usr/bin/time -v -o "$dest/resources.txt" npm run test:perf -- --acceptance --sizes 6,30,118 --reps 5 2>&1 | tee "$dest/bench.log" || fail=1
+            cp evidence/rc15/performance/capacity.json "$dest/" || fail=1
+            cd "$GITHUB_WORKSPACE"
+          done
+          exit "$fail"
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: desktop-safari-5a78f3e8
-          path: native-results
+          name: matched-capacity-5a78f3e8
+          path: report
           if-no-files-found: error
