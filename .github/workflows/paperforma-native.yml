@@ -2,7 +2,7 @@ name: PaperForma native homepage
 on:
   workflow_dispatch:
   push:
-    branches: [implementation/rc15-20261202]
+    branches: [implementation/rc15-20261202, fix/paperforma-simple-production]
 permissions:
   contents: read
 jobs:

@@ -1,6 +1,8 @@
 name: RC17 native Studio qualification
 on:
   workflow_dispatch:
+  push:
+    branches: [fix/paperforma-simple-production]
 permissions:
   contents: read
 
