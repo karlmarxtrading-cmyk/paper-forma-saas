@@ -9,6 +9,7 @@
     
     <link rel="stylesheet" href="/portal/business.css">
     <script defer src="/portal/theme.js"></script>
+    <script defer src="/portal/session-change.js"></script>
 </head>
 <body class="business {{ request()->is('admin', 'admin/*') ? 'staff' : 'customer' }}">
 <header>

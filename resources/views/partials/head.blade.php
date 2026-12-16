@@ -14,5 +14,6 @@
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 <link rel="stylesheet" href="/portal/auth-reading.css">
 <script defer src="/portal/theme.js"></script>
+<script defer src="/portal/session-change.js"></script>
 
 @fluxAppearance(['nonce' => \Illuminate\Support\Facades\Vite::cspNonce()])
