@@ -39,7 +39,10 @@ class DynancaContractTest extends TestCase
         $user = User::factory()->create();
         $this->asPaymentUser($user);
         DB::table('premium_access')->insert(['user_id' => $user->id, 'starts_at' => now(), 'expires_at' => now()->addMinute()]);
-        $response = $this->get('/workspace/premium')->assertOk()->assertSee('paid-session.js', false)->assertSee('interaction-guard-v2.js', false);
+        $version = substr(hash_file('sha256', public_path('portal/paid-session.js')), 0, 12);
+        $response = $this->get('/workspace/premium')->assertOk()
+            ->assertSee('src="/portal/paid-session.js?v='.$version.'"', false)
+            ->assertSee('interaction-guard-v2.js', false);
         $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
         $this->getJson('/workspace/access')->assertNoContent();
         $this->assertDatabaseCount('studio_credentials', 0);
