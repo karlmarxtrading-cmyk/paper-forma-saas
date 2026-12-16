@@ -266,6 +266,12 @@ try {
         fixture('seed',second,{premium:true});
         const next=await pageFor(ctx);
         await go(next,'/account');await logout(next);
+        // No focus, visibility or history event on the original window.
+        await p.waitForFunction(() => {
+            const lock = document.querySelector('#pf-access-dialog:modal');
+            return lock?.querySelector('button:last-child')?.hidden;
+        }, {polling: 100, timeout: 6000});
+        observed('logoutLocksOtherStudioWindow');
         await postUser(next,'/login',{email:second,password});
         await go(next,'/account');await workspace(next,'secondAccount');
         await next.click('#save-status');await next.waitForSelector('#dlg-projects[open]');
@@ -287,6 +293,14 @@ try {
         await p.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
         await check;
         await p.waitForFunction(()=>document.querySelector('#pf-access-dialog[open] button:last-child')?.hidden);
+        await next.bringToFront();
+        await go(next,'/account');await logout(next);
+        await postUser(next,'/login',{email:seeded,password});
+        await p.bringToFront();
+        await p.evaluate(()=>document.querySelector('#pf-access-dialog[open] button')?.click());
+        await p.waitForSelector('#pf-access-dialog[open]',{hidden:true});
+        assert.equal(hash(await p.$eval('#editor',el=>el.value)),results.exports.sourceSha256);
+        observed('originalAccountResumesSameDraft');
         await next.close();
         observed('separateAccountStorageAndRestoredTab');
     }

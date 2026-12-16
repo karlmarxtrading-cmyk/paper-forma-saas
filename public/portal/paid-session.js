@@ -66,6 +66,18 @@
             if (pending === request) pending = undefined;
         }
     }
+    // A second window can sign out while this editor stays visible. Only verify() can unlock it.
+    if ('BroadcastChannel' in window) {
+        const channel = new BroadcastChannel('pf.studio.session');
+        channel.onmessage = event => {
+            if (event.data !== 'lock') return;
+            pending?.abort();
+            pending = undefined;
+            switched = true;
+            denied = true;
+            show();
+        };
+    }
     addEventListener('pagehide', () => { leaving = true; pending?.abort(); pending = undefined; });
     addEventListener('pageshow', event => { leaving = false; if (event.persisted) void verify(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) void verify(); });
