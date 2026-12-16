@@ -112,10 +112,11 @@ foreach ($fixed as $name) {
         throw new RuntimeException('Missing required Studio asset: '.$name);
     }
 }
+$sessionVersion = substr(hash_file('sha256', $repo.'/public/portal/paid-session.js'), 0, 12);
 $shell = str_replace(['<header class="ws-bar">', '<section data-offline-panel></section>', '</head>'], [
     '<header class="ws-bar" tabindex="-1" data-pf-guard>',
     '<section data-online-access><p lang="id">Studio Premium dibuka saat terhubung. Simpan salinan .pfproj di perangkat Anda.</p><p lang="en">Open Premium Studio online. Keep a .pfproj backup on your device.</p></section>',
-    '<link rel="stylesheet" href="/portal/studio-access.css"><script defer src="/portal/interaction-guard-v2.js"></script><script defer src="/portal/paid-session.js"></script></head>',
+    '<link rel="stylesheet" href="/portal/studio-access.css"><script defer src="/portal/interaction-guard-v2.js"></script><script defer src="/portal/paid-session.js?v='.$sessionVersion.'"></script></head>',
 ], file_get_contents($dir.'/index.html'));
 $headers = $catalog['index.html']['headers'];
 $headers['Cache-Control'] = 'private, no-store, no-transform';
