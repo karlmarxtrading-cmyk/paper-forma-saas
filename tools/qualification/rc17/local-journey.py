@@ -36,7 +36,7 @@ class Ingress(http.server.BaseHTTPRequestHandler):
                 self.wfile.write(resp.read())
         except ConnectionRefusedError:
             self.send_error(503)
-        except (BrokenPipeError,ConnectionResetError):
+        except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):
             pass
         finally:
             conn.close()

@@ -43,6 +43,17 @@ class OwnerAuthority
         return $users->first();
     }
 
+    public function recordReviewerChange(User $actor, User $target, bool $before, bool $after): void
+    {
+        DB::table('owner_events')->insert([
+            'correlation_id' => (string) Str::uuid(), 'target_user_id' => $target->id,
+            'actor_user_id' => $actor->id, 'operator' => 'verified-web-owner',
+            'environment' => app()->environment(), 'created_at' => now(),
+            'action' => $before === $after ? 'admin-noop' : ($after ? 'admin-grant' : 'admin-revoke'),
+            'owner_before' => false, 'owner_after' => false, 'admin_before' => $before, 'admin_after' => $after,
+        ]);
+    }
+
     public function audit(string $action, string $correlation, ?User $target, ?bool $before, ?bool $after): void
     {
         DB::table('owner_events')->insert([

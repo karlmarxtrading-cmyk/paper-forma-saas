@@ -15,7 +15,7 @@ $app = require $root.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 $database = realpath((string) config('database.connections.sqlite.database'));
 $expected = getenv('PF_DISPOSABLE_JOURNEY_DB');
-if (PHP_SAPI !== 'cli' || config('database.default') !== 'sqlite' || ! $expected || ! $database || $database !== $expected || ! preg_match('~/pf-journey-[^/]+/portal\.sqlite$~D', $database)) {
+if (PHP_SAPI !== 'cli' || config('database.default') !== 'sqlite' || ! $expected || ! $database || $database !== realpath($expected) || ! preg_match('~/pf-journey-[^/]+/portal\.sqlite$~D', str_replace('\\', '/', $database))) {
     throw new RuntimeException('Requires the disposable journey database.');
 }
 $input = json_decode(stream_get_contents(STDIN), true, flags: JSON_THROW_ON_ERROR);

@@ -11,6 +11,12 @@ final class PremiumStudioController extends Controller
 {
     public function __construct(private PremiumEntitlement $entitlements) {}
 
+    // Stable across sessions and password resets. This is a local namespace, never an access credential.
+    private function storageScope(Request $request): string
+    {
+        return hash_hmac('sha256', 'studio-local:'.$request->user()->getAuthIdentifier(), config('app.key'));
+    }
+
     public function shell(Request $request): Response
     {
         if (! $this->entitlements->active($request->user())) {
@@ -19,7 +25,11 @@ final class PremiumStudioController extends Controller
 
         $headers = File::json(base_path('bootstrap/studio-shell-headers.json'));
 
-        return response(File::get(resource_path('views/paperforma/generated/studio.html')), 200, $headers);
+        $shell = File::get(resource_path('views/paperforma/generated/studio.html'));
+        $scoped = str_replace('<html ', '<html data-storage-scope="'.$this->storageScope($request).'" ', $shell, $count);
+        abort_unless($count === 1, 503);
+
+        return response($scoped, 200, $headers);
     }
 
     public function status(Request $request): Response
@@ -27,6 +37,6 @@ final class PremiumStudioController extends Controller
         abort_if($request->user() === null, 401);
         abort_unless($this->entitlements->active($request->user()), 403);
 
-        return response()->noContent();
+        return response()->noContent(204, ['X-Studio-Scope' => $this->storageScope($request)]);
     }
 }

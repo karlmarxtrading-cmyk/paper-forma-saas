@@ -255,6 +255,24 @@ try {
         const csrf=await q.evaluate(async()=>{const response=await fetch('/login',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/x-www-form-urlencoded'},body:'email=unused%40example.test&password=invalid'});return response.status;});
         assert.equal(csrf,419);observed('csrfMissingToken',{status:csrf});
         await anon.close();
+        // Different Premium logins in the same browser profile must not share the new autosaves.
+        const second='second-'+runId+'@example.test';
+        fixture('seed',second,{premium:true});
+        const next=await pageFor(ctx);
+        await go(next,'/account');await logout(next);
+        await postUser(next,'/login',{email:second,password});
+        await go(next,'/account');await workspace(next,'secondAccount');
+        await next.click('#save-status');await next.waitForSelector('#dlg-projects[open]');
+        assert.equal(await next.$eval('#opt-localsave',el=>el.checked),false);
+        await next.click('#opt-localsave');
+        await next.waitForSelector('#proj-list li');
+        assert.equal(await next.$$('#proj-list li button').then(nodes=>nodes.length),0);
+        await p.bringToFront();
+        await p.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+        await p.waitForSelector('#pf-access-dialog[open]');
+        assert.ok(await p.$eval('#pf-access-dialog button:last-child',el=>el.hidden));
+        await next.close();
+        observed('separateAccountStorageAndRestoredTab');
     }
     if(process.env.PF_LEGACY_MODE==='staff') await staffFlow({browser,pageFor,go,postUser,submit,workspace,fixture,observed,screenshot,base,password,runId});
     const inventory=[];

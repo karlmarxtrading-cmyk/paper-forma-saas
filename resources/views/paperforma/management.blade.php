@@ -4,10 +4,15 @@
 <h1>{{ __($page) }}</h1>
 @isset($counts)
 <dl class="metric-grid">@foreach($counts as $label=>$number)<div><dt>{{ $label }}</dt><dd>{{ number_format($number) }}</dd></div>@endforeach</dl>
+@can('owner-decisions')
+    <a href="{{ route('filament.staff.resources.users.index', ['email' => auth()->user()->email]) }}">{{ __('staff.manual_link') }}</a>
+@endcan
 <h2>{{ __('Document tools') }}</h2>
 <ul><li><a href="/account">{{ __('Open Studio to import a project ZIP') }}</a></li><li><a href="/#examples">{{ __('Document templates and sample outputs') }}</a></li></ul>
 @endisset
-@isset($actions)<h2>{{ __('Account decisions') }}</h2>
+@isset($actions)
+@can('owner-decisions')<a href="{{ route('filament.staff.decisions') }}">{{ __('Owner decisions') }}</a>@endcan
+<h2>{{ __('Account decisions') }}</h2>
 @foreach($actions as $a)<article>{{ $a->created_at }} UTC · {{ __('staff.'.$a->action) }} · #{{ $a->target_id ?? $a->retained_target }} · {{ $a->reason }}</article>@endforeach {{ $actions->withQueryString()->links('paperforma.pagination') }}@endisset
 @isset($compensations)<h2>{{ __('Compensation') }}</h2>@foreach($compensations as $c)<p>#{{ $c->user_id ?? $c->retained_subject }} · {{ $c->starts_at }} — {{ $c->expires_at }} UTC · {{ $c->revoked_at }}</p>@endforeach {{ $compensations->withQueryString()->links('paperforma.pagination') }}@endisset
 @isset($events)
@@ -20,11 +25,7 @@
 @endisset
 @isset($decisions)
 @if(session('decision_status'))<p role="status">{{ session('decision_status') }}</p>@endif
-<form action="{{ route('filament.staff.decisions') }}" method="post">@csrf
-<label>{{ __('User ID') }}<input type="number" min="1" name="user_id" required></label>
-<label>{{ __('Payment review permission') }}<select name="permission"><option value="grant">{{ __('Grant') }}</option><option value="revoke">{{ __('Revoke') }}</option></select></label>
-<label>{{ __('Reason') }}<textarea name="reason" required maxlength="500"></textarea></label><label><input type="checkbox" name="confirm" value="1" required> {{ __('I have checked the account and permission.') }}</label>
-<button>{{ __('Record decision') }}</button></form>
+<a href="/admin/users">{{ __('staff.role') }}</a>
 <h2>{{ __('Decision history') }}</h2>
 @forelse($decisions as $d)<article><h3>{{ $d->action }}</h3><p>{{ $d->created_at }} UTC · {{ $d->operator }} @if($d->actor_user_id)#{{ $d->actor_user_id }}@endif</p><p>{{ __('User ID') }} {{ $d->target_user_id ?? '—' }}</p></article>@empty<p>{{ __('No owner decisions recorded.') }}</p>@endforelse
 {{ $decisions->links('paperforma.pagination') }}

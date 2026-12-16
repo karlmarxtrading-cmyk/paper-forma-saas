@@ -5,14 +5,21 @@ appId: com.apple.mobilesafari
 - takeScreenshot: arrival
 - runFlow:
     when:
+      visible: ".*Customize Start Page.*"
+    commands:
+      - tapOn:
+          point: "89%,13%"
+      - openLink: http://127.0.0.1:4872/studio/#/workspace
+- runFlow:
+    when:
       visible: ".*View Bookmarks.*"
     commands:
       - tapOn:
           point: "90%,71%"
-- hideKeyboard
-# On this iPhone Safari screen the Source tab is visible above the native tip.
-- tapOn:
-    point: "16%,21%"
+- extendedWaitUntil:
+    visible: "Source"
+    timeout: 60000
+- tapOn: "Source"
 - extendedWaitUntil:
     visible: ".*Outline.*"
     timeout: 25000

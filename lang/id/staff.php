@@ -1,6 +1,17 @@
 <?php
 
 return [
+    'roles' => ['user' => 'Pengguna', 'admin' => 'Admin', 'owner' => 'Owner'],
+    'active' => 'Aktif',
+    'suspended' => 'Ditangguhkan',
+    'change_required' => 'Wajib ganti sandi',
+    'no_users' => 'Tidak ada akun yang cocok.',
+    'role_hint' => 'Admin dapat memeriksa pembayaran pengguna lain. Perubahan peran mengakhiri sesi akun ini.',
+    'reset_notice' => 'Semua sesi akan berakhir. Salin sandi sementara saat ditampilkan. Pemilik akun wajib menggantinya saat masuk.',
+    'revoke_notice' => 'Akses Premium aktif dan terjadwal akan dicabut. Semua sesi akun ini akan berakhir.',
+    'decision_reason' => 'Alasan untuk meminta klarifikasi atau menolak',
+    'retained' => 'Akun telah dihapus. Riwayat hanya dapat dibaca.',
+    'plan' => 'Paket',
     'reset' => 'Atur ulang sandi',
     'suspend' => 'Tangguhkan akun',
     'unsuspend' => 'Aktifkan kembali',

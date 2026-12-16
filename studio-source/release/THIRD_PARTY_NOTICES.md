@@ -4867,7 +4867,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
-## dompurify@3.4.18 — (MPL-2.0 OR Apache-2.0)
+## dompurify@3.5.1 — (MPL-2.0 OR Apache-2.0)
 
 Apache License
                            Version 2.0, January 2004

@@ -34,7 +34,7 @@ class StudioAssetFilesystemTest extends TestCase
             $middleware = new StudioOrigin;
             $safe = $method->invoke($middleware, '/safe.svg');
             $this->assertSame(200, $safe->getStatusCode());
-            $this->assertSame($fixture.'/tests/Fixtures/LegacyStudio/safe.svg', $safe->getFile()->getPathname());
+            $this->assertSame(realpath($fixture.'/tests/Fixtures/LegacyStudio/safe.svg'), $safe->getFile()->getRealPath());
             foreach (['/escape.svg', '/directory/secret.svg', '/../outside/secret.svg', '/%2e%2e/outside/secret.svg', '/directory\\secret.svg'] as $path) {
                 try {
                     $method->invoke($middleware, $path);

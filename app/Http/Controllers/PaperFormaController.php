@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Notifications\OrderReviewed;
 use App\Services\PaymentReviewAuthorization;
+use App\Services\PremiumEntitlement;
 use App\Services\SettlementIdentity;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
@@ -19,43 +20,53 @@ use Illuminate\Validation\ValidationException;
 
 class PaperFormaController extends Controller
 {
-    private function access(int $id): ?\stdClass
+    public function __construct(private PremiumEntitlement $premium) {}
+
+    private function checkoutOpen(): bool
     {
-        return DB::table('premium_access')->where('user_id', $id)->first();
+        $terms = config('paperforma.terms');
+
+        return config('paperforma.checkout_enabled') === true && is_string($terms) && trim($terms) !== ''
+            && (! app()->isProduction() || (config('paperforma.business_approved') === true
+                && filled(config('paperforma.fee_policy'))
+                && ! in_array(config('paperforma.policy_version'), [null, '', 'review'], true)));
     }
 
-    private function active(User $user, ?\stdClass $access): bool
+    private function currentRequest(User $user): ?\stdClass
     {
-        $now = now('UTC')->toDateTimeString();
-
-        return ! $user->suspended && $access && $access->starts_at <= $now && $now < $access->expires_at;
+        return DB::table('payment_orders')->where('user_id', $user->id)
+            ->whereIn('status', ['CREATED', 'PENDING_REVIEW', 'NEEDS_CLARIFICATION'])
+            ->latest('updated_at')->orderByDesc('id')->first();
     }
 
     public function account(Request $r): View
     {
         $user = $r->user();
 
-        $access = $this->access($user->id);
-
         return view('paperforma.account', [
-            'access' => $access,
-            'active' => $this->active($user, $access),
-            'orders' => DB::table('payment_orders')->where('user_id', $user->id)->latest()->paginate(20),
+            'access' => DB::table('premium_access')->where('user_id', $user->id)->first(),
+            'active' => $this->premium->active($user),
+            'order' => $this->currentRequest($user),
+            'open' => $this->checkoutOpen(),
+            'orders' => DB::table('payment_orders')->where('user_id', $user->id)->latest()->orderByDesc('id')->paginate(20)->withQueryString(),
         ]);
     }
 
     public function premium(Request $request): View
     {
-        $order = DB::table('payment_orders')->where('user_id', $request->user()->id)->latest()->orderByDesc('id')->first();
+        $user = $request->user();
 
-        return view('paperforma.upgrade', compact('order'));
+        return view('paperforma.upgrade', [
+            'order' => $this->currentRequest($user) ?? DB::table('payment_orders')->where('user_id', $user->id)->latest()->orderByDesc('id')->first(),
+            'active' => $this->premium->active($user),
+            'open' => $this->checkoutOpen(),
+        ]);
     }
 
     public function create(Request $r): RedirectResponse
     {
+        abort_unless($this->checkoutOpen(), 503);
         $terms = config('paperforma.terms');
-        abort_unless(config('paperforma.checkout_enabled') === true && is_string($terms) && trim($terms) !== '', 503);
-        abort_if(app()->isProduction() && (config('paperforma.business_approved') !== true || blank(config('paperforma.fee_policy')) || in_array(config('paperforma.policy_version'), [null, '', 'review'], true)), 503);
         $methods = config('paperforma.methods');
         $data = $r->validate(['method' => ['required', Rule::in(array_keys($methods))], 'request_key' => 'required|uuid']);
         $status = $r->routeIs('pf.request') ? 'PENDING_REVIEW' : 'CREATED';
@@ -100,7 +111,11 @@ class PaperFormaController extends Controller
 
     public function show(Request $r, string $id): View
     {
-        return view('paperforma.order', ['order' => $this->owned($r, $id)->firstOrFail()]);
+        return view('paperforma.order', [
+            'order' => $this->owned($r, $id)->firstOrFail(),
+            'active' => $this->premium->active($r->user()),
+            'open' => $this->checkoutOpen(),
+        ]);
     }
 
     public function claim(Request $r, string $id): RedirectResponse
@@ -124,15 +139,19 @@ class PaperFormaController extends Controller
         $filter = $r->validate(['email' => 'nullable|string|max:254', 'sort' => 'nullable|in:newest,oldest,name', 'role' => 'nullable|in:user,admin,owner', 'status' => 'nullable|in:active,suspended', 'tier' => 'nullable|in:premium,free']);
         $email = $filter['email'] ?? null;
         $users = DB::table('users')->leftJoin('premium_access', 'users.id', '=', 'premium_access.user_id')
-            ->select('users.id', 'users.email', 'users.name', 'users.suspended', 'users.role', 'users.account_status', 'premium_access.expires_at')
-            ->when(($filter['tier'] ?? null) === 'premium', fn ($q) => $q->where('users.suspended', false)->where('starts_at', '<=', now('UTC'))->where('expires_at', '>', now('UTC')))
-            ->when(($filter['tier'] ?? null) === 'free', fn ($q) => $q->where(fn ($w) => $w->whereNull('expires_at')->orWhere('starts_at', '>', now('UTC'))->orWhere('expires_at', '<=', now('UTC'))->orWhere('users.suspended', true)))
+            ->leftJoinSub($this->premium->activeUsers(), 'current_access', 'current_access.user_id', '=', 'users.id')
+            ->select('users.id', 'users.email', 'users.name', 'users.suspended', 'users.role', 'users.account_status',
+                'users.must_change_password', 'premium_access.starts_at', 'premium_access.expires_at', 'current_access.user_id as active_id')
+            ->when(($filter['tier'] ?? null) === 'premium', fn ($q) => $q->whereNotNull('current_access.user_id'))
+            ->when(($filter['tier'] ?? null) === 'free', fn ($q) => $q->whereNull('current_access.user_id'))
+            ->addSelect(['pending_id' => DB::table('payment_orders')->select('id')->whereColumn('payment_orders.user_id', 'users.id')
+                ->where('status', 'PENDING_REVIEW')->latest()->orderByDesc('id')->limit(1)])
             ->addSelect(['session_count' => DB::table('sessions')->selectRaw('count(*)')->whereColumn('sessions.user_id', 'users.id'),
                 'order_count' => DB::table('payment_orders')->selectRaw('count(*)')->whereColumn('payment_orders.user_id', 'users.id')])
             ->when($filter['role'] ?? null, fn ($q, $role) => $q->where('role', $role))
             ->when($filter['status'] ?? null, fn ($q, $status) => $q->where('account_status', $status))
-            ->when($email, fn ($q) => $q->where(fn ($w) => $w->whereLike('users.email', '%'.$email.'%')->orWhereLike('users.name', '%'.$email.'%')))->when(($filter['sort'] ?? '') === 'name', fn ($q) => $q->orderBy('users.name'))
-            ->orderBy('users.id', ($filter['sort'] ?? 'newest') === 'newest' ? 'desc' : 'asc')->paginate(20);
+            ->when(filled($email), fn ($q) => $q->where(fn ($w) => $w->whereLike('users.email', '%'.$email.'%')->orWhereLike('users.name', '%'.$email.'%')))->when(($filter['sort'] ?? '') === 'name', fn ($q) => $q->orderBy('users.name'))
+            ->orderBy('users.id', ($filter['sort'] ?? 'newest') === 'newest' ? 'desc' : 'asc')->paginate(20)->withQueryString();
 
         return view('paperforma.users', compact('users'));
     }
@@ -143,9 +162,9 @@ class PaperFormaController extends Controller
             'q' => 'nullable|string|max:254', 'sort' => 'sometimes|in:newest,oldest']);
         $status = $filter['status'] ?? 'PENDING_REVIEW';
         $orders = DB::table('payment_orders as o')->leftJoin('users as u', 'u.id', '=', 'o.user_id')
-            ->select('o.*', 'u.email')->when($status !== 'all', fn ($q) => $q->where('o.status', $status))
-            ->when($filter['q'] ?? null, fn ($q, $search) => $q->where(fn ($clause) => $clause
-                ->whereLike('u.email', '%'.$search.'%')->orWhereLike('o.id', '%'.$search.'%')))
+            ->select('o.*', 'u.email', 'u.suspended')->when($status !== 'all', fn ($q) => $q->where('o.status', $status))
+            ->when(filled($filter['q'] ?? null), fn ($q) => $q->where(fn ($clause) => $clause
+                ->whereLike('u.email', '%'.$filter['q'].'%')->orWhereLike('o.id', '%'.$filter['q'].'%')))
             ->orderBy('o.created_at', ($filter['sort'] ?? 'newest') === 'newest' ? 'desc' : 'asc')
             ->orderBy('o.id')->paginate(15)->withQueryString();
 
@@ -178,7 +197,9 @@ class PaperFormaController extends Controller
             $data['reason'] = __('Bank statement checked. The receiving account, amount and currency match.');
         }
         $actorId = (int) $r->user()->id;
-        $ownerId = (int) DB::table('payment_orders')->where('id', $id)->firstOrFail()->user_id;
+        $subject = DB::table('payment_orders')->where('id', $id)->firstOrFail()->user_id;
+        abort_if($subject === null, 409, __('staff.retained'));
+        $ownerId = (int) $subject;
         abort_if($ownerId === $actorId, 403, __('staff.own_request'));
         $reference = $data['status'] === 'APPROVED' ? $settlements->reference($data['statement_ref']) : null;
 
@@ -264,7 +285,7 @@ class PaperFormaController extends Controller
             $owner->notify($notification);
         }, 3);
 
-        return redirect()->route('filament.staff.resources.payments.index')->with('payment_reviewed', $reference === null
+        return redirect()->route('filament.staff.resources.payments.index', $r->collect('filters')->only(['status', 'sort', 'q', 'page', 'lang'])->filter(fn ($value) => is_string($value))->all())->with('payment_reviewed', $reference === null
             ? __('Review decision saved.')
             : __('Payment approved. Bank reference: :reference', ['reference' => $reference]));
     }
