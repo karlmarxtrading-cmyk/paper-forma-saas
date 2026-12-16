@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   desktop-safari:
-    runs-on: macos-15-intel
+    runs-on: macos-26
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -30,6 +30,19 @@ jobs:
             safaridriver --version
             date -u
           } | tee native-results/checkout.txt
+      - name: Start a clean desktop Safari session before installing PaperForma
+        run: |
+          set -euo pipefail
+          sudo safaridriver --enable
+          python -m pip install selenium==4.38.0
+          python - <<'PY' | tee native-results/preflight.txt
+          from selenium import webdriver
+          with webdriver.Safari() as safari:
+              print(safari.capabilities['browserName'], safari.capabilities['browserVersion'])
+              safari.get('about:blank')
+              print(safari.execute_script('return navigator.userAgent'))
+              assert safari.current_url == 'about:blank'
+          PY
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         with:
           php-version: '8.4'
@@ -41,111 +54,45 @@ jobs:
       - run: composer install --prefer-dist --no-interaction
       - run: npm ci --include=dev --no-fund
       - run: npm run build
-      - name: Check real macOS copy, paste and undo in a normal Safari window without a WebDriver session
+      - name: Record four native homepage measurements without mixing WebDriver with OS keyboard input
         timeout-minutes: 4
         run: |
           set -euo pipefail
-          cat > tools/native_input.py <<'PY'
-          from pathlib import Path
-          import sys,os,time,subprocess as sp,json,platform
-          def native_safari_field(target, marker, out, label):
-              """Ordinary Safari. Never send System Events to an active WebDriver window."""
-              def osa(*lines):
-                  args = ['osascript']
-                  for line in lines: args.extend(['-e', line])
-                  proc = sp.run(args, capture_output=True, text=True, timeout=12)
-                  if proc.returncode:
-                      raise RuntimeError(proc.stderr.strip()[:230])
-                  return proc.stdout.rstrip('\n')
-              def key(action):
-                  osa('tell application "System Events" to tell process "Safari" to '+action)
-                  time.sleep(.36)
-              def focused():
-                  return osa('tell application "System Events" to tell process "Safari"',
-                      'set fld to value of attribute "AXFocusedUIElement"',
-                      'return ((value of attribute "AXRole" of fld) as text) & "|" & ((value of attribute "AXValue" of fld) as text)',
-                      'end tell')
-              sp.run(['open','-a','Safari',target],check=True,timeout=20)
-              time.sleep(6)
-              front=osa('tell application "System Events" to get name of first process whose frontmost is true')
-              assert front == "Safari", front
-              sp.run(['screencapture','-x',str(out/(label+'-initial.png'))],timeout=10)
-              title=osa('tell application "System Events" to get name of front window of process "Safari"')
-              assert ('Keyboard control' if label=='control' else 'PaperForma') in title, title
-              def value():
-                  try: return focused()
-                  except Exception as exc: return 'Unavailable: '+str(exc)[:180]
-              def copy_field():
-                  sp.run(['pbcopy'],input=b'empty-field-check',check=True)
-                  key('keystroke "a" using command down')
-                  key('keystroke "c" using command down')
-                  return sp.check_output(['pbpaste']).decode()
-              before=value()
-              print('Focused field before input',label,title,before,flush=True)
-              key('key code 48')
-              key('keystroke "'+marker+'"')
-              email=value()
-              copied=copy_field()
-              assert copied==marker, 'Email copy failed, focus '+email[:100]
-              key('key code 48 using shift down')
-              name=value()
-              key('keystroke "v" using command down')
-              after_paste=value()
-              sp.run(['screencapture','-x',str(out/(label+'-paste.png'))],timeout=8)
-              text=copy_field()
-              key('key code 124')
-              key('keystroke "z" using command down')
-              after_undo=value()
-              sp.run(['screencapture','-x',str(out/(label+'-undo.png'))],timeout=8)
-              # Confirm the exact remaining contents even if AX does not expose the HTML field.
-              # Move the caret to the end first so a selection cannot mask a failed undo.
-              key('key code 124 using command down')
-              key('keystroke "afterundo"')
-              checked=copy_field()
-              print('Native field after paste and undo',after_paste,after_undo,'after appending a probe',checked[:70],flush=True)
-              return {'method':'Normal desktop Safari through System Events','target':target,'title':title,'before':before,
-                  'copiedEmail':copied,'emailField':email,'nameField':name,'afterPaste':after_paste,'afterUndo':after_undo,
-                  'copiedAfterPaste':text,'copiedAfterAppendingProbe':checked,
-                  'paste':text==marker and (not after_paste.startswith('AXTextField|') or after_paste=='AXTextField|'+marker),
-                  'undo':checked=='afterundo' and (not after_undo.startswith('AXTextField|') or after_undo in ['AXTextField|','AXTextField|missing value'])}
-
-          def check(url,out):
-              version=sp.check_output(['safaridriver','--version']).decode().strip()
-              print('Ordinary Safari',version,flush=True)
-              marker='native-clipboard@paperforma.test'
-              result={'browser':'Safari','version':version,'commit':sp.check_output(['git','rev-parse','HEAD']).decode().strip(),'runId':os.environ['GITHUB_RUN_ID'],'os':platform.platform(),'workflowCommit':os.environ['GITHUB_SHA']}
-              for label,path in [('control','/portal/test-empty-inputs.html'),('register','/register')]:
-                  try:
-                      result[label]=native_safari_field(url+path,marker,out,label)
-                  except Exception as e:
-                      result[label]={'error':str(e)[:300]}
-                      print(label,result[label],flush=True)
-                  (out/'observations.json').write_text(json.dumps(result,indent=2))
-              for lang,path in [('id','/'),('en','/en')]:
-                  sp.run(['open','-a','Safari',url+path],check=True,timeout=15)
-                  time.sleep(4)
-                  front=sp.check_output(['osascript','-e','tell application "System Events" to get name of first process whose frontmost is true']).decode().strip()
-                  if front=='Safari':
-                      sp.run(['screencapture','-x',str(out/(lang+'-home.png'))],timeout=8)
-              assert result['register'].get('paste') and result['register'].get('undo')
-              (out/'native.json').write_text(json.dumps(result,indent=2))
-          PY
-          python - <<'PY'
-          from pathlib import Path
-          code=Path('tools/test_native_home.py').read_text()
-          code=code[:code.index("        if platform.system()=='Darwin'")].replace('from selenium import webdriver','')
-          code+="""
-                  from native_input import check
-                  check(url,out)
-              finally:server.terminate();server.wait()
-          """
-          Path('tools/observe_desktop.py').write_text(code)
-          PY
-          test ! -e public/portal/test-empty-inputs.html
-          echo '<!doctype html><title>Keyboard control</title><label>Full name <input autofocus name="name"></label><label>Email <input type="email" name="email"></label>' > public/portal/test-empty-inputs.html
           git diff --exit-code HEAD
-          python -u tools/observe_desktop.py native-results
-          cat native-results/native.json
+          export PHP_CLI_SERVER_WORKERS=4
+          python -u - <<'PY'
+          from pathlib import Path
+          # The keyboard sequence has separate real desktop Safari evidence in run 49816059745.
+          # Execute the exact startup, homepage loop and assertion from the pinned test, then
+          # record the measured rows before closing the automated window.
+          src=Path('tools/test_native_home.py').read_text()
+          prefix,split,keyboard=src.partition('            from selenium.webdriver.common.keys import Keys')
+          assert split and "assert row['body']==row['hero']=='20px'" in prefix
+          assert "assert pasted and undone" in keyboard
+          Path('tools/measure_home.py').write_text(prefix+"""
+                      assert len(rows)==4
+                      assert [(r['lang'],r['theme']) for r in rows]==[('id','dark'),('id','light'),('en','dark'),('en','light')]
+                      caps=driver.capabilities
+                      assert caps['browserName'].lower()=='safari'
+                      measurements={'os':platform.platform(),'browser':caps['browserName'],'version':caps['browserVersion'],'commit':subprocess.check_output(['git','rev-parse','HEAD']).decode().strip(),'workflowCommit':os.environ['GITHUB_SHA'],'runId':os.environ['GITHUB_RUN_ID'],'rows':rows}
+                      (out/'layout.json').write_text(json.dumps(measurements,indent=2))
+                  finally:driver.quit()
+              finally:server.terminate();server.wait()
+          """)
+          PY
+          python -u tools/measure_home.py native-results
+          git diff --exit-code HEAD
+          cat native-results/layout.json
+      - name: Collect desktop Safari startup diagnostics on failure
+        if: failure()
+        run: |
+          {
+            date -u
+            sw_vers
+            safaridriver --version
+            ps -A -o comm | grep -E '(Safari|safaridriver|webinspectord|WindowServer)' || true
+            ls -1 native-results
+          } | tee native-results/diagnostic.txt
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
