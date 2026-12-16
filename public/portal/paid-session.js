@@ -1,12 +1,15 @@
 // Revalidate a restored tab without polling or touching local document storage.
 (() => {
     if (!location.hash) location.replace('#/workspace');
+    const scope = document.documentElement.dataset.storageScope;
+    let switched = false;
     let pending, leaving = false, panel, denied = false;
     const labels = {
-        id: ['Akses Studio', 'Akses Premium perlu diperbarui. Draf Anda masih di tab ini.', 'Koneksi terputus. Draf tetap tersedia.', 'Periksa kembali', 'Buka akun', 'Unduh teks draf'],
-        en: ['Studio access', 'Renew your Premium access. Your draft is still in this tab.', 'Connection interrupted. Your draft is still available.', 'Try again', 'Open account', 'Download draft text']
+        id: ['Akses Studio', 'Akses Premium perlu diperbarui. Draf Anda masih di tab ini.', 'Koneksi terputus. Draf tetap tersedia.', 'Periksa kembali', 'Buka akun', 'Unduh teks draf', 'Akun telah berganti. Masuk kembali ke akun semula untuk melanjutkan draf ini.'],
+        en: ['Studio access', 'Renew your Premium access. Your draft is still in this tab.', 'Connection interrupted. Your draft is still available.', 'Try again', 'Open account', 'Download draft text', 'The account changed. Sign back in to the original account to continue this draft.']
     };
     function recover() {
+        if (switched || pending) return;
         const editor = document.getElementById('editor');
         if (!editor) return;
         const url = URL.createObjectURL(new Blob([editor.value], {type:'text/markdown;charset=utf-8'}));
@@ -31,7 +34,8 @@
             save.onclick = recover;
             document.body.append(panel);
         }
-        const items = [words[0], words[denied ? 1 : 2], ...words.slice(3)];
+        const items = [words[0], words[switched ? 6 : denied ? 1 : 2], ...words.slice(3)];
+        panel.querySelector('button:last-child').hidden = switched;
         panel.querySelectorAll('h2,p,button,a').forEach((node,i) => node.textContent = items[i]);
         if (denied && !panel.matches(':modal')) {
             if (panel.open) panel.close();
@@ -46,12 +50,14 @@
         try {
             const result = await fetch('/workspace/access', {headers:{Accept:'application/json'}, credentials:'same-origin', cache:'no-store', redirect:'manual', signal:request.signal});
             if (leaving || request !== pending) return;
-            if (result.status === 204) {
-                denied = false;
-                if (panel?.open) panel.close();
-                return;
+            if ([204, 401, 403].includes(result.status) || result.type === 'opaqueredirect') {
+                switched = Boolean(scope && result.headers.get('X-Studio-Scope') !== scope);
+                denied = result.status !== 204 || switched;
+                if (!denied) {
+                    if (panel?.open) panel.close();
+                    return;
+                }
             }
-            if ([401,403].includes(result.status) || result.type === 'opaqueredirect') denied = true;
             show();
         } catch {
             if (!leaving && request === pending) show();

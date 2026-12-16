@@ -65,10 +65,19 @@ test('one synthetic release, real files and processes, mutation rejection', asyn
   copy('evidence/local15/recount.py');
   for (const name of ['clipboard-source.html','mixed-formula.html','diagram.md']) copy('evidence/rc15/browser/'+name);
   for (const name of referenceInputs) copy(name);
-  write('tests/e2e/perf-matrix.mjs', "import{copyFileSync}from'node:fs';copyFileSync('inputs-for-synthetic-control/capacity.json','evidence/rc15/synthetic/u-capacity.json');");
+  // Windows file copies can retain the source timestamp. Have the synthetic
+  // producers actually write their output bytes, with the real freshness check intact.
+  const produce = (from, to) => {
+    if (fs.statSync(from).isDirectory()) {
+      fs.mkdirSync(to, {recursive:true});
+      for (const name of fs.readdirSync(from)) produce(from+'/'+name, to+'/'+name);
+    } else fs.writeFileSync(to, fs.readFileSync(from));
+  };
+  const writer = 'import fs from "node:fs";const produce='+produce.toString()+';';
+  write('tests/e2e/perf-matrix.mjs', writer+"produce('inputs-for-synthetic-control/capacity.json','evidence/rc15/synthetic/u-capacity.json');");
   // Tiny fixture executables establish expected process provenance inside this isolated synthetic root.
   const adapters=['external-acceptance','verify-http','verify-deployment-math','preview-export'];
-  for(const name of adapters) write('scripts/'+name+'.mjs', "import{cpSync}from'node:fs';cpSync(process.argv[2],process.argv[3],{recursive:true});");
+  for(const name of adapters) write('scripts/'+name+'.mjs', writer+"produce(process.argv[2],process.argv[3]);");
   // A control suite should also work before an application build exists.
   const ref=readFileSync(file('examples/reference-rc6/RUMUS TRIGONOMETRI 1.html'),'utf8');
   for (const [,b64] of ref.matchAll(/data:font\/woff2;base64,([A-Za-z0-9+/=]+)/g)) {
@@ -123,7 +132,7 @@ test('one synthetic release, real files and processes, mutation rejection', asyn
     success('observe','synthetic-'+group,'--out',e+'/'+group,'--',process.execPath,'scripts/'+adapters[index]+'.mjs',out+'/'+group,e+'/'+group);
   }
   success('observe','synthetic','--out',e,'--',process.execPath,'-e',
-    "const fs=require('node:fs');fs.cpSync('inputs-for-synthetic-control','evidence/rc15/synthetic',{recursive:true});console.log('synthetic test fixture only')");
+    "const fs=require('node:fs');const produce="+produce.toString()+";produce('inputs-for-synthetic-control','evidence/rc15/synthetic');console.log('synthetic test fixture only')");
   const obs=a+'/observations/synthetic.json';
   const extras={
     G03:{html:templates.map(x=>e+'/'+x+'.html')},G07:{pdfs:[e+'/native.pdf']},G08:{pdfs:[e+'/native.pdf']},

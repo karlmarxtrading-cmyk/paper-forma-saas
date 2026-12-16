@@ -1,6 +1,8 @@
 name: RC17 native Studio qualification
 on:
   workflow_dispatch:
+  push:
+    branches: [fix/paperforma-simple-production]
 permissions:
   contents: read
 
@@ -118,6 +120,19 @@ jobs:
           node scripts/acceptance.mjs start
           export PF_RUN_ID="$(jq -r .runId evidence/rc15/acceptance/start.json)"
           npm run test:pdf 2>&1 | tee ../observed/pdf.log
+      - name: Check the candidate across engines, offline and at the existing capacity limits
+        if: matrix.part == 'browser-pdf' && github.ref == 'refs/heads/fix/paperforma-simple-production'
+        working-directory: studio-source
+        run: |
+          set -euo pipefail
+          sudo apt-get -qq install -y webkit2gtk-driver xvfb
+          failed=0
+          npm run test:smoke || failed=1
+          npm run test:e2e || failed=1
+          xvfb-run -a npm run test:browsers || failed=1
+          npm run test:offline || failed=1
+          npm run test:perf -- --acceptance --sizes 6,30,118 --reps 5 || failed=1
+          exit "$failed"
       - name: Verify mobile view, offline project bytes and cold reopening
         if: matrix.part == 'mobile-chromium'
         run: node tools/qualification/native-rc17/mobile-chromium.mjs
@@ -129,6 +144,11 @@ jobs:
             observed/
             studio-source/evidence/pdf/
             studio-source/evidence/pdf-verification.json
+            studio-source/evidence/static-smoke.json
+            studio-source/evidence/e2e-results.json
+            studio-source/evidence/cross-browser.json
+            studio-source/evidence/local15/offline/results.json
+            studio-source/evidence/rc15/performance/capacity.json
             studio-source/evidence/rc15/acceptance/start.json
           if-no-files-found: warn
 

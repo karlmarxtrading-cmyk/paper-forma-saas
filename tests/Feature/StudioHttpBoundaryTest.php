@@ -185,7 +185,7 @@ class StudioHttpBoundaryTest extends TestCase
         $this->assertSame(1, substr_count($root->getContent(), $guard));
         $this->assertSame(file_get_contents(base_path('tests/Fixtures/LegacyStudio/index.html')), str_replace($guard, '', $root->getContent()));
         $script = $this->get(self::STUDIO.'/_access/interaction.js')->assertOk()->assertHeader('Cache-Control', 'no-store, private');
-        $this->assertSame(realpath(public_path('portal/interaction-guard-v2.js')), $script->baseResponse->getFile()->getPathname());
+        $this->assertSame(realpath(public_path('portal/interaction-guard-v2.js')), $script->baseResponse->getFile()->getRealPath());
         $this->assertSame(config('studio_headers.common.Content-Security-Policy'), $root->headers->get('Content-Security-Policy'));
         $svg = $this->get(self::STUDIO.'/favicon.svg')->assertOk()->assertHeader('Content-Type', 'image/svg+xml');
         $this->assertSame(realpath(base_path('tests/Fixtures/LegacyStudio/favicon.svg')), $svg->baseResponse->getFile()->getPathname());

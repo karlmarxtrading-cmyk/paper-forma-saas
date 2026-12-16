@@ -35,22 +35,29 @@ export async function staffFlow({browser,pageFor,go,postUser,submit,workspace,fi
             assert.equal(await go(user,'/workspace/access'),403);observed('claimRemainsFree',{method:item.method});
             await staff.setViewport({width:item.width,height:820});
             assert.equal(await go(staff,'/admin/payments?lang='+item.lang+'&q='+encodeURIComponent(email)),200);
-            const opener=await staff.$eval('input[name=status][value="'+item.action+'"]',el=>{
+            const opener=await staff.$eval('.operation [name=status][value="'+item.action+'"]',el=>{
                 const summary=el.closest('details').querySelector('summary'); summary.focus(); return summary.textContent.trim();
             });
             await staff.keyboard.press('Enter');
+            if(index===0){
+                await staff.waitForSelector('dialog[open]');
+                await staff.keyboard.press('Escape');
+                await staff.waitForFunction(()=>document.activeElement?.matches('.operation > summary'));
+                await staff.keyboard.press('Enter');
+            }
             const review='dialog[open]';
             await staff.waitForSelector(review,{visible:true});
             assert.equal(await staff.$eval(review+' h2',el=>el.textContent.trim()),opener);
             assert.equal(await staff.$eval('html',el=>el.lang),item.lang);
-            const form=review+' form';
+            const form=review+(item.action==='APPROVED'?' form:not(.alternative)':' form.alternative');
+            await screenshot(staff,'review-'+index+'-'+item.lang);
             if(item.action==='APPROVED'){
                 const state=await staff.$eval(form,el=>({
                     currency:el.elements.credited_currency.value, amount:el.elements.credited_amount.value,
                     fixed:el.elements.credited_currency.type==='hidden'&&el.elements.settlement_account.type==='hidden',
                     optional:!el.elements.reason.required, checked:el.elements.bank_verified.checked,
                     hasDate:!!el.elements.credited_date, blank:el.elements.statement_ref.value==='',
-                    text:el.innerText,button:el.querySelector('button').textContent.trim(),
+                    text:el.closest('dialog').innerText,button:el.querySelector('button').textContent.trim(),
                     checkboxWidth:el.elements.bank_verified.getBoundingClientRect().width,
                     fits:el.closest('dialog').scrollWidth<=el.closest('dialog').clientWidth+1,
                 }));
@@ -66,7 +73,7 @@ export async function staffFlow({browser,pageFor,go,postUser,submit,workspace,fi
                 assert.ok(await staff.$eval(form,el=>el.elements.reason.required&&!el.checkValidity()&&!el.elements.bank_verified));
                 await staff.type(form+' textarea','Synthetic review reason');
             }
-            await Promise.all([staff.waitForNavigation(),staff.click(form+' button')]);
+            await Promise.all([staff.waitForNavigation(),staff.click(form+(item.action==='APPROVED'?' button':' button[value="'+item.action+'"]'))]);
             assert.equal(new URL(staff.url()).pathname,'/admin/payments');
             await staff.waitForSelector('main [role=status]',{visible:true});
             assert.equal(fixture('read',email).premium,item.action==='APPROVED');
@@ -93,6 +100,8 @@ export async function staffFlow({browser,pageFor,go,postUser,submit,workspace,fi
         };
         await memberPage.type('#editor','Local recovery fixture');
         await operation('suspend');
+        await screenshot(staff,'suspended-320');
+        await memberPage.bringToFront();
         await memberPage.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
         await memberPage.waitForSelector('#pf-access-dialog[open]');
         assert.ok((await memberPage.$eval('#editor',e=>e.value)).includes('Local recovery fixture'));
@@ -105,8 +114,20 @@ export async function staffFlow({browser,pageFor,go,postUser,submit,workspace,fi
         assert.equal(await go(revoked,'/workspace/access'),403);observed('suspendEndsSessionUnsuspendFree');
         await go(staff,'/admin/users?email='+encodeURIComponent(member));await operation('delete');
         await go(staff,'/admin/users?email='+encodeURIComponent(member));
-        assert.equal(await staff.$$eval('main article',a=>a.length),0);
+        assert.equal(await staff.$$eval('main tbody th[scope=row]',a=>a.length),0);
         await go(staff,'/admin/audit');await screenshot(staff,'staff-audit');
         observed('hardDeleteWithRetainedAudit');
+        await go(staff,'/admin/users?lang=en&email='+encodeURIComponent(owner));
+        const grant='form[action$="/compensate"]';
+        assert.equal(await staff.$$('form[action$="/reset"]').then(rows=>rows.length),0);
+        await staff.$eval(grant,f=>f.closest('details').querySelector('summary').click());
+        await staff.type(grant+' textarea','Synthetic owner test');
+        await staff.click(grant+' [name=confirm]');
+        await screenshot(staff,'manual-owner');
+        await Promise.all([staff.waitForNavigation(),staff.click(grant+' button')]);
+        assert.equal(new URL(staff.url()).searchParams.get('email'),owner);
+        assert.equal(fixture('read',owner).premium,true);
+        await go(staff,'/account');
+        await screenshot(staff,'owner-active');await workspace(staff,'ownerManualStudio');
     } finally {await mc.close();await sc.close();}
 }

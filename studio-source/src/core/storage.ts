@@ -238,7 +238,7 @@ export class IdbProjectStorage implements ProjectStorage {
       req.onblocked = () => resolve({ status: 'blocked', error: 'Database masih dibuka tab lain; tutup tab lain lalu coba lagi.' });
     });
     const a = await del(this.name);
-    if (a.status !== 'deleted') return a;
+    if (a.status !== 'deleted' || this.name !== DB_NAME) return a;
     const b = await del(LEGACY_DB.name);
     return b.status === 'deleted' ? a : b;
   }

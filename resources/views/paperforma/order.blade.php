@@ -1,13 +1,16 @@
 @extends('paperforma.layout')
 @section('title',__('Rincian pesanan'))
 @section('content')
-@php($s=json_decode($order->snapshot,true))
 <h1>{{ __('Premium request') }}</h1>
 @include('paperforma.payment-steps')
-@if(in_array($order->status,['CREATED','NEEDS_CLARIFICATION']))
-@if(now('UTC')->toDateTimeString() >= $order->instruction_expires_at)<p>{{ __('Instruksi telah kedaluwarsa. Hubungi bantuan sebelum transfer. Dana yang sudah dikirim tetap dapat dilaporkan.') }}</p>@endif
-<form method="post" action="/orders/{{ $order->id }}/claim">@csrf<label>{{ __('Tanggal transfer') }}<input type="date" required name="transfer_date"></label><label>{{ __('Nama pengirim') }}<input required name="sender" maxlength="100"></label><label>{{ __('Referensi (opsional)') }}<input name="reference" maxlength="128"></label><button>{{ __('Saya sudah bayar') }}</button></form>
-@elseif($order->status==='APPROVED')
-<a href="/account">{{ __('Akun saya') }}</a>
-@else<p>{{ __('Periksa kembali halaman ini untuk melihat hasil pemeriksaan.') }}</p>@endif
+@if(in_array($order->status, ['CREATED', 'NEEDS_CLARIFICATION'], true))
+    @php($claim = json_decode($order->claim ?? '{}', true))
+    <form method="post" action="/orders/{{ $order->id }}/claim">
+        @csrf
+        <label>{{ __('Tanggal transfer') }}<input type="date" required name="transfer_date" value="{{ old('transfer_date', $claim['transfer_date'] ?? '') }}"></label>
+        <label>{{ __('Nama pengirim') }}<input required name="sender" maxlength="100" value="{{ old('sender', $claim['sender'] ?? '') }}"></label>
+        <label>{{ __('Referensi (opsional)') }}<input name="reference" maxlength="128" value="{{ old('reference', $claim['reference'] ?? '') }}"></label>
+        <button>{{ $order->status === 'CREATED' ? __('Saya sudah bayar') : __('account.correct') }}</button>
+    </form>
+@endif
 @endsection

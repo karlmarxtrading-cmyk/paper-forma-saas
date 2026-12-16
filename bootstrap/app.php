@@ -35,7 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->respond(function (Response $response) {
             if ($response->getStatusCode() === 409 && request()->is('admin/payments/*') && ! request()->expectsJson()) {
-                $response->setContent(view('paperforma.review-conflict')->render());
+                $response->setContent(view('paperforma.review-conflict', ['exception' => $response->exception ?? null])->render());
             }
             if ($response->getStatusCode() === 404 && request()->is('studio/*')) {
                 $response->setContent('');

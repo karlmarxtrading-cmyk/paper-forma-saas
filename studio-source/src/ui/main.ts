@@ -1733,8 +1733,15 @@ async function openStoredProject(projectId: string): Promise<void> {
   loadProject(full);
 }
 
+// Only the authenticated portal supplies a scope. Standalone projects retain the original database.
+const storageScope = document.documentElement.dataset.storageScope;
+const savePreference = storageScope ? 'pf.store.enabled.' + storageScope : 'pf.store.enabled';
+function projectStorage(): C.IdbProjectStorage {
+  return new C.IdbProjectStorage(undefined, storageScope ? C.DB_NAME + '.' + storageScope : C.DB_NAME);
+}
+
 async function initStorage(): Promise<void> {
-  let enabled = false; try { enabled = localStorage.getItem('pf.store.enabled') === '1'; } catch { /* diblokir */ }
+  let enabled = false; try { enabled = localStorage.getItem(savePreference) === '1'; } catch { /* diblokir */ }
   if (enabled) await toggleLocalSave(true, true);
   renderBrandEditor(); syncSettingsUi(); updateSaveUi();
   // Pemulihan: tawarkan proyek terakhir yang tersimpan di perangkat (tidak dibuka otomatis)
@@ -1747,6 +1754,24 @@ async function initStorage(): Promise<void> {
       ], { sticky: true });
     } catch { /* daftar tidak terbaca: status penyimpanan sudah melaporkan */ }
   }
+  // Older device data has no account identifier. Never claim it for the next login.
+  if (storageScope) {
+    try {
+      const names = await indexedDB.databases();
+      if (!names.some(db => db.name === C.DB_NAME || db.name === C.LEGACY_DB.name)) return;
+    } catch { /* older browsers may not enumerate databases */ }
+    const previous = new C.IdbProjectStorage();
+    const list = await previous.list();
+    await previous.close();
+    if (list.length) notify('info', pick('Ada proyek lama di perangkat ini. Buka hanya proyek Anda sendiri.', 'This device has older projects. Only open your own.'), [
+      { label: pick('Lihat proyek lama', 'View older projects'), run: async () => {
+        const index = await choiceDialog(pick('Buka salinan proyek lama', 'Open a copy of an older project'), [
+          ...list.map((p, i) => ({ value: String(i), label: p.name || p.projectId })), { value: 'cancel', label: t('cancel') },
+        ]);
+        if (index && index !== 'cancel' && list[Number(index)]) await recoverLocalProject(list[Number(index)].projectId);
+      } },
+    ], { sticky: true });
+  }
   // migrasi draf 1.0.0: eksplisit, asli tetap
   try {
     const legacy = await C.readLegacyDraft();
@@ -1754,6 +1779,17 @@ async function initStorage(): Promise<void> {
       { label: pick('Buka draf lama', 'Open old draft'), run: () => void (async () => { const owner = S.project; if (!(await guardUnsaved()) || owner !== S.project) return; const m = await C.migrateV1Draft(legacy); if (owner !== S.project) return; loadProject(m.project, pick(`Draf dimigrasi (${m.changes.length} perubahan bidang). ${m.warnings.join(' ')}`, `Draft migrated (${m.changes.length} field changes). ${m.warnings.join(' ')}`)); })() },
     ], { sticky: true });
   } catch { /* IndexedDB tidak tersedia */ }
+}
+
+async function recoverLocalProject(id: string): Promise<void> {
+  const owner = S.project;
+  if (!(await guardUnsaved()) || owner !== S.project) return;
+  const previous = new C.IdbProjectStorage();
+  const original = await previous.load(id);
+  await previous.close();
+  if (owner !== S.project) return;
+  if (!original) { notify('error', pick('Proyek tidak dapat dibaca.', 'Project could not be read.')); return; }
+  loadProject({ ...original, projectId: C.createProject().projectId });
 }
 
 let savePreferenceRequest = 0;
@@ -1765,12 +1801,12 @@ async function toggleLocalSave(on: boolean, silent = false): Promise<void> {
     if (request !== savePreferenceRequest) return;
     S.autosave?.cancel();
     S.saveEnabled = false; S.autosave = null; cb.checked = false;
-    try { localStorage.setItem('pf.store.enabled', '0'); } catch { /* ignore */ }
+    try { localStorage.setItem(savePreference, '0'); } catch { /* ignore */ }
     updateSaveUi(); renderStorageState();
     if (!silent) notify('info', pick('Penyimpanan otomatis dimatikan. Data yang sudah tersimpan tidak dihapus; gunakan “Hapus semua data lokal” untuk menghapusnya.', 'Automatic saving turned off. Already-saved data is not deleted; use “Delete all local data” to remove it.'));
     return;
   }
-  const st = new C.IdbProjectStorage();
+  const st = projectStorage();
   const available = await st.available();
   if (request !== savePreferenceRequest) { await st.close(); return; }
   if (!available) {
@@ -1780,7 +1816,7 @@ async function toggleLocalSave(on: boolean, silent = false): Promise<void> {
   }
   S.storage = st; S.saveEnabled = true; cb.checked = true;
   S.autosave = new C.AutosaveController(st, 1000, (s, r) => onSaveStatus(s, r));
-  try { localStorage.setItem('pf.store.enabled', '1'); } catch { /* ignore */ }
+  try { localStorage.setItem(savePreference, '1'); } catch { /* ignore */ }
   const storedKits = await st.listBrandKits();
   if (request !== savePreferenceRequest) return;
   for (const { storedLogo, ...kit } of storedKits) {
@@ -1855,12 +1891,12 @@ function renderStorageState(): void {
 
 async function clearLocal(): Promise<void> {
   if (!(await confirmDialog(t('confirm.clear')))) return;
-  const st = S.storage ?? new C.IdbProjectStorage();
+  const st = S.storage ?? projectStorage();
   ++savePreferenceRequest;
   await S.autosave?.flush();
   S.autosave?.cancel();
   S.saveEnabled = false; S.autosave = null; $<HTMLInputElement>('#opt-localsave').checked = false;
-  try { localStorage.removeItem('pf.store.enabled'); } catch { /* ignore */ }
+  try { localStorage.removeItem(savePreference); } catch { /* ignore */ }
   S.save.savedRevision = -1; S.save.savedProjectId = ''; S.save.status = 'idle';
   updateSaveUi(); renderStorageState();
   const r = await st.deleteAll();

@@ -46,10 +46,10 @@ final class StaffAccountsController extends Controller
         $target->invalidatePasswordResetTokens();
     }
 
-    private function secretResponse(string $secret): Response
+    private function secretResponse(Request $request, string $secret): Response
     {
         // A POST response only. Never flash credentials to the database-backed session or request logs.
-        return response()->view('paperforma.temporary-secret', ['secret' => $secret], 200, ['Cache-Control' => 'private, no-store']);
+        return response()->view('paperforma.temporary-secret', ['secret' => $secret, 'filters' => $request->collect('filters')->only(['email', 'role', 'status', 'tier', 'sort', 'page', 'lang'])->filter(fn ($value) => is_string($value))->all()], 200, ['Cache-Control' => 'private, no-store']);
     }
 
     public function create(Request $request): Response
@@ -75,7 +75,7 @@ final class StaffAccountsController extends Controller
             throw ValidationException::withMessages(['email' => __('Email is already registered.')]);
         }
 
-        return $this->secretResponse($secret);
+        return $this->secretResponse($request, $secret);
     }
 
     public function changeOwnPassword(Request $request): Response
@@ -141,6 +141,9 @@ final class StaffAccountsController extends Controller
                     }
                     $changes = ['from' => $person->role, 'to' => $data['role']];
                     $person->forceFill(['payment_admin' => $data['role'] === 'admin', 'is_owner' => $data['role'] === 'owner'])->save();
+                    if ($changes['from'] !== 'owner' && $changes['to'] !== 'owner') {
+                        $this->owners->recordReviewerChange($actor, $person, $changes['from'] === 'admin', $changes['to'] === 'admin');
+                    }
                     break;
                 case 'suspend':
                 case 'unsuspend':
@@ -164,7 +167,7 @@ final class StaffAccountsController extends Controller
             }
         }, 3);
 
-        return $secret !== null ? $this->secretResponse($secret) : redirect('/admin/users')->with(
+        return $secret !== null ? $this->secretResponse($request, $secret) : redirect()->route('filament.staff.resources.users.index', $request->collect('filters')->only(['email', 'role', 'status', 'tier', 'sort', 'page', 'lang'])->filter(fn ($value) => is_string($value))->all())->with(
             'staff_status', $operation === 'compensate' ? __('staff.manual_saved') : __('Decision recorded.')
         );
     }

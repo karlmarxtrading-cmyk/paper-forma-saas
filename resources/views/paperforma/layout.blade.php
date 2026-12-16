@@ -21,7 +21,7 @@
         <a href="/support">{{ __('Bantuan') }}</a>
         @auth
             <a href="/account">{{ __('Akun') }}</a>
-            <a href="/premium">Premium</a>
+            <a href="{{ route('pf.premium') }}">Premium</a>
             @if(app(\App\Services\PaymentReviewAuthorization::class)->canEnterAdmin(auth()->user()))
                 <a href="{{ route('filament.staff.dashboard') }}">Admin</a>
             @endif

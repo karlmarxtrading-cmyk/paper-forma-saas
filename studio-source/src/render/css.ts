@@ -11,6 +11,17 @@ export const FONT_STACKS = {
   mono: `'JetBrains Mono', 'Inter', KaTeX_Main, KaTeX_AMS, 'Noto Emoji', Consolas, monospace`,
 } as const;
 
+// Firefox sends downloaded fonts to the Windows PDF printer as outlines.
+// Prefer installed Windows faces for print layout only, before measuring pages.
+// Keep the document stacks as fallbacks and leave the KaTeX faces untouched.
+export const firefoxPrintStacks = `@supports (-moz-appearance: none) {
+  :root {
+    --pf-sans: 'Segoe UI', ${FONT_STACKS.inter} !important;
+    --pf-serif: Cambria, ${FONT_STACKS['source-serif-4']} !important;
+    --pf-mono: Consolas, ${FONT_STACKS.mono} !important;
+  }
+}`;
+
 export const BASE_CSS = `/* PaperForma document base 2 — dipakai semua templat, layar + cetak. */
 :root {
   --pf-serif: ${FONT_STACKS['source-serif-4']};
@@ -402,7 +413,7 @@ export function variablesCss({ settings, brandKit, mode, uiLabels }: CssVarInput
     `--pf-page-w:${w}mm`, `--pf-page-h:${h}mm`, `--pf-m-top:${m.top}mm`, `--pf-m-right:${m.right}mm`, `--pf-m-bottom:${m.bottom}mm`, `--pf-m-left:${m.left}mm`,
     `--pf-content-w:${+(w - m.left - m.right).toFixed(2)}mm`, `--pf-content-h:${+(h - m.top - m.bottom).toFixed(2)}mm`,
   );
-  return `:root{${vars.join(';')}}`;
+  return `:root{${vars.join(';')}}` + (mode === 'print' ? firefoxPrintStacks : '');
 }
 
 /**

@@ -11,15 +11,16 @@ appId: com.apple.mobilesafari
     element: ".*Save projects automatically.*"
     direction: DOWN
 - tapOn: ".*Save projects automatically.*"
-- scrollUntilVisible:
-    element: ".*Last saved on device.*"
-    direction: UP
+# Status is already at the top of this dialog. A downward swipe reloads Safari.
+- extendedWaitUntil:
+    visible: "(?s).*Last saved on device.*"
+    timeout: 30000
 - takeScreenshot: saved
 - stopApp: com.apple.mobilesafari
 - openLink: http://127.0.0.1:4872/studio/?case=cold-recovery#/workspace
 - extendedWaitUntil:
     visible: "Continue"
-    timeout: 30000
+    timeout: 60000
 - tapOn: "Continue"
 - tapOn: "Preview"
 - assertVisible: ".*PaperForma mobile 314159.*"

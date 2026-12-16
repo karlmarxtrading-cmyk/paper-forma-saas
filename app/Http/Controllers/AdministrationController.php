@@ -5,24 +5,21 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Services\OwnerAuthority;
 use App\Services\PaymentReviewAuthorization;
+use App\Services\PremiumEntitlement;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Str;
 
 class AdministrationController extends Controller
 {
-    public function dashboard(): View
+    public function dashboard(PremiumEntitlement $premium): View
     {
-        $now = now('UTC');
-
         return view('paperforma.management', ['page' => 'Dashboard', 'counts' => [
             __('Users') => User::count(), __('Active') => User::where('suspended', false)->count(), __('Suspended') => User::where('suspended', true)->count(),
-            __('Active Premium') => DB::table('premium_access')->join('users', 'users.id', '=', 'premium_access.user_id')
-                ->where('users.suspended', false)->where('starts_at', '<=', $now)->where('expires_at', '>', $now)->count(),
-            __('Awaiting review') => DB::table('payment_orders')->where('status', 'PENDING_REVIEW')->count(),
+            __('Active Premium') => $premium->activeUsers()->count(),
+            __('Awaiting review') => DB::table('payment_orders')->whereNotNull('user_id')->where('status', 'PENDING_REVIEW')->count(),
         ]]);
     }
 
@@ -66,15 +63,8 @@ class AdministrationController extends Controller
                 DB::table('studio_credentials')->where('user_id', $target->id)->delete();
                 DB::table('account_actions')->insert(['actor_id' => $actor->id, 'target_id' => $target->id, 'action' => 'role',
                     'reason' => $data['reason'], 'changes' => json_encode(['from' => $before ? 'admin' : 'user', 'to' => $after ? 'admin' : 'user']), 'created_at' => now('UTC')]);
-
             }
-            DB::table('owner_events')->insert([
-                'correlation_id' => (string) Str::uuid(), 'target_user_id' => $target->id,
-                'actor_user_id' => $actor->id, 'operator' => 'verified-web-owner',
-                'environment' => app()->environment(), 'created_at' => now(),
-                'action' => $before === $after ? 'admin-noop' : 'admin-'.$data['permission'],
-                'owner_before' => false, 'owner_after' => false, 'admin_before' => $before, 'admin_after' => $after,
-            ]);
+            $authority->recordReviewerChange($actor, $target, $before, $after);
         }, 3);
 
         return redirect()->route('filament.staff.decisions')->with('decision_status', __('Decision recorded.'));

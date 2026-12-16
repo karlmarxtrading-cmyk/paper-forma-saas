@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 final class PremiumEntitlement
@@ -12,10 +13,18 @@ final class PremiumEntitlement
         if (! $user || $user->suspended || $user->must_change_password) {
             return false;
         }
-        $now = now('UTC')->toDateTimeString();
 
-        return DB::table('premium_access')->where('user_id', $user->id)
-            ->where('starts_at', '<=', $now)->where('expires_at', '>', $now)->exists();
+        return $this->activeUsers()->where('users.id', $user->id)->exists();
+    }
+
+    public function activeUsers(): Builder
+    {
+        $now = now('UTC');
+
+        return DB::table('premium_access')->join('users', 'users.id', '=', 'premium_access.user_id')
+            ->where('users.suspended', false)->where('users.must_change_password', false)
+            ->where('starts_at', '<=', $now)->where('expires_at', '>', $now)
+            ->select('premium_access.user_id');
     }
 
     /**

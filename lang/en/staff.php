@@ -1,6 +1,17 @@
 <?php
 
 return [
+    'roles' => ['user' => 'User', 'admin' => 'Admin', 'owner' => 'Owner'],
+    'active' => 'Active',
+    'suspended' => 'Suspended',
+    'change_required' => 'Password change required',
+    'no_users' => 'No matching accounts.',
+    'role_hint' => 'Admins can review other customers’ payments. Changing the role signs this account out.',
+    'reset_notice' => 'All sessions will end. Copy the temporary password once. The account holder must change it at login.',
+    'revoke_notice' => 'This ends active and scheduled Premium access and signs the account out.',
+    'decision_reason' => 'Reason for clarification or rejection',
+    'retained' => 'Account deleted. This record is read-only.',
+    'plan' => 'Plan',
     'reset' => 'Reset password',
     'suspend' => 'Suspend account',
     'unsuspend' => 'Reactivate account',

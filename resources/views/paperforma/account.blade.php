@@ -12,10 +12,25 @@
             <p role="status">{{ __('Your account is ready. We could not send the verification email. You may request another verification link.') }}</p>
         @endif
     </section>
-    <section><h2>{{ __('Your plan') }}</h2><p class="plan">{{ $active ? __('Premium aktif') : ($access ? __('Premium expired') : __('Free')) }}</p>
-        @if($access)<p>{{ __('Akhir periode') }} · {{ \Carbon\CarbonImmutable::parse($access->expires_at, 'UTC')->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</p>@endif
-        @if($active)<a class="cta" href="{{ route('studio.shell') }}#/workspace">{{ __('Buka Studio') }}</a>@endif
-        <a class="{{ $active ? '' : 'cta' }}" href="{{ route('pf.premium') }}">{{ $active ? __('Perpanjang') : __('Activate Premium') }}</a>
+    @php($scheduled = $access && $access->starts_at > now('UTC')->toDateTimeString())
+    <section>
+        <h2>{{ __('Your plan') }}</h2>
+        <p class="plan">{{ $active ? __('Premium aktif') : ($scheduled ? __('account.scheduled') : ($access ? __('Premium expired') : __('Free'))) }}</p>
+        @if($access)
+            <p>{{ $scheduled ? __('account.scheduled') : __('Akhir periode') }} · {{ \Carbon\CarbonImmutable::parse($scheduled ? $access->starts_at : $access->expires_at, 'UTC')->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</p>
+        @endif
+        @if($active)
+            <a class="cta" href="{{ route('studio.shell') }}#/workspace">{{ __('Buka Studio') }}</a>
+            <p><small>{{ __('account.shared') }}</small></p>
+        @endif
+        @if($order)
+            <p>{{ __('account.status')[$order->status] }}</p>
+            <a @class(['cta' => ! $active]) href="{{ route('pf.order', $order->id) }}">{{ $order->status === 'NEEDS_CLARIFICATION' ? __('account.correct') : __('Rincian pesanan') }}</a>
+        @elseif($open)
+            <a @class(['cta' => ! $active && ! $scheduled]) href="{{ route('pf.premium') }}">{{ $access ? __('Perpanjang') : __('Activate Premium') }}</a>
+        @else
+            <p>{{ __('New requests are currently paused.') }}</p>
+        @endif
         @if(! $active)
             @can('owner-decisions')
                 <p><a href="{{ route('filament.staff.resources.users.index', ['email' => auth()->user()->email]) }}">{{ __('staff.manual_link') }}</a></p>
