@@ -30,6 +30,8 @@ class PortalDecisionsTest extends TestCase
             $scope = $this->asPaymentUser($reader)->getJson('/workspace/access')->assertNoContent()->headers->get('X-Studio-Scope');
             $this->assertMatchesRegularExpression('/^[a-f0-9]{64}$/', $scope);
             $this->get('/workspace/premium')->assertOk()->assertSee('data-storage-scope="'.$scope.'"', false)->assertDontSee($reader->email);
+            DB::table('premium_access')->where('user_id', $reader->id)->delete();
+            $this->getJson('/workspace/access')->assertForbidden()->assertHeader('X-Studio-Scope', $scope);
             $scopes[] = $scope;
         }
         $this->assertNotSame($scopes[0], $scopes[1]);

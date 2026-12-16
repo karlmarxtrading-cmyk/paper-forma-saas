@@ -35,8 +35,9 @@ final class PremiumStudioController extends Controller
     public function status(Request $request): Response
     {
         abort_if($request->user() === null, 401);
-        abort_unless($this->entitlements->active($request->user()), 403);
+        // An expired subscriber may recover their own draft. A different signed-in user may not.
+        $status = $this->entitlements->active($request->user()) ? 204 : 403;
 
-        return response()->noContent(204, ['X-Studio-Scope' => $this->storageScope($request)]);
+        return response()->noContent($status, ['X-Studio-Scope' => $this->storageScope($request)]);
     }
 }

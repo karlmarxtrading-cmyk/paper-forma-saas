@@ -31,7 +31,16 @@ with tempfile.TemporaryDirectory(prefix='pf-native-', dir=root/'storage') as dir
             except OSError:time.sleep(.2)
         else:raise RuntimeError('Laravel HTTP homepage did not become healthy')
         if platform.system()=='Darwin':
-            driver=webdriver.Safari()
+            # Start the system browser before requesting a session on a cold hosted Mac.
+            from selenium.common.exceptions import SessionNotCreatedException
+            subprocess.run(['open','-a','Safari','about:blank'],check=True,timeout=30)
+            try:
+                driver=webdriver.Safari()
+            except SessionNotCreatedException as exc:
+                if 'timed out while connecting to a Safari instance' not in str(exc):
+                    raise
+                print('Safari launch timed out before navigation. Retrying session creation once.',flush=True)
+                driver=webdriver.Safari()
         elif platform.system()=='Windows':
             options=webdriver.EdgeOptions();options.add_argument('--headless=new')
             driver=webdriver.Edge(options=options)
@@ -63,6 +72,17 @@ with tempfile.TemporaryDirectory(prefix='pf-native-', dir=root/'storage') as dir
             ActionChains(driver).key_down(modifier).send_keys('z').key_up(modifier).perform()
             undone=second.get_attribute('value')==''
             attempts=[{'method':'WebDriver modifiers','paste':pasted,'undo':undone}]
+            if platform.system()=='Darwin' and not (pasted and undone):
+                # Safari can handle element key chords differently from W3C action sequences.
+                first.click()
+                first.send_keys(Keys.COMMAND,'a',Keys.NULL,Keys.COMMAND,'c',Keys.NULL)
+                second.clear();second.click()
+                second.send_keys(Keys.COMMAND,'v',Keys.NULL)
+                pasted=second.get_property('value')==marker
+                second.send_keys(Keys.COMMAND,'z',Keys.NULL)
+                undone=second.get_property('value')==''
+                attempts.append({'method':'Safari element key chords','paste':pasted,'undo':undone})
+                print(json.dumps(attempts),flush=True)
             if platform.system()=='Darwin' and not (pasted and undone):
                 # Deliver native keyboard commands to the foreground Safari window.
                 def native_key(key):

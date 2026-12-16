@@ -128,6 +128,7 @@ jobs:
           sudo apt-get -qq install -y webkit2gtk-driver xvfb
           failed=0
           npm run test:smoke || failed=1
+          npm run test:e2e || failed=1
           xvfb-run -a npm run test:browsers || failed=1
           npm run test:offline || failed=1
           npm run test:perf -- --acceptance --sizes 6,30,118 --reps 5 || failed=1
@@ -144,6 +145,7 @@ jobs:
             studio-source/evidence/pdf/
             studio-source/evidence/pdf-verification.json
             studio-source/evidence/static-smoke.json
+            studio-source/evidence/e2e-results.json
             studio-source/evidence/cross-browser.json
             studio-source/evidence/local15/offline/results.json
             studio-source/evidence/rc15/performance/capacity.json

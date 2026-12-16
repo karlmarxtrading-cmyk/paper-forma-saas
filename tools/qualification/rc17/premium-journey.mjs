@@ -277,6 +277,16 @@ try {
         await p.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
         await p.waitForSelector('#pf-access-dialog[open]');
         assert.ok(await p.$eval('#pf-access-dialog button:last-child',el=>el.hidden));
+        await next.bringToFront();
+        await go(next,'/account');await logout(next);
+        const free='free-'+runId+'@example.test';
+        fixture('seed',free);
+        await postUser(next,'/login',{email:free,password});
+        const check=p.waitForResponse(r=>new URL(r.url()).pathname==='/workspace/access' && r.status()===403);
+        await p.bringToFront();
+        await p.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+        await check;
+        await p.waitForFunction(()=>document.querySelector('#pf-access-dialog[open] button:last-child')?.hidden);
         await next.close();
         observed('separateAccountStorageAndRestoredTab');
     }

@@ -9,6 +9,7 @@
         en: ['Studio access', 'Renew your Premium access. Your draft is still in this tab.', 'Connection interrupted. Your draft is still available.', 'Try again', 'Open account', 'Download draft text', 'The account changed. Sign back in to the original account to continue this draft.']
     };
     function recover() {
+        if (switched || pending) return;
         const editor = document.getElementById('editor');
         if (!editor) return;
         const url = URL.createObjectURL(new Blob([editor.value], {type:'text/markdown;charset=utf-8'}));
@@ -49,18 +50,14 @@
         try {
             const result = await fetch('/workspace/access', {headers:{Accept:'application/json'}, credentials:'same-origin', cache:'no-store', redirect:'manual', signal:request.signal});
             if (leaving || request !== pending) return;
-            if (result.status === 204) {
+            if ([204, 401, 403].includes(result.status) || result.type === 'opaqueredirect') {
                 switched = Boolean(scope && result.headers.get('X-Studio-Scope') !== scope);
-                if (switched) {
-                    denied = true;
-                    show();
+                denied = result.status !== 204 || switched;
+                if (!denied) {
+                    if (panel?.open) panel.close();
                     return;
                 }
-                denied = false;
-                if (panel?.open) panel.close();
-                return;
             }
-            if ([401,403].includes(result.status) || result.type === 'opaqueredirect') denied = true;
             show();
         } catch {
             if (!leaving && request === pending) show();

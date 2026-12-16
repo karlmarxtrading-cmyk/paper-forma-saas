@@ -126,6 +126,38 @@ jobs:
           set -euo pipefail
           php tools/owner_race.php > evidence/ci/owner-race.json
           php tools/mysql-race.php --runs=20 > evidence/ci/mysql-race.log 2>&1
+      - name: Restore the disposable ledger and check the previous account and order readers
+        if: matrix.database == 'mysql' && github.head_ref == 'fix/paperforma-simple-production'
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          MYSQL_CONTAINER: ${{ job.services.mysql.id }}
+        run: |
+          set -euo pipefail
+          test "$APP_ENV:$DB_HOST:$DB_DATABASE" = testing:127.0.0.1:paperforma_test
+          export MYSQL_PWD="$DB_PASSWORD"
+          mysql_fixture() { docker exec -i -e MYSQL_PWD "$MYSQL_CONTAINER" mysql -uroot "$@"; }
+          snapshot() {
+            php tools/database_fingerprint.php | jq -S '{tables,table_count}' > "$RUNNER_TEMP/$1.json"
+            php artisan paperforma:reconcile --json | jq -eS 'select(.result=="PASS") | {result,counts,totals,issues}' > "evidence/ci/$1-ledger.json"
+          }
+          snapshot original
+          reader=$(openssl rand -hex 32)
+          echo "::add-mask::$reader"
+          mysql_fixture -e "CREATE DATABASE paperforma_restore_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+            CREATE USER 'pf_reader'@'%' IDENTIFIED BY '$reader';
+            GRANT SELECT ON paperforma_restore_test.* TO 'pf_reader'@'%';"
+          docker exec -e MYSQL_PWD "$MYSQL_CONTAINER" mysqldump -uroot --single-transaction --no-tablespaces --set-gtid-purged=OFF --hex-blob paperforma_test | mysql_fixture paperforma_restore_test
+          export DB_DATABASE=paperforma_restore_test
+          snapshot restored
+          cmp "$RUNNER_TEMP/original.json" "$RUNNER_TEMP/restored.json"
+          cmp evidence/ci/original-ledger.json evidence/ci/restored-ledger.json
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          mkdir "$RUNNER_TEMP/prior"
+          git archive "$BASE_SHA" | tar -x -C "$RUNNER_TEMP/prior"
+          APP_KEY="$(sed -n 's/^APP_KEY=//p' .env)" DB_USERNAME=pf_reader DB_PASSWORD="$reader" php tools/rollback_readonly_smoke.php "$RUNNER_TEMP/prior" > evidence/ci/rollback-readonly.json
+          php tools/database_fingerprint.php | jq -S '{tables,table_count}' | cmp "$RUNNER_TEMP/restored.json" -
+          jq '{table_count,matched:true}' "$RUNNER_TEMP/restored.json" > evidence/ci/restore.json
       - name: Actual SMTP outage, worker crash and failed-job replay
         if: matrix.database == 'sqlite'
         shell: bash
