@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   desktop-safari:
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -90,7 +90,7 @@ jobs:
               actual = osa('tell application "Safari" to get URL of front document')
               assert actual == target, actual
               print('Safari URL',actual,'focus',focused(),flush=True)
-              assert focused()=='AXTextField|', 'Name field did not get autofocus'
+              assert focused() in ['AXTextField|','AXTextField|missing value'], 'Name field did not get autofocus'
               key('key code 48')
               key('keystroke "'+marker+'"')
               assert focused()=='AXTextField|'+marker, 'Email field did not receive text'
@@ -175,7 +175,9 @@ jobs:
                               assert heading.is_displayed() and heading.text.strip()
                               row['heading']=heading.text
                               row['hit']=driver.execute_script("let b=arguments[0].getBoundingClientRect();return arguments[0].contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))", heading)
-                              print(row,flush=True)
+                              row['visibleTextSize']=driver.execute_script('return document.body.innerText.length')
+                    row['headingRect']=heading.rect
+                    print(row,flush=True)
                               driver.save_screenshot''')
           layout += '''            from safari_keyboard import check
                       check(driver,url,out,rows)
