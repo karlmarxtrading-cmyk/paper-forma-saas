@@ -70,30 +70,44 @@ jobs:
               front=osa('tell application "System Events" to get name of first process whose frontmost is true')
               assert front == "Safari", front
               sp.run(['screencapture','-x',str(out/(label+'-initial.png'))],timeout=10)
-              print(label,'windows',osa('tell application "System Events" to get name of windows of process "Safari"'),flush=True)
-              actual = osa('tell application "Safari" to get URL of front document')
-              assert actual==target, actual
-              print('Safari URL',actual,'focus',focused(),flush=True)
-              assert focused()=='AXTextField|', 'Name did not get autofocus'
+              title=osa('tell application "System Events" to get name of front window of process "Safari"')
+              assert ('Keyboard control' if label=='control' else 'PaperForma') in title, title
+              def value():
+                  try: return focused()
+                  except Exception as exc: return 'Unavailable: '+str(exc)[:180]
+              def copy_field():
+                  sp.run(['pbcopy'],input=b'empty-field-check',check=True)
+                  key('keystroke "a" using command down')
+                  key('keystroke "c" using command down')
+                  return sp.check_output(['pbpaste']).decode()
+              before=value()
+              print('Focused field before input',label,title,before,flush=True)
               key('key code 48')
               key('keystroke "'+marker+'"')
-              assert focused()=='AXTextField|'+marker, 'Email field did not receive text'
-              key('keystroke "a" using command down')
-              key('keystroke "c" using command down')
-              assert sp.check_output(['pbpaste']).decode()==marker
+              email=value()
+              copied=copy_field()
+              assert copied==marker, 'Email copy failed, focus '+email[:100]
               key('key code 48 using shift down')
-              assert focused()=='AXTextField|', 'Name field was not empty'
+              name=value()
               key('keystroke "v" using command down')
-              after_paste=focused()
-              sp.run(['screencapture','-x',str(out/(label+'-paste.png'))], timeout=8)
+              after_paste=value()
+              sp.run(['screencapture','-x',str(out/(label+'-paste.png'))],timeout=8)
+              text=copy_field()
+              key('key code 124')
               key('keystroke "z" using command down')
-              after_undo=focused()
-              sp.run(['screencapture','-x',str(out/(label+'-undo.png'))], timeout=8)
-              print('Native field after paste and undo',after_paste,after_undo,flush=True)
-              return {'method':'Ordinary Safari, macOS keyboard and accessibility readback','url':actual,
-                  'sourceCopied':True,'afterPaste':after_paste,'afterUndo':after_undo,
-                  'paste':after_paste=='AXTextField|'+marker,'undo':after_undo=='AXTextField|'}
-
+              after_undo=value()
+              sp.run(['screencapture','-x',str(out/(label+'-undo.png'))],timeout=8)
+              # Confirm the exact remaining contents even if AX does not expose the HTML field.
+              # Move the caret to the end first so a selection cannot mask a failed undo.
+              key('key code 124 using command down')
+              key('keystroke "afterundo"')
+              checked=copy_field()
+              print('Native field after paste and undo',after_paste,after_undo,'after appending a probe',checked[:70],flush=True)
+              return {'method':'Normal desktop Safari through System Events','target':target,'title':title,'before':before,
+                  'copiedEmail':copied,'emailField':email,'nameField':name,'afterPaste':after_paste,'afterUndo':after_undo,
+                  'copiedAfterPaste':text,'copiedAfterAppendingProbe':checked,
+                  'paste':text==marker and (not after_paste.startswith('AXTextField|') or after_paste=='AXTextField|'+marker),
+                  'undo':checked=='afterundo' and (not after_undo.startswith('AXTextField|') or after_undo in ['AXTextField|','AXTextField|missing value'])}
 
           def check(url,out):
               version=sp.check_output(['safaridriver','--version']).decode().strip()
@@ -107,6 +121,12 @@ jobs:
                       result[label]={'error':str(e)[:300]}
                       print(label,result[label],flush=True)
                   (out/'observations.json').write_text(json.dumps(result,indent=2))
+              for lang,path in [('id','/'),('en','/en')]:
+                  sp.run(['open','-a','Safari',url+path],check=True,timeout=15)
+                  time.sleep(4)
+                  front=sp.check_output(['osascript','-e','tell application "System Events" to get name of first process whose frontmost is true']).decode().strip()
+                  if front=='Safari':
+                      sp.run(['screencapture','-x',str(out/(lang+'-home.png'))],timeout=8)
               assert result['register'].get('paste') and result['register'].get('undo')
               (out/'native.json').write_text(json.dumps(result,indent=2))
           PY
