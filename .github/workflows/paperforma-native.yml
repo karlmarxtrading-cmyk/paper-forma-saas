@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   desktop-safari:
-    runs-on: macos-26-intel
+    runs-on: macos-15-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -65,15 +65,16 @@ jobs:
                       'set fld to value of attribute "AXFocusedUIElement"',
                       'return ((value of attribute "AXRole" of fld) as text) & "|" & ((value of attribute "AXValue" of fld) as text)',
                       'end tell')
-              osa('tell application "Safari"', 'activate', 'make new document with properties {URL:"'+target+'"}', 'end tell')
-              time.sleep(3)
-              actual = osa('tell application "Safari" to get URL of front document')
-              assert actual == target, actual
-              print('Safari URL',actual,'focus',focused(),flush=True)
+              sp.run(['open','-a','Safari',target],check=True,timeout=20)
+              time.sleep(6)
               front=osa('tell application "System Events" to get name of first process whose frontmost is true')
-              assert front == "Safari"
-              sp.run(['screencapture','-x',str(out/(label+'-initial.png'))], timeout=8)
-              assert focused()=='AXTextField|', 'Name field did not get autofocus'
+              assert front == "Safari", front
+              sp.run(['screencapture','-x',str(out/(label+'-initial.png'))],timeout=10)
+              print(label,'windows',osa('tell application "System Events" to get name of windows of process "Safari"'),flush=True)
+              actual = osa('tell application "Safari" to get URL of front document')
+              assert actual==target, actual
+              print('Safari URL',actual,'focus',focused(),flush=True)
+              assert focused()=='AXTextField|', 'Name did not get autofocus'
               key('key code 48')
               key('keystroke "'+marker+'"')
               assert focused()=='AXTextField|'+marker, 'Email field did not receive text'
@@ -95,7 +96,7 @@ jobs:
 
 
           def check(url,out):
-              version=sp.check_output(['osascript','-e','tell application "Safari" to get version']).decode().strip()
+              version=sp.check_output(['safaridriver','--version']).decode().strip()
               print('Ordinary Safari',version,flush=True)
               marker='native-clipboard@paperforma.test'
               result={'browser':'Safari','version':version,'commit':sp.check_output(['git','rev-parse','HEAD']).decode().strip(),'runId':os.environ['GITHUB_RUN_ID'],'os':platform.platform(),'workflowCommit':os.environ['GITHUB_SHA']}
