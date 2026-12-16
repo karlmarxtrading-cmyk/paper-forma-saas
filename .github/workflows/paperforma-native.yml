@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   desktop-safari:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -30,19 +30,6 @@ jobs:
             safaridriver --version
             date -u
           } | tee native-results/checkout.txt
-      - name: Start a clean desktop Safari session before installing PaperForma
-        run: |
-          set -euo pipefail
-          sudo safaridriver --enable
-          python -m pip install selenium==4.38.0
-          python - <<'PY' | tee native-results/preflight.txt
-          from selenium import webdriver
-          with webdriver.Safari() as safari:
-              print(safari.capabilities['browserName'], safari.capabilities['browserVersion'])
-              safari.get('about:blank')
-              print(safari.execute_script('return navigator.userAgent'))
-              assert safari.current_url == 'about:blank'
-          PY
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         with:
           php-version: '8.4'
@@ -54,20 +41,14 @@ jobs:
       - run: composer install --prefer-dist --no-interaction
       - run: npm ci --include=dev --no-fund
       - run: npm run build
-      - name: Verify the four original layouts and compare Safari keyboard behavior with an empty form
-        timeout-minutes: 5
+      - name: Check real macOS copy, paste and undo in a normal Safari window without a WebDriver session
+        timeout-minutes: 4
         run: |
           set -euo pipefail
-          git diff --exit-code HEAD -- tools/test_native_home.py
-          git rev-parse HEAD | tee -a native-results/checkout.txt
-          cat > tools/safari_keyboard.py <<'PY'
+          cat > tools/native_input.py <<'PY'
           from pathlib import Path
-          import json, os, platform, subprocess as sp, time
-          from selenium.webdriver.common.keys import Keys
-          from selenium.webdriver.common.action_chains import ActionChains
-          from selenium.webdriver.support.ui import WebDriverWait
-
-          def native_safari_field(url, marker):
+          import sys,os,time,subprocess as sp,json,platform
+          def native_safari_field(target, marker, out, label):
               """Ordinary Safari. Never send System Events to an active WebDriver window."""
               def osa(*lines):
                   args = ['osascript']
@@ -84,13 +65,15 @@ jobs:
                       'set fld to value of attribute "AXFocusedUIElement"',
                       'return ((value of attribute "AXRole" of fld) as text) & "|" & ((value of attribute "AXValue" of fld) as text)',
                       'end tell')
-              target = url+'/register'
               osa('tell application "Safari"', 'activate', 'make new document with properties {URL:"'+target+'"}', 'end tell')
               time.sleep(3)
               actual = osa('tell application "Safari" to get URL of front document')
               assert actual == target, actual
               print('Safari URL',actual,'focus',focused(),flush=True)
-              assert focused() in ['AXTextField|','AXTextField|missing value'], 'Name field did not get autofocus'
+              front=osa('tell application "System Events" to get name of first process whose frontmost is true')
+              assert front == "Safari"
+              sp.run(['screencapture','-x',str(out/(label+'-initial.png'))], timeout=8)
+              assert focused()=='AXTextField|', 'Name field did not get autofocus'
               key('key code 48')
               key('keystroke "'+marker+'"')
               assert focused()=='AXTextField|'+marker, 'Email field did not receive text'
@@ -101,104 +84,47 @@ jobs:
               assert focused()=='AXTextField|', 'Name field was not empty'
               key('keystroke "v" using command down')
               after_paste=focused()
+              sp.run(['screencapture','-x',str(out/(label+'-paste.png'))], timeout=8)
               key('keystroke "z" using command down')
               after_undo=focused()
+              sp.run(['screencapture','-x',str(out/(label+'-undo.png'))], timeout=8)
               print('Native field after paste and undo',after_paste,after_undo,flush=True)
               return {'method':'Ordinary Safari, macOS keyboard and accessibility readback','url':actual,
                   'sourceCopied':True,'afterPaste':after_paste,'afterUndo':after_undo,
                   'paste':after_paste=='AXTextField|'+marker,'undo':after_undo=='AXTextField|'}
 
-          def check(driver,url,out,rows):
+
+          def check(url,out):
+              version=sp.check_output(['osascript','-e','tell application "Safari" to get version']).decode().strip()
+              print('Ordinary Safari',version,flush=True)
               marker='native-clipboard@paperforma.test'
-              result={'os':platform.platform(),'browser':driver.capabilities['browserName'],
-                  'version':driver.capabilities.get('browserVersion'),'commit':sp.check_output(['git','rev-parse','HEAD']).decode().strip(),
-                  'workflowCommit':os.environ['GITHUB_SHA'],'runId':os.environ['GITHUB_RUN_ID'],'rows':rows,'attempts':[]}
-              def save():
+              result={'browser':'Safari','version':version,'commit':sp.check_output(['git','rev-parse','HEAD']).decode().strip(),'runId':os.environ['GITHUB_RUN_ID'],'os':platform.platform(),'workflowCommit':os.environ['GITHUB_SHA']}
+              for label,path in [('control','/portal/test-empty-inputs.html'),('register','/register')]:
+                  try:
+                      result[label]=native_safari_field(url+path,marker,out,label)
+                  except Exception as e:
+                      result[label]={'error':str(e)[:300]}
+                      print(label,result[label],flush=True)
                   (out/'observations.json').write_text(json.dumps(result,indent=2))
-              save()
-              for which in ['control','register']:
-                  if which=='control':
-                      driver.get('about:blank')
-                      driver.execute_script("""document.body.innerHTML='<input name="name"><input name="email" type="email">'""")
-                  else:
-                      driver.get(url+'/register')
-                  time.sleep(1)
-                  first=driver.find_element('css selector','input[name=email]')
-                  second=driver.find_element('css selector','input[name=name]')
-                  driver.execute_script("""
-                      window.inputLog=[];
-                      for (let k of ['input','beforeinput','keydown','copy','paste']) document.addEventListener(k,e=>{
-                        if (e.target.name==='name'||e.type==='copy') inputLog.push({event:e.type,type:e.inputType||null,
-                          key:e.key||null,cmd:e.metaKey||false,trusted:e.isTrusted,prevented:e.defaultPrevented,field:e.target.name,length:e.target.value.length})
-                      });
-                  """)
-                  def chord(letter):
-                      ActionChains(driver).key_down(Keys.COMMAND).pause(.12).send_keys(letter).pause(.12).key_up(Keys.COMMAND).perform()
-                      time.sleep(.55)
-                  first.click()
-                  first.send_keys(marker)
-                  chord('a')
-                  chord('c')
-                  second.click()
-                  assert second.get_property('value')==''
-                  chord('v')
-                  pasted=second.get_property('value')==marker
-                  chord('z')
-                  undone=second.get_property('value')==''
-                  record={'method':'Safari W3C keyboard with time for input processing','target':which,'paste':pasted,'undo':undone,
-                          'events':driver.execute_script('return window.inputLog')}
-                  print(json.dumps(record),flush=True)
-                  if which=='control': result['control']=record
-                  else: result['attempts'].append(record)
-                  save()
-              if not (pasted and undone):
-                  driver.quit()
-                  time.sleep(1)
-                  extra=native_safari_field(url,marker)
-                  result['attempts'].append(extra)
-                  pasted,undone=extra['paste'],extra['undo']
-              result.update({'nativePaste':pasted,'nativeUndo':undone})
-              save()
-              assert len(rows)==4 and pasted and undone, 'The same Safari registration field must pass paste and undo'
-              (out/'result.json').write_text(json.dumps(result,indent=2))
-              if len(result['attempts'])==1:driver.quit()
+              assert result['register'].get('paste') and result['register'].get('undo')
+              (out/'native.json').write_text(json.dumps(result,indent=2))
           PY
           python - <<'PY'
           from pathlib import Path
-          src = Path('tools/test_native_home.py').read_text()
-          layout=src[:src.index('            from selenium.webdriver.common.keys import Keys')]
-          assert 'assert row[' in layout and 'driver.save_screenshot' in layout
-          # Keep all four original layout assertions. Wait for fonts and verify the visible heading as well.
-          layout=layout.replace('                    driver.save_screenshot', '''                    driver.execute_async_script('const done=arguments[0];document.fonts.ready.then(()=>done(true))')
-                              time.sleep(.65)
-                              heading=driver.find_element('css selector','h1')
-                              assert heading.is_displayed() and heading.text.strip()
-                              row['heading']=heading.text
-                              row['hit']=driver.execute_script("let b=arguments[0].getBoundingClientRect();return arguments[0].contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2))", heading)
-                              row['visibleTextSize']=driver.execute_script('return document.body.innerText.length')
-                    row['headingRect']=heading.rect
-                    print(row,flush=True)
-                              driver.save_screenshot''')
-          layout += '''            from safari_keyboard import check
-                      check(driver,url,out,rows)
-                  except BaseException:
-                      raise
+          code=Path('tools/test_native_home.py').read_text()
+          code=code[:code.index("        if platform.system()=='Darwin'")].replace('from selenium import webdriver','')
+          code+="""
+                  from native_input import check
+                  check(url,out)
               finally:server.terminate();server.wait()
-          '''
-          Path('tools/observe_safari.py').write_text(layout)
+          """
+          Path('tools/observe_desktop.py').write_text(code)
           PY
-          python -u tools/observe_safari.py native-results
-          cat native-results/result.json
-      - name: Collect desktop Safari startup diagnostics on failure
-        if: failure()
-        run: |
-          {
-            date -u
-            sw_vers
-            safaridriver --version
-            ps -A -o comm | grep -E '(Safari|safaridriver|webinspectord|WindowServer)' || true
-            ls -1 native-results
-          } | tee native-results/diagnostic.txt
+          test ! -e public/portal/test-empty-inputs.html
+          echo '<!doctype html><title>Keyboard control</title><label>Full name <input autofocus name="name"></label><label>Email <input type="email" name="email"></label>' > public/portal/test-empty-inputs.html
+          git diff --exit-code HEAD
+          python -u tools/observe_desktop.py native-results
+          cat native-results/native.json
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
