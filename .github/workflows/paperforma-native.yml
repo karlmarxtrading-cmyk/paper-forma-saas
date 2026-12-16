@@ -1,13 +1,25 @@
-name: PaperForma matched Studio capacity
+name: PaperForma matched portal reads
 on:
   push:
     branches: [ci/paperforma-safari-5a78f3e8]
 permissions:
   contents: read
 jobs:
-  capacity:
+  portal:
+    env:
+      APP_ENV: testing
+      APP_DEBUG: 'false'
+      APP_URL: https://portal.paperforma.test
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ':memory:'
+      DB_URL: ''
+      CACHE_STORE: array
+      QUEUE_CONNECTION: database
+      MAIL_MAILER: array
+      SESSION_DRIVER: array
+      PAPERFORMA_EXPECT_DB_DRIVER: sqlite
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -22,62 +34,95 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.22.3'
-      - name: Verify inputs and prepare both builds on one host
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
+        with:
+          php-version: '8.4.28'
+          extensions: pdo_sqlite, mbstring, intl, bcmath, dom, curl, pcntl, zip
+          tools: composer:2.11.3
+          coverage: none
+      - name: Measure identical portal requests on isolated fixtures
         run: |
           set -euo pipefail
-          test "$(git -C baseline rev-parse HEAD)" = "3e9186f3b0cd3edfe1a86729b063fcaa7a3c52f3"
-          test "$(git -C candidate rev-parse HEAD)" = "5a78f3e804fc4df0dff8ef655a1eb7aa669fab5d"
           mkdir report
-          python -m pip install pymupdf
-          echo "PF_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          cat > "$RUNNER_TEMP/PortalCostTest.php" <<'PHP'
+          <?php
+          use App\Models\User;
+          use Illuminate\Foundation\Testing\RefreshDatabase;
+          use Illuminate\Support\Facades\DB;
+          use Tests\Concerns\InteractsWithPayments;
+          
+          final class PortalCostTest extends Tests\TestCase
           {
-            date -u
-            git -C baseline log -1 --format='Baseline %H %T'
-            git -C candidate log -1 --format='Candidate %H %T'
-            node -v
-            npm -v
-            google-chrome --version
-            python -V
-            python -m pip show pymupdf | sed -n '1,2p'
-            lscpu
-            for file in tests/e2e/{perf-matrix.mjs,lib.mjs,capacity-physical.py} tests/bench/performance-{binding.mjs,protocol.json} scripts/{generate-stress,result-gates}.mjs; do
-              cmp "baseline/studio-source/$file" "candidate/studio-source/$file"
-              sha256sum "candidate/studio-source/$file"
-            done
-          } | tee report/inputs.txt
+              use InteractsWithPayments, RefreshDatabase;
+              public function test_matched_portal_reads(): void
+              {
+                  $this->assertTrue(app()->environment('testing'));
+                  $this->assertSame(':memory:', DB::connection()->getDatabaseName());
+                  $this->freezeSecond();
+                  fake()->seed(170021);
+                  config(['paperforma.checkout_enabled' => true, 'paperforma.review_enabled' => true, 'paperforma.terms' => 'Disposable fixture only']);
+                  $this->beforeApplicationDestroyed(fn () => app('livewire')->flushState());
+                  $admin = $this->paymentAdmin(['is_owner'=>true]);
+                  $reader = User::factory()->create();
+                  DB::table('premium_access')->insert(['user_id'=>$reader->id,'starts_at'=>now()->subDay(),'expires_at'=>now()->addDay()]);
+                  $id = $this->pendingPayment(User::factory()->create());
+                  $rows = [];
+                  $cpu = static function () {
+                      $u = getrusage();
+                      return ($u['ru_utime.tv_sec'] + $u['ru_stime.tv_sec']) * 1000000 + $u['ru_utime.tv_usec'] + $u['ru_stime.tv_usec'];
+                  };
+                  foreach ([25,1000] as $accounts) {
+                      User::factory()->count($accounts-User::count())->create();
+                      $this->assertSame($accounts, User::count());
+                      foreach (['/account'=>200, '/workspace/access'=>204, '/admin/users'=>200, '/admin/payments'=>200] as $url=>$code) {
+                          if (str_starts_with($url, '/admin')) $this->asPaymentAdmin($admin);
+                          else $this->asPaymentUser($reader);
+                          for ($n=0; $n<=12; $n++) {
+                              DB::flushQueryLog();
+                              DB::enableQueryLog();
+                              memory_reset_peak_usage();
+                              $memory = memory_get_usage();
+                              $us = $cpu();
+                              $start = hrtime(true);
+                              $response = $this->get($url);
+                              $wall = (hrtime(true)-$start)/1e6;
+                              $cpuMs = ($cpu()-$us)/1000;
+                              $peak = memory_get_peak_usage()-$memory;
+                              $queries = count(DB::getQueryLog());
+                              DB::disableQueryLog();
+                              $response->assertStatus($code);
+                              if ($url==='/admin/payments') $response->assertSee($id);
+                              $rows[] = ['url'=>$url,'accounts'=>$accounts,'round'=>$n,'status'=>$response->getStatusCode(),'wallMs'=>$wall,'cpuMs'=>$cpuMs,'queries'=>$queries,'peakExtraBytes'=>$peak,'bytes'=>strlen($response->getContent())];
+                              unset($response);
+                              app('livewire')->flushState();
+                              gc_collect_cycles();
+                          }
+                      }
+                  }
+                  file_put_contents(getenv('PF_RESULT'),json_encode(['php'=>PHP_VERSION,'sqlite'=>DB::selectOne('select sqlite_version() AS version')->version,'measurements'=>$rows],JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR));
+              }
+          }
+          PHP
           for arm in baseline candidate; do
             (
-              cd "$arm/studio-source"
+              cd "$arm"
+              git log -1 --format='%H %T' > "../report/$arm-input.txt"
+              cp .env.example .env
+              composer install --prefer-dist --no-interaction --no-progress
+              php artisan key:generate
               npm ci --include=dev --no-fund --no-audit
               npm run build
-              npm run build:qa
-              git diff --exit-code -- package-lock.json scripts tests src
-              node scripts/fingerprint.mjs | tee "../../report/$arm-build.json"
             )
           done
-          test "$(jq -r .distTreeSha256 report/candidate-build.json)" = "1992f59933f7c14a6ddcf80606e8f6fa8b418ffb61c737fda497fffec974efd3"
-      - name: Run the original capacity matrix twice per revision in opposite orders
-        run: |
-          set -euo pipefail
-          export LC_ALL=C
-          fail=0
           for trial in 1-baseline 1-candidate 2-candidate 2-baseline; do
-            arm="${trial#*-}"
-            dest="$GITHUB_WORKSPACE/report/$trial"
-            mkdir -p "$dest"
-            cp -a "$arm/studio-source" "$RUNNER_TEMP/$trial"
-            cd "$RUNNER_TEMP/$trial"
-            node scripts/acceptance.mjs start > "$dest/start.json"
-            export PF_RUN_ID="$(jq -r .runId "$dest/start.json")"
-            echo "Testing $trial"
-            /usr/bin/time -v -o "$dest/resources.txt" npm run test:perf -- --acceptance --sizes 6,30,118 --reps 5 2>&1 | tee "$dest/bench.log" || fail=1
-            cp evidence/rc15/performance/capacity.json "$dest/" || fail=1
-            cd "$GITHUB_WORKSPACE"
+            (
+              cd "${trial#*-}"
+              PF_RESULT="$GITHUB_WORKSPACE/report/$trial.json" vendor/bin/phpunit "$RUNNER_TEMP/PortalCostTest.php"
+            )
           done
-          exit "$fail"
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: matched-capacity-5a78f3e8
+          name: matched-portal-5a78f3e8
           path: report
           if-no-files-found: error
