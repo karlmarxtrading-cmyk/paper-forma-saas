@@ -1,22 +1,48 @@
-name: PaperForma native homepage
+name: PaperForma desktop Safari verification
 on:
-  workflow_dispatch:
   push:
-    branches: [implementation/rc15-20261202, fix/paperforma-simple-production]
+    branches: [ci/paperforma-safari-5a78f3e8]
 permissions:
   contents: read
 jobs:
-  native:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-2025, macos-15]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 18
+  desktop-safari:
+    runs-on: macos-26
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: 5a78f3e804fc4df0dff8ef655a1eb7aa669fab5d
           persist-credentials: false
+      - name: Verify the exact PR checkout and native test
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "5a78f3e804fc4df0dff8ef655a1eb7aa669fab5d"
+          test "$(git rev-parse 'HEAD^{tree}')" = "e71d94366b93561d6b5442fb6fc1853d77864efc"
+          test "$(git hash-object tools/test_native_home.py)" = "503898055b7b8b900c7a15cbd382360efbf97a62"
+          mkdir native-results
+          {
+            echo "Workflow commit $GITHUB_SHA"
+            echo "Run $GITHUB_RUN_ID"
+            git show -s --format="Tested commit %H%nTested tree %T"
+            shasum -a 256 tools/test_native_home.py
+            sw_vers
+            uname -m
+            safaridriver --version
+            date -u
+          } | tee native-results/checkout.txt
+      - name: Start a clean desktop Safari session before installing PaperForma
+        run: |
+          set -euo pipefail
+          sudo safaridriver --enable
+          python -m pip install selenium==4.38.0
+          python - <<'PY' | tee native-results/preflight.txt
+          from selenium import webdriver
+          with webdriver.Safari() as safari:
+              print(safari.capabilities['browserName'], safari.capabilities['browserVersion'])
+              safari.get('about:blank')
+              print(safari.execute_script('return navigator.userAgent'))
+              assert safari.current_url == 'about:blank'
+          PY
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962
         with:
           php-version: '8.4'
@@ -28,12 +54,26 @@ jobs:
       - run: composer install --prefer-dist --no-interaction
       - run: npm ci --include=dev --no-fund
       - run: npm run build
-      - run: python -m pip install selenium==4.38.0
-      - if: runner.os == 'macOS'
-        run: sudo safaridriver --enable
-      - run: python tools/test_native_home.py native-results
+      - name: Run the original homepage, clipboard and undo assertions
+        run: |
+          set -euo pipefail
+          git diff --exit-code HEAD -- tools/test_native_home.py
+          git rev-parse HEAD | tee -a native-results/checkout.txt
+          python tools/test_native_home.py native-results
+          cat native-results/result.json
+      - name: Collect desktop Safari startup diagnostics on failure
+        if: failure()
+        run: |
+          {
+            date -u
+            sw_vers
+            safaridriver --version
+            ps -A -o comm | grep -E '(Safari|safaridriver|webinspectord|WindowServer)' || true
+            osascript -e 'tell application "System Events" to get name of windows of process "Safari"' || true
+          } | tee native-results/diagnostic.txt
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: native-${{ matrix.os }}
+          name: desktop-safari-5a78f3e8
           path: native-results
+          if-no-files-found: error
