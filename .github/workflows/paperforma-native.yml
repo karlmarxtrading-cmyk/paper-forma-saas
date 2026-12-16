@@ -57,7 +57,7 @@ jobs:
               public function test_matched_portal_reads(): void
               {
                   $this->assertTrue((bool) opcache_get_status(false)['opcache_enabled']);
-        $this->assertTrue(app()->environment('testing'));
+                  $this->assertTrue(app()->environment('testing'));
                   $this->assertSame(':memory:', DB::connection()->getDatabaseName());
                   $this->freezeSecond();
                   fake()->seed(170021);
